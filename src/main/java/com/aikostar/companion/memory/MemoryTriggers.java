@@ -1,0 +1,237 @@
+package com.aikostar.companion.memory;
+
+import com.aikostar.companion.Config;
+import com.aikostar.companion.entity.CompanionEntity;
+import com.aikostar.companion.mood.MoodAxis;
+import com.aikostar.companion.mood.MoodState;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+
+/**
+ * Watches one companion and records the four world-driven memories: protection, being attacked
+ * by its owner, abandonment and companionship. Gifts are handled elsewhere.
+ *
+ * <p>Damage-driven triggers come in through {@link #onHurt} (the companion was hit) and
+ * {@link #onOwnerFought} (the owner hit something), fired from the entity and from the Forge
+ * events in {@link MemoryEventHandler}. The time-and-distance ones are evaluated in
+ * {@link #tick()}, alongside the mood decay.
+ *
+ * <p>Every trigger records a {@link MemoryEntry} and nudges {@link MoodAxis#RELACAO} in
+ * proportion to its weight, plus a few small deltas on the axes the event obviously touches.
+ */
+public class MemoryTriggers {
+    /** How often the owner-proximity check runs; the timers advance by this much each time. */
+    private static final int PROXIMITY_CHECK_INTERVAL = 20;
+    /** Fraction of the protection weight scored for merely wounding the aggressor. */
+    private static final float ASSIST_FACTOR = 0.5F;
+
+    private static final String TAG_COMPANIONSHIP_TICKS = "CompanionshipTicks";
+    private static final String TAG_ABSENCE_TICKS = "AbsenceTicks";
+
+    private final CompanionEntity companion;
+
+    /** Entity id of everything that hurt the companion recently, mapped to the game time of the hit. */
+    private final Map<Integer, Long> aggressors = new HashMap<>();
+
+    /** Ticks the owner has been continuously near, and continuously away. Only one runs at a time. */
+    private int companionshipTicks;
+    private int absenceTicks;
+
+    private int attackCooldown;
+    private int protectionCooldown;
+
+    public MemoryTriggers(CompanionEntity companion) {
+        this.companion = companion;
+    }
+
+    /** Advances the cooldowns and the abandonment/companionship timers. Server side only. */
+    public void tick() {
+        if (this.attackCooldown > 0) {
+            this.attackCooldown--;
+        }
+        if (this.protectionCooldown > 0) {
+            this.protectionCooldown--;
+        }
+
+        this.forgetOldAggressors();
+
+        if (this.companion.tickCount % PROXIMITY_CHECK_INTERVAL != 0) {
+            return;
+        }
+
+        if (this.isOwnerNear()) {
+            this.absenceTicks = 0;
+            this.companionshipTicks += PROXIMITY_CHECK_INTERVAL;
+            if (this.companionshipTicks >= Config.memoryCompanionshipTicks) {
+                this.companionshipTicks = 0;
+                this.record(MemoryType.CONVIVENCIA, Config.memoryCompanionshipWeight);
+            }
+        } else {
+            this.companionshipTicks = 0;
+            this.absenceTicks += PROXIMITY_CHECK_INTERVAL;
+            if (this.absenceTicks >= Config.memoryAbsenceTicks) {
+                this.absenceTicks = 0;
+                this.record(MemoryType.ABANDONO, Config.memoryAbsenceWeight);
+            }
+        }
+    }
+
+    /**
+     * The companion just took damage: from its owner that is an attack it remembers, from
+     * anything else it is an aggressor the owner may still avenge.
+     */
+    public void onHurt(DamageSource source) {
+        Entity attacker = source.getEntity();
+        if (attacker == null) {
+            return;
+        }
+
+        if (attacker instanceof Player player && player.getUUID().equals(this.companion.getOwnerUUID())) {
+            if (this.attackCooldown <= 0) {
+                this.attackCooldown = Config.memoryTriggerCooldownTicks;
+                this.record(MemoryType.ATAQUE, Config.memoryAttackWeight);
+            }
+            return;
+        }
+
+        if (attacker instanceof LivingEntity) {
+            this.aggressors.put(attacker.getId(), this.companion.level().getGameTime());
+        }
+    }
+
+    /**
+     * The owner hit (or killed) something. Only counts as protection when that something was
+     * attacking the companion within the last few seconds; a kill scores full weight, a wound
+     * scores {@link #ASSIST_FACTOR} of it and is rate-limited so one long fight is not logged
+     * blow by blow.
+     */
+    public void onOwnerFought(LivingEntity victim, boolean killed) {
+        if (!this.aggressors.containsKey(victim.getId())) {
+            return;
+        }
+
+        if (killed) {
+            this.aggressors.remove(victim.getId());
+            this.record(MemoryType.PROTECAO, Config.memoryProtectionWeight);
+            return;
+        }
+
+        if (this.protectionCooldown <= 0) {
+            this.protectionCooldown = Config.memoryTriggerCooldownTicks;
+            this.record(MemoryType.PROTECAO, Config.memoryProtectionWeight * ASSIST_FACTOR);
+        }
+    }
+
+    /** Whether the owner is online and within the configured proximity radius right now. */
+    private boolean isOwnerNear() {
+        LivingEntity owner = this.companion.getOwner();
+        if (owner == null || !owner.isAlive() || owner.isSpectator()) {
+            return false;
+        }
+        if (owner.level() != this.companion.level()) {
+            return false;
+        }
+
+        double radius = Config.memoryProximityRadius;
+        return this.companion.distanceToSqr(owner) <= radius * radius;
+    }
+
+    /** Drops the aggressors whose window expired, so an old fight cannot be avenged forever. */
+    private void forgetOldAggressors() {
+        if (this.aggressors.isEmpty()) {
+            return;
+        }
+
+        long now = this.companion.level().getGameTime();
+        Iterator<Map.Entry<Integer, Long>> iterator = this.aggressors.entrySet().iterator();
+        while (iterator.hasNext()) {
+            if (now - iterator.next().getValue() > Config.memoryProtectionWindowTicks) {
+                iterator.remove();
+            }
+        }
+    }
+
+    /**
+     * Logs the event and applies its relationship nudge plus the mood deltas of its type. Public
+     * so the debug command can plant a memory that lands exactly like a real trigger.
+     */
+    public void record(MemoryType type, float weight) {
+        if (weight == 0.0F) {
+            return;
+        }
+
+        this.companion.getMemories().add(type, this.companion.level().getGameTime(), weight);
+
+        MoodState mood = this.companion.getMood();
+        mood.add(MoodAxis.RELACAO, MemoryEntry.clamp(weight) * Config.memoryRelationPerWeight);
+        applyMoodDeltas(mood, type);
+    }
+
+    /** The immediate emotional aftershock of an event, on top of the memory it leaves behind. */
+    private static void applyMoodDeltas(MoodState mood, MemoryType type) {
+        switch (type) {
+            case PROTECAO -> {
+                mood.add(MoodAxis.CONFIANCA, 6.0F);
+                mood.add(MoodAxis.AFETO, 5.0F);
+                mood.add(MoodAxis.FELICIDADE, 4.0F);
+                mood.add(MoodAxis.MEDO, -5.0F);
+            }
+            case ATAQUE -> {
+                mood.add(MoodAxis.MEDO, 10.0F);
+                mood.add(MoodAxis.RESSENTIMENTO, 8.0F);
+                mood.add(MoodAxis.TRISTEZA, 5.0F);
+                mood.add(MoodAxis.CONFIANCA, -8.0F);
+                mood.add(MoodAxis.AFETO, -5.0F);
+            }
+            case ABANDONO -> {
+                mood.add(MoodAxis.TRISTEZA, 8.0F);
+                mood.add(MoodAxis.TEDIO, 6.0F);
+                mood.add(MoodAxis.RESSENTIMENTO, 4.0F);
+                mood.add(MoodAxis.AFETO, -3.0F);
+            }
+            case CONVIVENCIA -> {
+                mood.add(MoodAxis.AFETO, 4.0F);
+                mood.add(MoodAxis.FELICIDADE, 4.0F);
+                mood.add(MoodAxis.TEDIO, -10.0F);
+                mood.add(MoodAxis.ANSIEDADE, -5.0F);
+            }
+            default -> {
+                // PRESENTE carries its own deltas from the gift table (task 7).
+            }
+        }
+    }
+
+    /**
+     * Writes the long-running timers. The aggressor list is deliberately left out: entity ids
+     * do not survive a reload, and its window is only a few seconds anyway.
+     */
+    public void save(CompoundTag tag) {
+        tag.putInt(TAG_COMPANIONSHIP_TICKS, this.companionshipTicks);
+        tag.putInt(TAG_ABSENCE_TICKS, this.absenceTicks);
+    }
+
+    public void load(CompoundTag tag) {
+        this.companionshipTicks = tag.getInt(TAG_COMPANIONSHIP_TICKS);
+        this.absenceTicks = tag.getInt(TAG_ABSENCE_TICKS);
+        this.aggressors.clear();
+        this.attackCooldown = 0;
+        this.protectionCooldown = 0;
+    }
+
+    /** Ticks spent so far in the current stretch near the owner (debug readout). */
+    public int getCompanionshipTicks() {
+        return this.companionshipTicks;
+    }
+
+    /** Ticks spent so far in the current stretch away from the owner (debug readout). */
+    public int getAbsenceTicks() {
+        return this.absenceTicks;
+    }
+}
