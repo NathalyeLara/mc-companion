@@ -24,3 +24,7 @@ runs
 run-data
 
 repo
+
+# editor / assistant local config
+.claude
+.vscode
