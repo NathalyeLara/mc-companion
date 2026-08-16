@@ -8,34 +8,52 @@ package com.aikostar.companion.mood;
  * around 50 (neutral), negative ones rest at 0.
  */
 public enum MoodAxis {
-    AFETO("afeto", 50.0F, 0.2F),
-    CONFIANCA("confianca", 50.0F, 0.1F),
-    IRRITACAO("irritacao", 0.0F, 2.0F),
-    RAIVA("raiva", 0.0F, 3.0F),
-    MEDO("medo", 0.0F, 2.0F),
-    TRISTEZA("tristeza", 0.0F, 0.5F),
-    FELICIDADE("felicidade", 50.0F, 1.0F),
-    ANSIEDADE("ansiedade", 0.0F, 1.5F),
-    TEDIO("tedio", 0.0F, 0.5F),
-    CURIOSIDADE("curiosidade", 0.0F, 1.0F),
-    FRUSTRACAO("frustracao", 0.0F, 1.0F),
-    RESSENTIMENTO("ressentimento", 0.0F, 0.1F),
+    AFETO("afeto", "affection", 50.0F, 0.2F, true),
+    CONFIANCA("confianca", "trust", 50.0F, 0.1F, true),
+    IRRITACAO("irritacao", "irritation", 0.0F, 2.0F, true),
+    RAIVA("raiva", "anger", 0.0F, 3.0F, true),
+    MEDO("medo", "fear", 0.0F, 2.0F, false),
+    TRISTEZA("tristeza", "sadness", 0.0F, 0.5F, true),
+    FELICIDADE("felicidade", "happiness", 50.0F, 1.0F, true),
+    ANSIEDADE("ansiedade", "anxiety", 0.0F, 1.5F, false),
+    TEDIO("tedio", "boredom", 0.0F, 0.5F, false),
+    CURIOSIDADE("curiosidade", "curiosity", 0.0F, 1.0F, false),
+    FRUSTRACAO("frustracao", "frustration", 0.0F, 1.0F, true),
+    RESSENTIMENTO("ressentimento", "resentment", 0.0F, 0.1F, true),
     /** Relationship: high inertia, moved only by the memory log, so it never decays on tick. */
-    RELACAO("relacao", 0.0F, 0.0F);
+    RELACAO("relacao", "relationship", 0.0F, 0.0F, false);
 
     /** Lowercase ASCII id, used as the NBT/config key. */
     private final String key;
+    /** English name, used when describing the axis to the language model. */
+    private final String promptName;
     private final float baseline;
     private final float defaultDecayPerMinute;
+    private final boolean social;
 
-    MoodAxis(String key, float baseline, float defaultDecayPerMinute) {
+    MoodAxis(String key, String promptName, float baseline, float defaultDecayPerMinute, boolean social) {
         this.key = key;
+        this.promptName = promptName;
         this.baseline = baseline;
         this.defaultDecayPerMinute = defaultDecayPerMinute;
+        this.social = social;
     }
 
     public String getKey() {
         return this.key;
+    }
+
+    public String getPromptName() {
+        return this.promptName;
+    }
+
+    /**
+     * Whether the language model is allowed to move this axis in its reply. The other axes
+     * (fear, anxiety, boredom, curiosity, relationship) only move on game triggers — the model
+     * never sees enough of the world to justify them.
+     */
+    public boolean isSocial() {
+        return this.social;
     }
 
     /** Value this axis drifts back to while nothing pushes it. */

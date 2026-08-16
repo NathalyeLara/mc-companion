@@ -46,6 +46,16 @@ public class Config {
     private static final ForgeConfigSpec.DoubleValue MEMORY_ATTACK_WEIGHT;
     private static final ForgeConfigSpec.IntValue MEMORY_TRIGGER_COOLDOWN_SECONDS;
     private static final ForgeConfigSpec.DoubleValue MEMORY_RELATION_PER_WEIGHT;
+    private static final ForgeConfigSpec.DoubleValue MEMORY_GIFT_MOOD_SCALE;
+    private static final ForgeConfigSpec.IntValue MEMORY_GIFT_COOLDOWN_SECONDS;
+
+    private static final ForgeConfigSpec.IntValue SPEECH_COOLDOWN_SECONDS;
+    private static final ForgeConfigSpec.IntValue BIOME_DWELL_SECONDS;
+    private static final ForgeConfigSpec.IntValue BIOME_REVISIT_MINUTES;
+    private static final ForgeConfigSpec.IntValue STRUCTURE_REVISIT_MINUTES;
+    private static final ForgeConfigSpec.IntValue SPEECH_QUOTA_SIZE;
+    private static final ForgeConfigSpec.IntValue SPEECH_QUOTA_HITS;
+    private static final ForgeConfigSpec.IntValue DIALOGUE_TIMEOUT_SECONDS;
 
     static final ForgeConfigSpec SPEC;
 
@@ -115,7 +125,39 @@ public class Config {
         MEMORY_RELATION_PER_WEIGHT = BUILDER
                 .comment("Relationship points moved per point of memory weight")
                 .defineInRange("relationPerWeight", 0.5D, 0.0D, 10.0D);
+        MEMORY_GIFT_MOOD_SCALE = BUILDER
+                .comment("Mood points moved per point of the 1-5 emotion column of the gift table")
+                .defineInRange("giftMoodScale", 4.0D, 0.0D, 20.0D);
+        MEMORY_GIFT_COOLDOWN_SECONDS = BUILDER
+                .comment("Minimum gap between two gifts, so a stack cannot be click-farmed into a memory flood")
+                .defineInRange("giftCooldownSeconds", 2, 0, 300);
         BUILDER.pop();
+
+        BUILDER.comment("Reactive speech: how often the companion may speak on its own and what counts as a fresh trigger")
+                .push("speech");
+        SPEECH_COOLDOWN_SECONDS = BUILDER
+                .comment("Minimum gap between two lines from the same companion, whatever the trigger")
+                .defineInRange("speechCooldownSeconds", 90, 0, 3600);
+        BIOME_DWELL_SECONDS = BUILDER
+                .comment("Time inside a new biome before it counts as 'entered'")
+                .defineInRange("biomeDwellSeconds", 5, 0, 300);
+        BIOME_REVISIT_MINUTES = BUILDER
+                .comment("A biome already commented on does not trigger again before this")
+                .defineInRange("biomeRevisitMinutes", 30, 1, 600);
+        STRUCTURE_REVISIT_MINUTES = BUILDER
+                .comment("Same for structures")
+                .defineInRange("structureRevisitMinutes", 30, 1, 600);
+        SPEECH_QUOTA_SIZE = BUILDER
+                .comment("Size of the quota token bag")
+                .defineInRange("speechQuotaSize", 5, 1, 50);
+        SPEECH_QUOTA_HITS = BUILDER
+                .comment("How many tokens in the bag are 'speak'; clamped to the bag size")
+                .defineInRange("speechQuotaHits", 2, 0, 50);
+        DIALOGUE_TIMEOUT_SECONDS = BUILDER
+                .comment("Deadline of an open dialogue before its options die out")
+                .defineInRange("dialogueTimeoutSeconds", 60, 5, 600);
+        BUILDER.pop();
+
         SPEC = BUILDER.build();
     }
 
@@ -139,6 +181,16 @@ public class Config {
     public static float memoryAttackWeight = -2.0F;
     public static int memoryTriggerCooldownTicks = 5 * TICKS_PER_SECOND;
     public static float memoryRelationPerWeight = 0.5F;
+    public static float memoryGiftMoodScale = 4.0F;
+    public static int memoryGiftCooldownTicks = 2 * TICKS_PER_SECOND;
+
+    public static int speechCooldownTicks = 90 * TICKS_PER_SECOND;
+    public static int biomeDwellTicks = 5 * TICKS_PER_SECOND;
+    public static int biomeRevisitTicks = 30 * TICKS_PER_MINUTE;
+    public static int structureRevisitTicks = 30 * TICKS_PER_MINUTE;
+    public static int speechQuotaSize = 5;
+    public static int speechQuotaHits = 2;
+    public static int dialogueTimeoutTicks = 60 * TICKS_PER_SECOND;
 
     /** Decay per tick for every axis, indexed by ordinal. Holds the axis defaults until the config loads. */
     private static final float[] MOOD_DECAY_PER_TICK = new float[MoodAxis.values().length];
@@ -180,5 +232,15 @@ public class Config {
         memoryAttackWeight = MEMORY_ATTACK_WEIGHT.get().floatValue();
         memoryTriggerCooldownTicks = MEMORY_TRIGGER_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
         memoryRelationPerWeight = MEMORY_RELATION_PER_WEIGHT.get().floatValue();
+        memoryGiftMoodScale = MEMORY_GIFT_MOOD_SCALE.get().floatValue();
+        memoryGiftCooldownTicks = MEMORY_GIFT_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
+
+        speechCooldownTicks = SPEECH_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
+        biomeDwellTicks = BIOME_DWELL_SECONDS.get() * TICKS_PER_SECOND;
+        biomeRevisitTicks = BIOME_REVISIT_MINUTES.get() * TICKS_PER_MINUTE;
+        structureRevisitTicks = STRUCTURE_REVISIT_MINUTES.get() * TICKS_PER_MINUTE;
+        speechQuotaSize = SPEECH_QUOTA_SIZE.get();
+        speechQuotaHits = Math.min(SPEECH_QUOTA_HITS.get(), speechQuotaSize);
+        dialogueTimeoutTicks = DIALOGUE_TIMEOUT_SECONDS.get() * TICKS_PER_SECOND;
     }
 }

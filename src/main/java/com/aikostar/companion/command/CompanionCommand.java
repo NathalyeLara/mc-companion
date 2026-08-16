@@ -2,7 +2,11 @@ package com.aikostar.companion.command;
 
 import com.aikostar.companion.Companion;
 import com.aikostar.companion.Config;
+import com.aikostar.companion.ai.MoodPrompt;
 import com.aikostar.companion.ai.OpenRouterClient;
+import com.aikostar.companion.ai.SpeechContext;
+import com.aikostar.companion.ai.SpeechLanguage;
+import com.aikostar.companion.ai.Tone;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.aikostar.companion.memory.MemoryEntry;
 import com.aikostar.companion.memory.MemoryLog;
@@ -10,28 +14,50 @@ import com.aikostar.companion.memory.MemoryTriggers;
 import com.aikostar.companion.memory.MemoryType;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
+import com.aikostar.companion.speech.BiomeTrigger;
+import com.aikostar.companion.speech.CompanionEventLog;
+import com.aikostar.companion.speech.CompanionSpeech;
+import com.aikostar.companion.speech.Dialogue;
+import com.aikostar.companion.speech.SpeechEvent;
+import com.aikostar.companion.speech.SpeechEventType;
+import com.aikostar.companion.speech.StructureTrigger;
+import com.aikostar.companion.speech.VisitLog;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.slf4j.Logger;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Registers `/companion say <message>` so the player can chat with their nearby companion,
- * plus the OP-only `/companion mood` debug readout.
+ * Registers the companion's commands: the OP-only debug tools — the mood, memory and speech
+ * readouts, and `/companion debug say <message>`, which drives one AI call by hand — plus
+ * `/companion reply <n>`, which is not a debug tool and not for typing either.
+ *
+ * <p>There is deliberately no player-facing chat command. The companion speaks because the world
+ * made it speak (see {@link CompanionSpeech}); typing at it was a scaffold, and it now lives under
+ * `debug` purely as a way to test an API key or a model without hunting for a trigger. The player's
+ * half of a conversation arrives through `reply`, which exists only as the target of a clicked chat
+ * line.
  */
 @Mod.EventBusSubscriber(modid = Companion.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class CompanionCommand {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     private static final double SEARCH_RANGE = 16.0D;
     /** Permission level of a server operator, required by the debug subcommands. */
     private static final int OP_PERMISSION_LEVEL = 2;
@@ -40,15 +66,32 @@ public class CompanionCommand {
     static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         dispatcher.register(Commands.literal("companion")
-                .then(Commands.literal("say")
-                        .then(Commands.argument("message", StringArgumentType.greedyString())
-                                .executes(CompanionCommand::say)))
+                .then(Commands.literal("debug")
+                        .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
+                        .then(Commands.literal("say")
+                                .then(Commands.argument("message", StringArgumentType.greedyString())
+                                        .executes(CompanionCommand::debugSay))))
+                .then(Commands.literal("reply")
+                        .then(Commands.argument("option", IntegerArgumentType.integer())
+                                .executes(CompanionCommand::reply)))
                 .then(Commands.literal("mood")
                         .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
-                        .executes(CompanionCommand::mood))
+                        .executes(CompanionCommand::mood)
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("axis", StringArgumentType.word())
+                                        .suggests(MOOD_AXES)
+                                        .then(Commands.argument("value", FloatArgumentType.floatArg(
+                                                        MoodState.MIN, MoodState.MAX))
+                                                .executes(CompanionCommand::setMood)))))
                 .then(Commands.literal("status")
                         .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
                         .executes(CompanionCommand::mood))
+                .then(Commands.literal("speech")
+                        .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
+                        .executes(CompanionCommand::speech))
+                .then(Commands.literal("prompt")
+                        .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
+                        .executes(CompanionCommand::prompt))
                 .then(Commands.literal("bind")
                         .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
                         .executes(context -> bind(context, true)))
@@ -64,6 +107,14 @@ public class CompanionCommand {
                                         .executes(CompanionCommand::remember)))));
     }
 
+    /** Tab-completion for the axis argument of `/companion mood set`. */
+    private static final SuggestionProvider<CommandSourceStack> MOOD_AXES = (context, builder) -> {
+        for (MoodAxis axis : MoodAxis.values()) {
+            builder.suggest(axis.getKey());
+        }
+        return builder.buildFuture();
+    };
+
     /** Tab-completion for the memory type argument of `/companion remember`. */
     private static final SuggestionProvider<CommandSourceStack> MEMORY_TYPES = (context, builder) -> {
         for (MemoryType type : MemoryType.values()) {
@@ -72,7 +123,17 @@ public class CompanionCommand {
         return builder.buildFuture();
     };
 
-    private static int say(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+    /**
+     * Exercises the whole speech route by hand: same prompt a real trigger builds, same parser,
+     * with a typed message standing in for the cue. It is the only way to test an API key or a
+     * new model without walking around hunting for a biome the companion has never seen.
+     *
+     * <p>Deliberately unlike the automatic path in two ways. Failures are printed instead of
+     * swallowed — showing them is the entire point of the command — and the three parsed options
+     * are dumped with their tones, so the phase-1 format can be eyeballed long before phase 2 puts
+     * the options on screen. It touches neither the gates nor the mood.
+     */
+    private static int debugSay(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
         ServerPlayer player;
         try {
             player = context.getSource().getPlayerOrException();
@@ -81,20 +142,122 @@ public class CompanionCommand {
             return 0;
         }
 
-        String message = StringArgumentType.getString(context, "message");
-
-        if (findCompanion(player) == null) {
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
             context.getSource().sendFailure(Component.literal("No companion nearby."));
             return 0;
         }
 
-        context.getSource().sendSuccess(() -> Component.literal("<You> " + message), false);
+        String world = SpeechContext.build(companion, reactedEvent(companion));
+        if (world == null) {
+            context.getSource().sendFailure(Component.literal(
+                    "No owner near this companion — a real trigger would be dropped in silence."));
+            return 0;
+        }
 
-        OpenRouterClient.chat(message).thenAccept(reply ->
-                player.getServer().execute(() ->
-                        player.sendSystemMessage(Component.literal("<Companion> " + reply))));
+        String message = StringArgumentType.getString(context, "message");
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), world, SpeechLanguage.of(player));
+        LOGGER.debug("Companion debug say prompt:\n{}", prompt);
+
+        CommandSourceStack source = context.getSource();
+        source.sendSuccess(() -> Component.literal("<You> " + message), false);
+
+        // Back to the server thread: the answer arrives on one of the HttpClient's own threads,
+        // which must never touch entity state or the chat.
+        OpenRouterClient.speak(prompt, message).whenComplete((response, error) ->
+                player.getServer().execute(() -> {
+                    if (error != null) {
+                        source.sendFailure(Component.literal("(" + OpenRouterClient.reason(error) + ")"));
+                        return;
+                    }
+                    player.sendSystemMessage(CompanionSpeech.line(response.fala()));
+                    for (Map.Entry<Tone, String> option : response.options().entrySet()) {
+                        player.sendSystemMessage(Component.literal(
+                                        " [" + option.getKey() + "] " + option.getValue())
+                                .withStyle(ChatFormatting.DARK_GRAY));
+                    }
+                }));
 
         return 1;
+    }
+
+    /**
+     * The other end of a clicked option. Not meant to be typed: the number it takes is the position
+     * of the option in a shuffled list only the server knows the meaning of, so typing one by hand
+     * is guessing at a lottery ticket. It carries no {@code requires} because the click has to work
+     * for an ordinary player, which is precisely why it does its own checking.
+     *
+     * <p>The command runs as whoever clicked it, and a chat line is visible to nobody but its owner
+     * only until they screenshot it or read it out loud. {@link #findAnsweringCompanion} is where
+     * that is settled: it only ever looks at companions belonging to the caller, so another player
+     * running this by hand finds no dialogue and moves nothing.
+     *
+     * <p>Every way of failing lands in the same place. A number with no option behind it, a dialogue
+     * already answered, one that timed out, a companion that wandered off, someone else's line
+     * entirely — all of them get "that moment has already passed" instead of a command error,
+     * because from the player's side they are all the same event: they clicked and it was too late.
+     */
+    private static int reply(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            // Nothing clicked a chat line here — a console or a command block did.
+            return 0;
+        }
+
+        int displayed = IntegerArgumentType.getInteger(context, "option");
+        CompanionEntity companion = findAnsweringCompanion(player);
+        Dialogue dialogue = companion == null ? null : companion.getDialogue();
+        Dialogue.Option option = dialogue == null ? null : dialogue.option(displayed);
+        if (option == null) {
+            player.sendSystemMessage(CompanionSpeech.expired());
+            return 0;
+        }
+
+        // Off the table before anything else: the reply call is what answers it now, and a second
+        // click on the same line must not open a second one.
+        companion.setDialogue(null);
+
+        LOGGER.info("Companion dialogue answered by {}: [{}] {} ({})",
+                player.getGameProfile().getName(), displayed, option.text(), option.tone());
+        player.sendSystemMessage(Component.literal("<You> " + option.text()));
+        CompanionSpeech.react(companion, player, dialogue, option);
+        return 1;
+    }
+
+    /**
+     * The companion whose open dialogue this player is answering: their own, nearest first.
+     *
+     * <p>Ownership is part of the search rather than a check afterwards, so a player clicking a line
+     * that was never theirs simply finds nothing. A dialogue past its deadline counts as no dialogue
+     * at all, which is what turns a late click into "that moment has already passed" — the options
+     * stay in the chat log forever, so clicking a stale one is normal, not a mistake. Range is the
+     * same one the debug commands use —
+     * the companion follows its owner around, and one that has drifted further than that has taken
+     * the moment with it.
+     */
+    private static CompanionEntity findAnsweringCompanion(ServerPlayer player) {
+        List<CompanionEntity> candidates = player.level().getEntitiesOfClass(
+                CompanionEntity.class, player.getBoundingBox().inflate(SEARCH_RANGE),
+                companion -> companion.hasOpenDialogue()
+                        && player.getUUID().equals(companion.getOwnerUUID()));
+
+        return candidates.stream()
+                .min(Comparator.comparingDouble(player::distanceToSqr))
+                .orElse(null);
+    }
+
+    /**
+     * What the companion is taken to be reacting to right now: the newest thing in its event log,
+     * or a stand-in when nothing has happened yet, so the debug commands work anywhere.
+     */
+    private static SpeechEvent reactedEvent(CompanionEntity companion) {
+        List<SpeechEvent> recent = companion.getEventLog().recent(1);
+        return recent.isEmpty()
+                ? new SpeechEvent(SpeechEventType.PRESENTE, "are just standing around with your owner,"
+                        + " with nothing in particular happening", "nada", companion.level().getGameTime())
+                : recent.get(0);
     }
 
     /**
@@ -178,6 +341,182 @@ public class CompanionCommand {
             }
         }
 
+        return 1;
+    }
+
+    /**
+     * Debug readout for the reactive speech system: the gates a trigger has to pass, the state of
+     * the quota bag, what the place triggers are looking at right now, and everything already
+     * spoken about.
+     *
+     * <p>Phase 1 does not deliver the line to the chat yet, so this is the only way to see whether
+     * walking into a village actually registered — and it is what makes the NBT round-trip
+     * testable: read it, save and quit, come back, read it again.
+     */
+    private static int speech(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can inspect a companion."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        CommandSourceStack source = context.getSource();
+        CompanionEventLog log = companion.getEventLog();
+        long now = companion.level().getGameTime();
+
+        source.sendSuccess(() -> Component.literal("--- Companion speech ---").withStyle(ChatFormatting.GOLD), false);
+
+        boolean canSpeak = log.canSpeak();
+        source.sendSuccess(() -> Component.literal("gate: owner near " + (canSpeak ? "yes" : "NO")
+                        + " | call in flight " + (log.isPendingCall() ? "YES" : "no"))
+                .withStyle(canSpeak && !log.isPendingCall() ? ChatFormatting.GRAY : ChatFormatting.RED), false);
+
+        String cooldown = log.getLastSpeechTime() == CompanionEventLog.NEVER_SPOKE
+                ? "cooldown: never spoke"
+                : String.format("cooldown: %.1f/%.1f s left",
+                        Math.max(0L, Config.speechCooldownTicks - (now - log.getLastSpeechTime())) / 20.0F,
+                        Config.speechCooldownTicks / 20.0F);
+        source.sendSuccess(() -> Component.literal(cooldown).withStyle(ChatFormatting.GRAY), false);
+
+        // Shown in draw order, so "consume 3 tokens, quit, come back" is verifiable by eye.
+        List<Boolean> tokens = log.getQuota().remaining();
+        StringBuilder bag = new StringBuilder("quota bag: ");
+        if (tokens.isEmpty()) {
+            bag.append("(empty — reshuffles on the next draw)");
+        } else {
+            for (Boolean token : tokens) {
+                bag.append(token ? 'F' : '.');
+            }
+            bag.append("   (F = speaks, . = silence)");
+        }
+        source.sendSuccess(() -> Component.literal(bag.toString()).withStyle(ChatFormatting.GRAY), false);
+
+        BiomeTrigger biomes = companion.getBiomeTrigger();
+        String biomeLine = String.format("biome: %s  dwell %.1f/%.1f s",
+                biomes.getCurrentBiome() == null ? "(unknown)" : biomes.getCurrentBiome(),
+                biomes.getDwellTicks() / 20.0F, Config.biomeDwellTicks / 20.0F);
+        source.sendSuccess(() -> Component.literal(biomeLine).withStyle(ChatFormatting.GRAY), false);
+
+        StructureTrigger structures = companion.getStructureTrigger();
+        String structureLine = "structure: " + (structures.getCurrentStructure() == null
+                ? "(none — out in the open)"
+                : structures.getCurrentStructure().toString());
+        source.sendSuccess(() -> Component.literal(structureLine).withStyle(ChatFormatting.GRAY), false);
+
+        sendVisits(source, "Biomes spoken about", biomes.getVisited(), Config.biomeRevisitTicks, now);
+        sendVisits(source, "Structures spoken about", structures.getVisited(), Config.structureRevisitTicks, now);
+
+        source.sendSuccess(() -> Component.literal("--- Recent events (" + log.size() + ", not saved) ---")
+                .withStyle(ChatFormatting.GOLD), false);
+        if (log.isEmpty()) {
+            source.sendSuccess(() -> Component.literal("(none)").withStyle(ChatFormatting.DARK_GRAY), false);
+        } else {
+            for (SpeechEvent event : log.recent(CompanionEventLog.MAX_ENTRIES)) {
+                String line = String.format("%-10s %ds ago  %s",
+                        event.type().getKey(), Math.max(0L, now - event.timestamp()) / 20L, event.shortLabel());
+                source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.GRAY), false);
+            }
+        }
+
+        return 1;
+    }
+
+    /**
+     * Debug readout: the exact system prompt the companion would be given right now, context block
+     * and all, without spending an API call on it.
+     *
+     * <p>Reacted to the newest event in the log, or to a stand-in when nothing has happened yet, so
+     * the world context can be inspected anywhere — walk into a cave, run this, and read back what
+     * the model would see.
+     */
+    private static int prompt(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can inspect a companion."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        String world = SpeechContext.build(companion, reactedEvent(companion));
+        if (world == null) {
+            context.getSource().sendFailure(Component.literal(
+                    "No owner near this companion — a real trigger would be dropped in silence."));
+            return 0;
+        }
+
+        CommandSourceStack source = context.getSource();
+        source.sendSuccess(() -> Component.literal("--- System prompt ---").withStyle(ChatFormatting.GOLD), false);
+        for (String line : MoodPrompt.buildSpeech(companion.getMood(), world, SpeechLanguage.of(player)).split("\n")) {
+            source.sendSuccess(() -> Component.literal(line.isEmpty() ? " " : line)
+                    .withStyle(ChatFormatting.GRAY), false);
+        }
+        return 1;
+    }
+
+    /** One visit log, each place with how long ago it was mentioned and whether it is due again. */
+    private static void sendVisits(CommandSourceStack source, String title, VisitLog visited,
+                                   int revisitTicks, long now) {
+        source.sendSuccess(() -> Component.literal("--- " + title + " (" + visited.size() + ") ---")
+                .withStyle(ChatFormatting.GOLD), false);
+        if (visited.size() == 0) {
+            source.sendSuccess(() -> Component.literal("(none)").withStyle(ChatFormatting.DARK_GRAY), false);
+            return;
+        }
+
+        for (Map.Entry<ResourceLocation, Long> entry : visited.entries().entrySet()) {
+            boolean due = visited.isDue(entry.getKey(), now, revisitTicks);
+            String line = String.format("%s  %.1f min ago%s",
+                    entry.getKey(), Math.max(0L, now - entry.getValue()) / 1200.0F, due ? "  [due again]" : "");
+            source.sendSuccess(() -> Component.literal(line)
+                    .withStyle(due ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY), false);
+        }
+    }
+
+    /**
+     * Debug helper: forces one axis to a value, so the behaviour goals can be exercised before
+     * the triggers that would raise those axes on their own exist. Decay starts pulling the
+     * value back towards its baseline on the very next tick.
+     */
+    private static int setMood(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can inspect a companion."));
+            return 0;
+        }
+
+        MoodAxis axis = MoodAxis.byKey(StringArgumentType.getString(context, "axis"));
+        if (axis == null) {
+            context.getSource().sendFailure(Component.literal("Unknown mood axis."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        float value = FloatArgumentType.getFloat(context, "value");
+        companion.getMood().set(axis, value);
+        context.getSource().sendSuccess(() -> Component.literal(
+                String.format("%s set to %.2f.", axis.getKey(), value)), false);
         return 1;
     }
 

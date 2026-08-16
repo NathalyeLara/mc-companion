@@ -2,6 +2,8 @@ package com.aikostar.companion.memory;
 
 import com.aikostar.companion.Config;
 import com.aikostar.companion.entity.CompanionEntity;
+import com.aikostar.companion.gift.GiftReaction;
+import com.aikostar.companion.gift.GiftTable;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
 import net.minecraft.nbt.CompoundTag;
@@ -9,19 +11,21 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Watches one companion and records the four world-driven memories: protection, being attacked
- * by its owner, abandonment and companionship. Gifts are handled elsewhere.
+ * Watches one companion and records its memorable events: protection, being attacked by its
+ * owner, abandonment, companionship and the gifts it is handed.
  *
  * <p>Damage-driven triggers come in through {@link #onHurt} (the companion was hit) and
  * {@link #onOwnerFought} (the owner hit something), fired from the entity and from the Forge
  * events in {@link MemoryEventHandler}. The time-and-distance ones are evaluated in
- * {@link #tick()}, alongside the mood decay.
+ * {@link #tick()}, alongside the mood decay. Gifts come in through {@link #onGift}, driven by the
+ * player right-clicking the companion with an item.
  *
  * <p>Every trigger records a {@link MemoryEntry} and nudges {@link MoodAxis#RELACAO} in
  * proportion to its weight, plus a few small deltas on the axes the event obviously touches.
@@ -46,6 +50,7 @@ public class MemoryTriggers {
 
     private int attackCooldown;
     private int protectionCooldown;
+    private int giftCooldown;
 
     public MemoryTriggers(CompanionEntity companion) {
         this.companion = companion;
@@ -59,6 +64,9 @@ public class MemoryTriggers {
         if (this.protectionCooldown > 0) {
             this.protectionCooldown--;
         }
+        if (this.giftCooldown > 0) {
+            this.giftCooldown--;
+        }
 
         this.forgetOldAggressors();
 
@@ -66,7 +74,7 @@ public class MemoryTriggers {
             return;
         }
 
-        if (this.isOwnerNear()) {
+        if (this.companion.isOwnerNear()) {
             this.absenceTicks = 0;
             this.companionshipTicks += PROXIMITY_CHECK_INTERVAL;
             if (this.companionshipTicks >= Config.memoryCompanionshipTicks) {
@@ -129,18 +137,22 @@ public class MemoryTriggers {
         }
     }
 
-    /** Whether the owner is online and within the configured proximity radius right now. */
-    private boolean isOwnerNear() {
-        LivingEntity owner = this.companion.getOwner();
-        if (owner == null || !owner.isAlive() || owner.isSpectator()) {
-            return false;
+    /**
+     * The companion was handed {@code stack}. Looks the item up in the gift table, logs the
+     * memory with its weight and applies the emotions it stirs.
+     *
+     * @return the reaction, or null when a gift was accepted too recently for this one to count
+     */
+    public GiftReaction onGift(ItemStack stack) {
+        if (this.giftCooldown > 0) {
+            return null;
         }
-        if (owner.level() != this.companion.level()) {
-            return false;
-        }
+        this.giftCooldown = Config.memoryGiftCooldownTicks;
 
-        double radius = Config.memoryProximityRadius;
-        return this.companion.distanceToSqr(owner) <= radius * radius;
+        GiftReaction reaction = GiftTable.lookup(stack);
+        this.record(MemoryType.PRESENTE, reaction.weight());
+        reaction.applyTo(this.companion.getMood());
+        return reaction;
     }
 
     /** Drops the aggressors whose window expired, so an old fight cannot be avenged forever. */
@@ -203,7 +215,7 @@ public class MemoryTriggers {
                 mood.add(MoodAxis.ANSIEDADE, -5.0F);
             }
             default -> {
-                // PRESENTE carries its own deltas from the gift table (task 7).
+                // PRESENTE carries its own deltas, straight from the gift table; see onGift.
             }
         }
     }
@@ -223,6 +235,7 @@ public class MemoryTriggers {
         this.aggressors.clear();
         this.attackCooldown = 0;
         this.protectionCooldown = 0;
+        this.giftCooldown = 0;
     }
 
     /** Ticks spent so far in the current stretch near the owner (debug readout). */
