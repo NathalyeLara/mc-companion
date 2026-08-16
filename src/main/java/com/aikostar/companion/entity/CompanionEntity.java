@@ -11,6 +11,7 @@ import com.aikostar.companion.gift.GiftReaction;
 import com.aikostar.companion.memory.MemoryLog;
 import com.aikostar.companion.memory.MemoryTriggers;
 import com.aikostar.companion.mood.MoodState;
+import com.aikostar.companion.sound.IdleSounds;
 import com.aikostar.companion.speech.BiomeTrigger;
 import com.aikostar.companion.speech.CompanionEventLog;
 import com.aikostar.companion.speech.Dialogue;
@@ -71,6 +72,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private final CompanionEventLog eventLog = new CompanionEventLog(this);
     private final BiomeTrigger biomeTrigger = new BiomeTrigger(this);
     private final StructureTrigger structureTrigger = new StructureTrigger(this);
+    private final IdleSounds idleSounds = new IdleSounds(this);
 
     /** UUID of the player who activated this companion; null until it is activated. */
     private UUID ownerUUID;
@@ -203,6 +205,14 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return this.biomeTrigger;
     }
 
+    /**
+     * The idle body sounds this companion makes on its own. Kept per companion because the group
+     * cooldowns are its own; nothing here is persisted.
+     */
+    public IdleSounds getIdleSounds() {
+        return this.idleSounds;
+    }
+
     /** Watches for the companion walking into a world-generated structure. */
     public StructureTrigger getStructureTrigger() {
         return this.structureTrigger;
@@ -218,6 +228,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             this.eventLog.tick();
             this.biomeTrigger.tick();
             this.structureTrigger.tick();
+            this.idleSounds.tick();
         }
     }
 

@@ -14,6 +14,8 @@ import com.aikostar.companion.memory.MemoryTriggers;
 import com.aikostar.companion.memory.MemoryType;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
+import com.aikostar.companion.sound.IdleSoundGroup;
+import com.aikostar.companion.sound.IdleSoundMood;
 import com.aikostar.companion.speech.BiomeTrigger;
 import com.aikostar.companion.speech.CompanionEventLog;
 import com.aikostar.companion.speech.CompanionSpeech;
@@ -70,7 +72,12 @@ public class CompanionCommand {
                         .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
                         .then(Commands.literal("say")
                                 .then(Commands.argument("message", StringArgumentType.greedyString())
-                                        .executes(CompanionCommand::debugSay))))
+                                        .executes(CompanionCommand::debugSay)))
+                        .then(Commands.literal("sound")
+                                .executes(CompanionCommand::debugSoundByMood)
+                                .then(Commands.argument("group", StringArgumentType.word())
+                                        .suggests(SOUND_GROUPS)
+                                        .executes(CompanionCommand::debugSound))))
                 .then(Commands.literal("reply")
                         .then(Commands.argument("option", IntegerArgumentType.integer())
                                 .executes(CompanionCommand::reply)))
@@ -119,6 +126,14 @@ public class CompanionCommand {
     private static final SuggestionProvider<CommandSourceStack> MEMORY_TYPES = (context, builder) -> {
         for (MemoryType type : MemoryType.values()) {
             builder.suggest(type.getKey());
+        }
+        return builder.buildFuture();
+    };
+
+    /** Tab-completion for the group argument of `/companion debug sound`. */
+    private static final SuggestionProvider<CommandSourceStack> SOUND_GROUPS = (context, builder) -> {
+        for (IdleSoundGroup group : IdleSoundGroup.values()) {
+            builder.suggest(group.getKey());
         }
         return builder.buildFuture();
     };
@@ -177,6 +192,101 @@ public class CompanionCommand {
                                 .withStyle(ChatFormatting.DARK_GRAY));
                     }
                 }));
+
+        return 1;
+    }
+
+    /**
+     * Plays one idle sound group at the nearest companion right now, past the roll, past the group
+     * cooldown and past the {@code enableIdleSounds} switch.
+     *
+     * <p>It exists before the cadence does, on purpose. Without it, a wrong file path in
+     * {@code sounds.json} would only surface minutes later as "the roll never seems to land", and
+     * the two look nothing alike from the outside.
+     *
+     * <p>The volume is the one from the config, not 1.0: volume is also range here, so a command
+     * that played every group at full blast would be testing something the game never does.
+     */
+    private static int debugSound(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can make a companion sound off."));
+            return 0;
+        }
+
+        String key = StringArgumentType.getString(context, "group");
+        IdleSoundGroup group = IdleSoundGroup.byKey(key);
+        if (group == null) {
+            StringBuilder groups = new StringBuilder();
+            for (IdleSoundGroup known : IdleSoundGroup.values()) {
+                groups.append(groups.length() == 0 ? "" : ", ").append(known.getKey());
+            }
+            context.getSource().sendFailure(Component.literal(
+                    "Unknown sound group '" + key + "'. Try one of: " + groups));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        group.playAt(companion);
+        return 1;
+    }
+
+    /**
+     * Runs the real mood selection — the same {@link IdleSoundMood#select} the cadence calls, not a
+     * copy of its rules — plays what comes out, and reports why that group won.
+     *
+     * <p>Ignores the coin and the group cooldown. A debug command that could silently decline to
+     * answer would leave "the mood picked nothing" and "the group was still on cooldown"
+     * indistinguishable, which is the one confusion this command exists to remove.
+     *
+     * <p>The reasoning is the point of the readout, not the sound. A sigh with no explanation only
+     * says a sigh happened; the axis, its value and its deviation say which axis earned it and by
+     * how much. A draw is called out for the same reason: without it, two runs in a row answering
+     * differently reads as a bug rather than as the tie it is.
+     */
+    private static int debugSoundByMood(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can make a companion sound off."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        MoodState mood = companion.getMood();
+        IdleSoundMood.Selection selection = IdleSoundMood.select(mood, companion.level().getRandom());
+        selection.group().playAt(companion);
+
+        CommandSourceStack source = context.getSource();
+        String headline = selection.isNeutral()
+                ? String.format("%s (neutral — no axis stood out by +%.0f over its baseline)",
+                        selection.group().getKey(), Config.idleSoundMoodThresholdDeviation)
+                : String.format("%s <- %s %.2f (baseline %.0f, deviation %+.2f)",
+                        selection.group().getKey(), selection.axis().getKey(),
+                        mood.get(selection.axis()), selection.axis().getBaseline(), selection.deviation());
+        source.sendSuccess(() -> Component.literal(headline).withStyle(ChatFormatting.GOLD), false);
+
+        if (!selection.tied().isEmpty()) {
+            StringBuilder axes = new StringBuilder();
+            for (MoodAxis axis : selection.tied()) {
+                axes.append(axes.length() == 0 ? "" : ", ").append(axis.getKey());
+            }
+            String tie = "tie between " + axes + " — drawn, so runs differ";
+            source.sendSuccess(() -> Component.literal(tie).withStyle(ChatFormatting.GRAY), false);
+        }
 
         return 1;
     }

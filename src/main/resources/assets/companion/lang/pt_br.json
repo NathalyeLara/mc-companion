@@ -1,5 +1,10 @@
 {
   "itemGroup.companion": "Companion",
   "entity.companion.companion": "Companheiro",
-  "item.companion.companion_spawn_egg": "Ovo Gerador de Companheiro"
+  "item.companion.companion_spawn_egg": "Ovo Gerador de Companheiro",
+  "subtitles.companion.bell": "Sinos do Jester tilintam",
+  "subtitles.companion.sigh": "Jester suspira",
+  "subtitles.companion.breathing": "Jester respira",
+  "subtitles.companion.whistling": "Jester assobia",
+  "subtitles.companion.humming": "Jester cantarola"
 }

@@ -57,6 +57,21 @@ public class Config {
     private static final ForgeConfigSpec.IntValue SPEECH_QUOTA_HITS;
     private static final ForgeConfigSpec.IntValue DIALOGUE_TIMEOUT_SECONDS;
 
+    private static final ForgeConfigSpec.BooleanValue ENABLE_IDLE_SOUNDS;
+    private static final ForgeConfigSpec.IntValue IDLE_SOUND_CHECK_SECONDS;
+    private static final ForgeConfigSpec.DoubleValue IDLE_SOUND_CHANCE;
+    private static final ForgeConfigSpec.DoubleValue IDLE_SOUND_MOOD_THRESHOLD_DEVIATION;
+    private static final ForgeConfigSpec.IntValue BELL_COOLDOWN_SECONDS;
+    private static final ForgeConfigSpec.IntValue SIGH_COOLDOWN_MINUTES;
+    private static final ForgeConfigSpec.IntValue BREATHING_COOLDOWN_MINUTES;
+    private static final ForgeConfigSpec.IntValue WHISTLING_COOLDOWN_MINUTES;
+    private static final ForgeConfigSpec.IntValue HUMMING_COOLDOWN_MINUTES;
+    private static final ForgeConfigSpec.DoubleValue BELL_VOLUME;
+    private static final ForgeConfigSpec.DoubleValue SIGH_VOLUME;
+    private static final ForgeConfigSpec.DoubleValue BREATHING_VOLUME;
+    private static final ForgeConfigSpec.DoubleValue WHISTLING_VOLUME;
+    private static final ForgeConfigSpec.DoubleValue HUMMING_VOLUME;
+
     static final ForgeConfigSpec SPEC;
 
     static {
@@ -158,6 +173,52 @@ public class Config {
                 .defineInRange("dialogueTimeoutSeconds", 60, 5, 600);
         BUILDER.pop();
 
+        BUILDER.comment("Idle sounds: body noises the companion makes on its own, with no tie to speech or interaction")
+                .push("idleSounds");
+        ENABLE_IDLE_SOUNDS = BUILDER
+                .comment("Master switch for the whole idle sound system")
+                .define("enableIdleSounds", true);
+        IDLE_SOUND_CHECK_SECONDS = BUILDER
+                .comment("Gap between two idle sound rolls")
+                .defineInRange("checkSeconds", 15, 1, 3600);
+        IDLE_SOUND_CHANCE = BUILDER
+                .comment("Chance of a sound per roll")
+                .defineInRange("chance", 0.30D, 0.0D, 1.0D);
+        IDLE_SOUND_MOOD_THRESHOLD_DEVIATION = BUILDER
+                .comment("How far an axis must sit above its own baseline to count as standing out and pick the sound group")
+                .defineInRange("moodThresholdDeviation", 35.0D, 0.0D, 100.0D);
+        BELL_COOLDOWN_SECONDS = BUILDER
+                .comment("Minimum gap between two bell sounds")
+                .defineInRange("bellCooldownSeconds", 25, 0, 3600);
+        SIGH_COOLDOWN_MINUTES = BUILDER
+                .comment("Minimum gap between two sighs")
+                .defineInRange("sighCooldownMinutes", 1, 0, 600);
+        BREATHING_COOLDOWN_MINUTES = BUILDER
+                .comment("Minimum gap between two breathing sounds")
+                .defineInRange("breathingCooldownMinutes", 1, 0, 600);
+        WHISTLING_COOLDOWN_MINUTES = BUILDER
+                .comment("Minimum gap between two whistles")
+                .defineInRange("whistlingCooldownMinutes", 2, 0, 600);
+        HUMMING_COOLDOWN_MINUTES = BUILDER
+                .comment("Minimum gap between two hums")
+                .defineInRange("hummingCooldownMinutes", 2, 0, 600);
+        BELL_VOLUME = BUILDER
+                .comment("Bell volume; also sets how far it carries, with 1.0 worth about 16 blocks")
+                .defineInRange("bellVolume", 1.0D, 0.0D, 1.0D);
+        SIGH_VOLUME = BUILDER
+                .comment("Sigh volume; about 8 blocks")
+                .defineInRange("sighVolume", 0.5D, 0.0D, 1.0D);
+        BREATHING_VOLUME = BUILDER
+                .comment("Breathing volume; about 8 blocks")
+                .defineInRange("breathingVolume", 0.5D, 0.0D, 1.0D);
+        WHISTLING_VOLUME = BUILDER
+                .comment("Whistling volume; about 13 blocks")
+                .defineInRange("whistlingVolume", 0.8D, 0.0D, 1.0D);
+        HUMMING_VOLUME = BUILDER
+                .comment("Humming volume; about 13 blocks")
+                .defineInRange("hummingVolume", 0.8D, 0.0D, 1.0D);
+        BUILDER.pop();
+
         SPEC = BUILDER.build();
     }
 
@@ -191,6 +252,21 @@ public class Config {
     public static int speechQuotaSize = 5;
     public static int speechQuotaHits = 2;
     public static int dialogueTimeoutTicks = 60 * TICKS_PER_SECOND;
+
+    public static boolean enableIdleSounds = true;
+    public static int idleSoundCheckTicks = 15 * TICKS_PER_SECOND;
+    public static float idleSoundChance = 0.30F;
+    public static float idleSoundMoodThresholdDeviation = 35.0F;
+    public static int bellCooldownTicks = 25 * TICKS_PER_SECOND;
+    public static int sighCooldownTicks = 1 * TICKS_PER_MINUTE;
+    public static int breathingCooldownTicks = 1 * TICKS_PER_MINUTE;
+    public static int whistlingCooldownTicks = 2 * TICKS_PER_MINUTE;
+    public static int hummingCooldownTicks = 2 * TICKS_PER_MINUTE;
+    public static float bellVolume = 1.0F;
+    public static float sighVolume = 0.5F;
+    public static float breathingVolume = 0.5F;
+    public static float whistlingVolume = 0.8F;
+    public static float hummingVolume = 0.8F;
 
     /** Decay per tick for every axis, indexed by ordinal. Holds the axis defaults until the config loads. */
     private static final float[] MOOD_DECAY_PER_TICK = new float[MoodAxis.values().length];
@@ -242,5 +318,20 @@ public class Config {
         speechQuotaSize = SPEECH_QUOTA_SIZE.get();
         speechQuotaHits = Math.min(SPEECH_QUOTA_HITS.get(), speechQuotaSize);
         dialogueTimeoutTicks = DIALOGUE_TIMEOUT_SECONDS.get() * TICKS_PER_SECOND;
+
+        enableIdleSounds = ENABLE_IDLE_SOUNDS.get();
+        idleSoundCheckTicks = IDLE_SOUND_CHECK_SECONDS.get() * TICKS_PER_SECOND;
+        idleSoundChance = IDLE_SOUND_CHANCE.get().floatValue();
+        idleSoundMoodThresholdDeviation = IDLE_SOUND_MOOD_THRESHOLD_DEVIATION.get().floatValue();
+        bellCooldownTicks = BELL_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
+        sighCooldownTicks = SIGH_COOLDOWN_MINUTES.get() * TICKS_PER_MINUTE;
+        breathingCooldownTicks = BREATHING_COOLDOWN_MINUTES.get() * TICKS_PER_MINUTE;
+        whistlingCooldownTicks = WHISTLING_COOLDOWN_MINUTES.get() * TICKS_PER_MINUTE;
+        hummingCooldownTicks = HUMMING_COOLDOWN_MINUTES.get() * TICKS_PER_MINUTE;
+        bellVolume = BELL_VOLUME.get().floatValue();
+        sighVolume = SIGH_VOLUME.get().floatValue();
+        breathingVolume = BREATHING_VOLUME.get().floatValue();
+        whistlingVolume = WHISTLING_VOLUME.get().floatValue();
+        hummingVolume = HUMMING_VOLUME.get().floatValue();
     }
 }

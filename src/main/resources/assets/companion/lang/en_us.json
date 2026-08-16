@@ -1,5 +1,10 @@
 {
   "itemGroup.companion": "Companion",
   "entity.companion.companion": "Companion",
-  "item.companion.companion_spawn_egg": "Companion Spawn Egg"
+  "item.companion.companion_spawn_egg": "Companion Spawn Egg",
+  "subtitles.companion.bell": "Jester's bells jingle",
+  "subtitles.companion.sigh": "Jester sighs",
+  "subtitles.companion.breathing": "Jester breathes",
+  "subtitles.companion.whistling": "Jester whistles",
+  "subtitles.companion.humming": "Jester hums"
 }

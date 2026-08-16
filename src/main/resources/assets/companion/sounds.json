@@ -1,0 +1,45 @@
+{
+  "bell": {
+    "subtitle": "subtitles.companion.bell",
+    "sounds": [
+      "companion:bell_sound2",
+      "companion:bell_sound3",
+      "companion:bell_sound4",
+      "companion:bell_sound5",
+      "companion:bell_sound6",
+      "companion:bell_sound7",
+      "companion:bell_sound8"
+    ]
+  },
+  "sigh": {
+    "subtitle": "subtitles.companion.sigh",
+    "sounds": [
+      "companion:big_sigh",
+      "companion:sigh",
+      "companion:sigh2",
+      "companion:soft_sigh",
+      "companion:soft_sigh2"
+    ]
+  },
+  "breathing": {
+    "subtitle": "subtitles.companion.breathing",
+    "sounds": [
+      "companion:breathing_sound1",
+      "companion:soft_breathing"
+    ]
+  },
+  "whistling": {
+    "subtitle": "subtitles.companion.whistling",
+    "sounds": [
+      "companion:whistling",
+      "companion:whistling2",
+      "companion:whistling3"
+    ]
+  },
+  "humming": {
+    "subtitle": "subtitles.companion.humming",
+    "sounds": [
+      "companion:humming"
+    ]
+  }
+}
