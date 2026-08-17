@@ -1,22 +1,33 @@
 package com.aikostar.companion.entity;
 
 import com.aikostar.companion.Config;
+import com.aikostar.companion.client.ClientHooks;
 import com.aikostar.companion.entity.goal.ApproachOwnerGoal;
 import com.aikostar.companion.entity.goal.AvoidDangerGoal;
 import com.aikostar.companion.entity.goal.FollowOwnerGoal;
 import com.aikostar.companion.entity.goal.InvestigateGoal;
 import com.aikostar.companion.entity.goal.PickupItemGoal;
+import com.aikostar.companion.entity.goal.StareBackGoal;
 import com.aikostar.companion.entity.goal.WanderWhenBoredGoal;
 import com.aikostar.companion.gift.GiftReaction;
 import com.aikostar.companion.memory.MemoryLog;
 import com.aikostar.companion.memory.MemoryTriggers;
 import com.aikostar.companion.mood.MoodState;
 import com.aikostar.companion.sound.IdleSounds;
+import com.aikostar.companion.speech.Acquaintance;
+import com.aikostar.companion.speech.AttackSpeech;
 import com.aikostar.companion.speech.BiomeTrigger;
 import com.aikostar.companion.speech.CompanionEventLog;
 import com.aikostar.companion.speech.Dialogue;
+import com.aikostar.companion.speech.FirstMeeting;
+import com.aikostar.companion.speech.FoodSpeech;
+import com.aikostar.companion.speech.IdleChatter;
+import com.aikostar.companion.speech.StareSpeech;
+import com.aikostar.companion.speech.LocalSpeech;
+import com.aikostar.companion.speech.RecentLines;
 import com.aikostar.companion.speech.CompanionSpeech;
 import com.aikostar.companion.speech.StructureTrigger;
+import com.aikostar.companion.speech.WeaponSpeech;
 import com.aikostar.companion.speech.SpeechEvent;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,6 +49,8 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -72,7 +85,15 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private final CompanionEventLog eventLog = new CompanionEventLog(this);
     private final BiomeTrigger biomeTrigger = new BiomeTrigger(this);
     private final StructureTrigger structureTrigger = new StructureTrigger(this);
+    private final RecentLines recentLines = new RecentLines();
     private final IdleSounds idleSounds = new IdleSounds(this);
+    private final IdleChatter idleChatter = new IdleChatter(this);
+    private final Acquaintance acquaintance = new Acquaintance();
+    private final FirstMeeting firstMeeting = new FirstMeeting();
+    private final AttackSpeech attackSpeech = new AttackSpeech(this);
+    private final StareSpeech stareSpeech = new StareSpeech(this);
+    private final WeaponSpeech weaponSpeech = new WeaponSpeech(this);
+    private final FoodSpeech foodSpeech = new FoodSpeech(this);
 
     /** UUID of the player who activated this companion; null until it is activated. */
     private UUID ownerUUID;
@@ -109,6 +130,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         // Boredom outranks the idle stroll: same wandering, just wider and more often.
         this.goalSelector.addGoal(6, new WanderWhenBoredGoal(this, 1.0D, 60, 16.0F, 16));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        // Above the casual glancing at players: while the owner is staring, that is the only thing
+        // worth looking at.
+        this.goalSelector.addGoal(7, new StareBackGoal(this));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
@@ -206,6 +230,14 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     /**
+     * What this companion has said lately out of each written pool, so {@link LocalSpeech} can
+     * avoid saying it again straight away. In memory only, like the event history.
+     */
+    public RecentLines getRecentLines() {
+        return this.recentLines;
+    }
+
+    /**
      * The idle body sounds this companion makes on its own. Kept per companion because the group
      * cooldowns are its own; nothing here is persisted.
      */
@@ -213,9 +245,35 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return this.idleSounds;
     }
 
+    /**
+     * Whether this companion and its owner have ever known each other, which is what unlocks the
+     * distant lines. The one piece of local speech state that survives a restart.
+     */
+    public Acquaintance getAcquaintance() {
+        return this.acquaintance;
+    }
+
+    /**
+     * The opening line this companion owes its owner, and the flag saying it has been paid. The
+     * other piece of local speech state that survives a restart.
+     */
+    public FirstMeeting getFirstMeeting() {
+        return this.firstMeeting;
+    }
+
     /** Watches for the companion walking into a world-generated structure. */
     public StructureTrigger getStructureTrigger() {
         return this.structureTrigger;
+    }
+
+    /** Watches the owner's crosshair for a stare. Nothing here is persisted. */
+    public StareSpeech getStareSpeech() {
+        return this.stareSpeech;
+    }
+
+    /** Watches the owner's hands for a weapon coming out. Nothing here is persisted. */
+    public WeaponSpeech getWeaponSpeech() {
+        return this.weaponSpeech;
     }
 
     @Override
@@ -223,56 +281,79 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         super.tick();
         if (!this.level().isClientSide) {
             this.mood.tick();
+            // Straight after the mood, so the flag latches on the relationship this tick actually has.
+            this.acquaintance.tick(this.mood);
             this.memories.tick();
             this.memoryTriggers.tick();
             this.eventLog.tick();
             this.biomeTrigger.tick();
             this.structureTrigger.tick();
             this.idleSounds.tick();
+            // Before the idle chatter, so the very first thing an owner hears is the greeting and
+            // not a stray idle line that happened to win its coin on the same tick.
+            this.firstMeeting.tick(this);
+            this.stareSpeech.tick();
+            this.weaponSpeech.tick();
+            this.idleChatter.tick();
         }
     }
 
     /**
-     * Right-clicking with an item in hand is a gift: the item is taken from the player and the
-     * companion reacts to it (see {@link com.aikostar.companion.gift.GiftTable}). Only the owner
-     * may give gifts; an unbound companion accepts them from anyone.
+     * Right-clicking opens the action menu, whatever the player happens to be holding. Giving a
+     * present is one entry in it rather than a bare right-click, because there is more than one
+     * thing to do with a companion and the hand cannot express which one is meant.
+     *
+     * <p>The menu is opened client-side and asks the server for whatever the player picks; nothing
+     * is granted here.
      */
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (stack.isEmpty() || !this.acceptsGiftsFrom(player)) {
-            return super.mobInteract(player, hand);
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
         }
-
         if (this.level().isClientSide) {
-            return InteractionResult.SUCCESS;
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.openActionMenu(this));
+        }
+        return InteractionResult.sidedSuccess(this.level().isClientSide);
+    }
+
+    /**
+     * Reacts to a present. Nothing is taken off the player here: {@code stack} is the single item
+     * being offered, and the caller pays for it only once this says the offer was taken.
+     *
+     * @return whether the present was accepted. A refusal means the companion has had one too
+     *         recently, and the item should stay in the player's hand rather than vanish.
+     */
+    public boolean receiveGift(Player player, ItemStack stack) {
+        if (this.level().isClientSide || stack.isEmpty() || !this.acceptsGiftsFrom(player)) {
+            return false;
         }
 
         GiftReaction reaction = this.memoryTriggers.onGift(stack);
         if (reaction == null) {
-            return InteractionResult.CONSUME;
+            return false;
         }
 
-        // On top of the mood and the memory, the gift is offered as something to speak about. The
-        // log runs its own gates and may drop it.
+        // On top of the mood and the memory, the gift is something to speak about. Food is answered
+        // out of the written pool and never reaches the log's gates — an occasion the local mouth is
+        // taking must not arm the AI's cooldown or spend a quota token on its way past. Every other
+        // present is offered as before, and the log may still drop it.
         SpeechEvent gift = SpeechEvent.gift(stack, reaction, this.level().getGameTime());
-        boolean speaks = this.eventLog.offer(gift);
+        boolean food = FoodSpeech.covers(stack, reaction);
+        boolean speaks = !food && this.eventLog.offer(gift);
 
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
         this.showGiftReaction(reaction);
 
-        // Fired last so the prompt's world context describes the hand that has already given the
-        // item away, rather than one still holding it.
-        if (speaks) {
+        if (food) {
+            this.foodSpeech.onGift(gift);
+        } else if (speaks) {
             CompanionSpeech.fire(this, gift);
         }
-        return InteractionResult.CONSUME;
+        return true;
     }
 
     /** Whether {@code player} is allowed to hand this companion gifts. */
-    private boolean acceptsGiftsFrom(Player player) {
+    public boolean acceptsGiftsFrom(Player player) {
         return this.ownerUUID == null || this.ownerUUID.equals(player.getUUID());
     }
 
@@ -294,6 +375,10 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide) {
             this.memoryTriggers.onHurt(source);
+            // Same blow, read twice for two different things: the memory moves the mood, the
+            // speech only comments on it. Deliberately not a second Forge listener — this is
+            // already the one place a landed hit on the companion passes through.
+            this.attackSpeech.onHurt(source);
         }
         return hurt;
     }
@@ -323,6 +408,8 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.eventLog.save(speechTag);
         this.biomeTrigger.save(speechTag);
         this.structureTrigger.save(speechTag);
+        this.acquaintance.save(speechTag);
+        this.firstMeeting.save(speechTag);
         tag.put(TAG_SPEECH, speechTag);
     }
 
@@ -340,6 +427,8 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.eventLog.load(speechTag);
         this.biomeTrigger.load(speechTag);
         this.structureTrigger.load(speechTag);
+        this.acquaintance.load(speechTag);
+        this.firstMeeting.load(speechTag);
     }
 
     public ItemStack getHeldItem() {

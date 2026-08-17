@@ -1,12 +1,16 @@
 package com.aikostar.companion;
 
+import com.aikostar.companion.network.ModNetwork;
 import com.aikostar.companion.registry.ModCreativeTabs;
 import com.aikostar.companion.registry.ModEntities;
 import com.aikostar.companion.registry.ModItems;
 import com.aikostar.companion.registry.ModSounds;
+import com.aikostar.companion.speech.SpeechPools;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -36,6 +40,20 @@ public class Companion {
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
+        // Queued rather than run inline: registering packets touches state the loader owns and is
+        // not safe from the parallel setup thread.
+        event.enqueueWork(ModNetwork::register);
         LOGGER.info("Companion loaded");
+    }
+
+    /**
+     * Hooks the written lines into the server's datapack reload, which is what makes
+     * {@code /reload} pick up an edited line without a rebuild — the whole reason they live in
+     * {@code data/companion/speech} instead of in Java. Also fires once when a world loads, so the
+     * defaults shipped in the jar are in place before anything can ask for a line.
+     */
+    @SubscribeEvent
+    public void addReloadListeners(final AddReloadListenerEvent event) {
+        event.addListener(new SpeechPools());
     }
 }

@@ -1,0 +1,132 @@
+package com.aikostar.companion.speech;
+
+import com.aikostar.companion.Config;
+import com.aikostar.companion.entity.CompanionEntity;
+import com.mojang.logging.LogUtils;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import org.slf4j.Logger;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * The written half of the companion's voice: a line picked out of a pool and put in the owner's
+ * chat, with no API call and nothing to pay for.
+ *
+ * <p>Every local line in the mod goes through {@link #speak}, so the triggers that come later —
+ * idle chatter, being stared at, being hit — only have to decide <em>which</em> pool and when. What
+ * a line costs on the way out (anti-repetition, the silence floor, the sound hook) is settled here,
+ * once.
+ *
+ * <p>The delivery is byte for byte the AI's: {@link CompanionSpeech#line} builds it, so the same
+ * {@code <Jester> } prefix reaches the same single player. That is the point of the whole system —
+ * the player must never learn to tell a written line from a generated one, because the moment they
+ * can, the written ones read as filler.
+ *
+ * <p>Server thread only.
+ */
+public final class LocalSpeech {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    private LocalSpeech() {
+    }
+
+    /**
+     * Says one line from {@code pool} to the companion's owner.
+     *
+     * <p>Silence is a normal outcome, not a failure: an empty or unknown pool, or an owner who is
+     * not around to read the line, all end here quietly with a line in the log. A companion that
+     * announces its own broken configuration in the player's chat is worse than one that says
+     * nothing.
+     *
+     * @return true when a line actually reached the chat
+     */
+    public static boolean speak(CompanionEntity companion, String pool) {
+        if (companion.getEventLog().isSilenced()) {
+            LOGGER.debug("Dropping local line from '{}': the silence floor is still running", pool);
+            return false;
+        }
+        return force(companion, pool);
+    }
+
+    /**
+     * The same, without the silence floor. For {@code /companion say}, which exists precisely to
+     * hear a pool on demand — a debug command that answered "not yet" would be useless for the one
+     * job it has, and an operator typing it is not the companion talking over itself.
+     *
+     * <p>It still <em>arms</em> the floor on the way out, so a forced line is not something the
+     * automatic side can land on top of.
+     */
+    public static boolean force(CompanionEntity companion, String pool) {
+        List<String> lines = SpeechPools.lines(pool);
+        if (lines.isEmpty()) {
+            LOGGER.warn("No local speech pool named '{}' — staying silent", pool);
+            return false;
+        }
+
+        LivingEntity owner = companion.getOwner();
+        if (!(owner instanceof ServerPlayer player)) {
+            LOGGER.debug("Dropping local line from '{}': no server-side owner to say it to", pool);
+            return false;
+        }
+
+        String line = pick(companion, pool, lines);
+        player.sendSystemMessage(CompanionSpeech.line(line));
+
+        companion.getRecentLines().record(pool, line);
+        // Local and AI lines arm the same stamp: whatever just spoke, nothing speaks over it.
+        companion.getEventLog().armSilenceFloor();
+        playSound(companion);
+        return true;
+    }
+
+    /**
+     * One line out of {@code lines}, avoiding the last few said from this pool.
+     *
+     * <p>Filtering the pool and drawing once, rather than drawing and re-rolling, keeps this
+     * bounded: a pool whose whole window is somehow blocked would loop forever under re-rolling,
+     * and here it simply falls back to the full list. The window is at most a third of the pool
+     * (see {@link RecentLines}), so the fallback is unreachable in practice — it is there so that a
+     * hand-edited datapack full of duplicate lines cannot hang the server thread.
+     */
+    private static String pick(CompanionEntity companion, String pool, List<String> lines) {
+        RecentLines recent = companion.getRecentLines();
+        List<String> candidates = new ArrayList<>(lines.size());
+        for (String line : lines) {
+            if (!recent.isRecent(pool, line, lines.size())) {
+                candidates.add(line);
+            }
+        }
+        if (candidates.isEmpty()) {
+            candidates = lines;
+        }
+
+        RandomSource random = companion.level().getRandom();
+        return candidates.get(random.nextInt(candidates.size()));
+    }
+
+    /**
+     * The sound that goes with a line — written, wired to its config flag, and off.
+     *
+     * <p>{@code ModSounds} holds no sound events yet, so there is nothing to pass to
+     * {@code playSound} and the flag defaults to false. When a file exists, registering it there and
+     * playing it here is the whole change; keeping the call site written down is what makes that
+     * true.
+     */
+    private static void playSound(CompanionEntity companion) {
+        if (!Config.speechSoundEnabled) {
+            return;
+        }
+        // companion.level().playSound(null, companion.blockPosition(), ModSounds.COMPANION_SPEAK.get(),
+        //         SoundSource.NEUTRAL, 1.0F, 1.0F);
+        LOGGER.debug("Local speech sound is on, but no sound event is registered yet");
+    }
+
+    /** The pools that can be asked for by name right now. For the debug command's suggestions. */
+    public static Set<String> pools() {
+        return SpeechPools.names();
+    }
+}

@@ -57,6 +57,25 @@ public class Config {
     private static final ForgeConfigSpec.IntValue SPEECH_QUOTA_HITS;
     private static final ForgeConfigSpec.IntValue DIALOGUE_TIMEOUT_SECONDS;
 
+    private static final ForgeConfigSpec.IntValue SILENCE_FLOOR_SECONDS;
+    private static final ForgeConfigSpec.IntValue IDLE_CHECK_SECONDS;
+    private static final ForgeConfigSpec.DoubleValue IDLE_CHANCE;
+    private static final ForgeConfigSpec.IntValue IDLE_COOLDOWN_MINUTES;
+    private static final ForgeConfigSpec.DoubleValue MOOD_THRESHOLD_DEVIATION;
+    private static final ForgeConfigSpec.DoubleValue MOB_ATTACK_CHANCE;
+    private static final ForgeConfigSpec.IntValue MOB_ATTACK_COOLDOWN_SECONDS;
+    private static final ForgeConfigSpec.IntValue PLAYER_ATTACK_COOLDOWN_SECONDS;
+    private static final ForgeConfigSpec.DoubleValue STARE_CHANCE;
+    private static final ForgeConfigSpec.IntValue STARE_COOLDOWN_SECONDS;
+    private static final ForgeConfigSpec.DoubleValue STARE_RANGE;
+    private static final ForgeConfigSpec.IntValue STARE_SECONDS;
+    private static final ForgeConfigSpec.IntValue STARE_BACK_SECONDS;
+    private static final ForgeConfigSpec.DoubleValue WEAPON_CHANCE;
+    private static final ForgeConfigSpec.IntValue WEAPON_COOLDOWN_MINUTES;
+    private static final ForgeConfigSpec.IntValue FOOD_COOLDOWN_SECONDS;
+    private static final ForgeConfigSpec.IntValue PLAYER_DEATH_DELAY_TICKS;
+    private static final ForgeConfigSpec.BooleanValue SPEECH_SOUND_ENABLED;
+
     private static final ForgeConfigSpec.BooleanValue ENABLE_IDLE_SOUNDS;
     private static final ForgeConfigSpec.IntValue IDLE_SOUND_CHECK_SECONDS;
     private static final ForgeConfigSpec.DoubleValue IDLE_SOUND_CHANCE;
@@ -173,6 +192,64 @@ public class Config {
                 .defineInRange("dialogueTimeoutSeconds", 60, 5, 600);
         BUILDER.pop();
 
+        BUILDER.comment("Local speech: written lines picked in game, with no API call and no cost attached")
+                .push("localSpeech");
+        SILENCE_FLOOR_SECONDS = BUILDER
+                .comment("Minimum gap between any two lines, local or AI, so the companion never talks over itself")
+                .defineInRange("silenceFloorSeconds", 20, 0, 3600);
+        IDLE_CHECK_SECONDS = BUILDER
+                .comment("Gap between two idle chatter rolls")
+                .defineInRange("idleCheckSeconds", 20, 1, 3600);
+        IDLE_CHANCE = BUILDER
+                .comment("Chance of an idle line per roll")
+                .defineInRange("idleChance", 0.08D, 0.0D, 1.0D);
+        IDLE_COOLDOWN_MINUTES = BUILDER
+                .comment("Minimum gap between two idle lines")
+                .defineInRange("idleCooldownMinutes", 4, 0, 600);
+        MOOD_THRESHOLD_DEVIATION = BUILDER
+                .comment("How far an axis must sit above its own baseline to count as standing out and pick the mood block")
+                .defineInRange("moodThresholdDeviation", 35.0D, 0.0D, 100.0D);
+        MOB_ATTACK_CHANCE = BUILDER
+                .comment("Chance of a line when a mob hits the companion")
+                .defineInRange("mobAttackChance", 0.25D, 0.0D, 1.0D);
+        MOB_ATTACK_COOLDOWN_SECONDS = BUILDER
+                .comment("Minimum gap between two lines about being hit by a mob")
+                .defineInRange("mobAttackCooldownSeconds", 60, 0, 3600);
+        PLAYER_ATTACK_COOLDOWN_SECONDS = BUILDER
+                .comment("Minimum gap between two lines about the owner hitting the companion; the chance is always 100%")
+                .defineInRange("playerAttackCooldownSeconds", 30, 0, 3600);
+        STARE_CHANCE = BUILDER
+                .comment("Chance of a line once the owner has stared long enough")
+                .defineInRange("stareChance", 0.70D, 0.0D, 1.0D);
+        STARE_COOLDOWN_SECONDS = BUILDER
+                .comment("Minimum gap between two lines about being stared at")
+                .defineInRange("stareCooldownSeconds", 90, 0, 3600);
+        STARE_RANGE = BUILDER
+                .comment("Largest distance at which the owner's aim counts as staring")
+                .defineInRange("stareRange", 8.0D, 1.0D, 64.0D);
+        STARE_SECONDS = BUILDER
+                .comment("Uninterrupted seconds of aim before the stare fires")
+                .defineInRange("stareSeconds", 4, 1, 300);
+        STARE_BACK_SECONDS = BUILDER
+                .comment("How long the companion holds the owner's gaze once the stare is noticed. 0 turns staring back off.")
+                .defineInRange("stareBackSeconds", 7, 0, 60);
+        WEAPON_CHANCE = BUILDER
+                .comment("Chance of a line when the owner holds a weapon")
+                .defineInRange("weaponChance", 0.60D, 0.0D, 1.0D);
+        WEAPON_COOLDOWN_MINUTES = BUILDER
+                .comment("Minimum gap between two lines about the same kind of weapon")
+                .defineInRange("weaponCooldownMinutes", 5, 0, 600);
+        FOOD_COOLDOWN_SECONDS = BUILDER
+                .comment("Minimum gap between two lines about being given food")
+                .defineInRange("foodCooldownSeconds", 30, 0, 3600);
+        PLAYER_DEATH_DELAY_TICKS = BUILDER
+                .comment("Ticks between the owner dying and the line about it, so the line lands after the death screen and not under it")
+                .defineInRange("playerDeathDelayTicks", 20, 0, 200);
+        SPEECH_SOUND_ENABLED = BUILDER
+                .comment("Play a sound alongside a line. Off until a sound file exists.")
+                .define("speechSoundEnabled", false);
+        BUILDER.pop();
+
         BUILDER.comment("Idle sounds: body noises the companion makes on its own, with no tie to speech or interaction")
                 .push("idleSounds");
         ENABLE_IDLE_SOUNDS = BUILDER
@@ -253,6 +330,25 @@ public class Config {
     public static int speechQuotaHits = 2;
     public static int dialogueTimeoutTicks = 60 * TICKS_PER_SECOND;
 
+    public static int silenceFloorTicks = 20 * TICKS_PER_SECOND;
+    public static int idleCheckTicks = 20 * TICKS_PER_SECOND;
+    public static float idleChance = 0.08F;
+    public static int idleCooldownTicks = 4 * TICKS_PER_MINUTE;
+    public static float moodThresholdDeviation = 35.0F;
+    public static float mobAttackChance = 0.25F;
+    public static int mobAttackCooldownTicks = 60 * TICKS_PER_SECOND;
+    public static int playerAttackCooldownTicks = 30 * TICKS_PER_SECOND;
+    public static float stareChance = 0.70F;
+    public static int stareCooldownTicks = 90 * TICKS_PER_SECOND;
+    public static double stareRange = 8.0D;
+    public static int stareTicks = 4 * TICKS_PER_SECOND;
+    public static int stareBackTicks = 7 * TICKS_PER_SECOND;
+    public static float weaponChance = 0.60F;
+    public static int weaponCooldownTicks = 5 * TICKS_PER_MINUTE;
+    public static int foodCooldownTicks = 30 * TICKS_PER_SECOND;
+    public static int playerDeathDelayTicks = 20;
+    public static boolean speechSoundEnabled = false;
+
     public static boolean enableIdleSounds = true;
     public static int idleSoundCheckTicks = 15 * TICKS_PER_SECOND;
     public static float idleSoundChance = 0.30F;
@@ -318,6 +414,25 @@ public class Config {
         speechQuotaSize = SPEECH_QUOTA_SIZE.get();
         speechQuotaHits = Math.min(SPEECH_QUOTA_HITS.get(), speechQuotaSize);
         dialogueTimeoutTicks = DIALOGUE_TIMEOUT_SECONDS.get() * TICKS_PER_SECOND;
+
+        silenceFloorTicks = SILENCE_FLOOR_SECONDS.get() * TICKS_PER_SECOND;
+        idleCheckTicks = IDLE_CHECK_SECONDS.get() * TICKS_PER_SECOND;
+        idleChance = IDLE_CHANCE.get().floatValue();
+        idleCooldownTicks = IDLE_COOLDOWN_MINUTES.get() * TICKS_PER_MINUTE;
+        moodThresholdDeviation = MOOD_THRESHOLD_DEVIATION.get().floatValue();
+        mobAttackChance = MOB_ATTACK_CHANCE.get().floatValue();
+        mobAttackCooldownTicks = MOB_ATTACK_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
+        playerAttackCooldownTicks = PLAYER_ATTACK_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
+        stareChance = STARE_CHANCE.get().floatValue();
+        stareCooldownTicks = STARE_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
+        stareRange = STARE_RANGE.get();
+        stareTicks = STARE_SECONDS.get() * TICKS_PER_SECOND;
+        stareBackTicks = STARE_BACK_SECONDS.get() * TICKS_PER_SECOND;
+        weaponChance = WEAPON_CHANCE.get().floatValue();
+        weaponCooldownTicks = WEAPON_COOLDOWN_MINUTES.get() * TICKS_PER_MINUTE;
+        foodCooldownTicks = FOOD_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
+        playerDeathDelayTicks = PLAYER_DEATH_DELAY_TICKS.get();
+        speechSoundEnabled = SPEECH_SOUND_ENABLED.get();
 
         enableIdleSounds = ENABLE_IDLE_SOUNDS.get();
         idleSoundCheckTicks = IDLE_SOUND_CHECK_SECONDS.get() * TICKS_PER_SECOND;

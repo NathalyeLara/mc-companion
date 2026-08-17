@@ -7,8 +7,10 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -22,6 +24,11 @@ import java.util.Objects;
  * <p>Structures from other mods come along for free: nothing here is hardcoded to vanilla, it all
  * goes through the structure registry. Things the <em>player</em> built are out of scope; there is
  * no API for them, only expensive guesswork (see {@code planos/fala-reativa/backlog.md}).
+ *
+ * <p>Villages are the exception and speak locally, out of the written pool, with the AI suppressed
+ * for them alone. The rule is <em>is there a written line for this? then use it</em> — and villages
+ * are the only structure that has one. Widening it would go straight past the point of this trigger,
+ * which is that a nether fortress or somebody's modded ruin gets a line nobody had to write.
  *
  * <p>Unlike the biome trigger there is no dwell timer. Walking into a structure is already a more
  * deliberate act than drifting across a biome border, and the two-second check interval is enough
@@ -43,6 +50,9 @@ public class StructureTrigger {
 
     /** NBT key of the structure visit log inside the companion's {@code Speech} tag. */
     private static final String TAG_STRUCTURES = "Structures";
+
+    /** Pool of lines for walking into a village, the one structure that never reaches the AI. */
+    private static final String VILLAGE_POOL = "village";
 
     private final CompanionEntity companion;
 
@@ -79,6 +89,13 @@ public class StructureTrigger {
             return;
         }
 
+        // The one structure with written lines answers itself; every other one — a fortress, a
+        // mansion, anything a mod adds — still goes to the model.
+        if (isVillage(level, structure)) {
+            this.speakVillage(structure);
+            return;
+        }
+
         // Held back rather than spent while the log cannot take it: no owner around, a call still
         // out, a cooldown running. All three pass on their own, and this same visit is still worth
         // a line when they do.
@@ -109,6 +126,51 @@ public class StructureTrigger {
             this.visited.markCommented(structure, now);
             CompanionSpeech.fire(this.companion, event);
         }
+    }
+
+    /**
+     * Says the written village line and files the visit, without the AI ever hearing about it.
+     *
+     * <p>The revisit filter is the same one the AI side runs — half an hour before the same village
+     * is worth mentioning again — so no new cooldown was needed here. What is not the same is the
+     * readiness gate: {@link CompanionEventLog#isReady} guards an API call, and a village line costs
+     * nothing, so making it wait out the model's ninety-second cooldown would only mute it for no
+     * reason. What it does respect is the shared silence floor, which {@link LocalSpeech} checks —
+     * and a line dropped by the floor leaves the visit unspent, to be tried again in two seconds
+     * rather than lost for half an hour.
+     *
+     * <p>The event is recorded, not offered: the model gets to know a village was walked into,
+     * without the written line and without a token out of the quota bag.
+     */
+    private void speakVillage(ResourceLocation structure) {
+        long now = this.companion.level().getGameTime();
+        if (!this.visited.isDue(structure, now, Config.structureRevisitTicks)) {
+            this.offered = true;
+            return;
+        }
+
+        boolean firstVisit = this.visited.isFirstVisit(structure);
+        if (!LocalSpeech.speak(this.companion, VILLAGE_POOL)) {
+            return;
+        }
+
+        this.offered = true;
+        this.visited.markCommented(structure, now);
+        this.companion.getEventLog().record(SpeechEvent.structure(readableName(structure), firstVisit, now));
+    }
+
+    /**
+     * Whether {@code structure} is a village.
+     *
+     * <p>Read off the {@code minecraft:village} structure tag rather than a list of the five vanilla
+     * ids, so a mod's own village is one here too and a datapack can settle the question itself —
+     * the same instinct as {@link #structureAt}, which hardcodes no structure either.
+     */
+    private static boolean isVillage(ServerLevel level, ResourceLocation structure) {
+        return level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                .getHolder(ResourceKey.create(Registries.STRUCTURE, structure))
+                .map(holder -> holder.is(StructureTags.VILLAGE))
+                .orElse(false);
     }
 
     /**

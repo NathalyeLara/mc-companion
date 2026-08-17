@@ -117,6 +117,35 @@ public record SpeechEvent(SpeechEventType type, String detail, String subject, l
         return new SpeechEvent(SpeechEventType.ESTRUTURA, detail, name, timestamp);
     }
 
+    /**
+     * The owner drew a {@code weapon} — a sword, a bow — where the companion could see it.
+     *
+     * <p>One of the three events the written pools answer themselves. Nothing calls the AI for it;
+     * it is filed so that a line generated later can know the owner has been armed for a while.
+     */
+    public static SpeechEvent ownerWeapon(String weapon, long timestamp) {
+        return new SpeechEvent(SpeechEventType.ARMA,
+                "watched your owner draw a " + weapon + " in front of you", weapon, timestamp);
+    }
+
+    /** The owner died close enough for the companion to have seen it. Written-pool occasion. */
+    public static SpeechEvent ownerDeath(long timestamp) {
+        return new SpeechEvent(SpeechEventType.MORTE,
+                "watched your owner die right in front of you", "dono", timestamp);
+    }
+
+    /**
+     * The owner hit the companion. Written-pool occasion.
+     *
+     * <p>Only the owner's blow is filed. A mob's bite is not — a normal night is dozens of them, and
+     * they would push everything else out of a history that holds
+     * {@value CompanionEventLog#MAX_ENTRIES} entries.
+     */
+    public static SpeechEvent ownerAttack(long timestamp) {
+        return new SpeechEvent(SpeechEventType.ATAQUE,
+                "were struck by your owner, who hit you on purpose", "dono", timestamp);
+    }
+
     /** The one-liner for the prompt history, e.g. {@code "ganhou ferro"}. */
     public String shortLabel() {
         return this.type.getLabelPrefix() + " " + this.subject;

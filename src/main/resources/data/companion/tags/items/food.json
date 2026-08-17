@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cake",
+    { "id": "#forge:foods", "required": false }
+  ]
+}

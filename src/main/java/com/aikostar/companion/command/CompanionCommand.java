@@ -16,10 +16,12 @@ import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
 import com.aikostar.companion.sound.IdleSoundGroup;
 import com.aikostar.companion.sound.IdleSoundMood;
+import com.aikostar.companion.speech.Acquaintance;
 import com.aikostar.companion.speech.BiomeTrigger;
 import com.aikostar.companion.speech.CompanionEventLog;
 import com.aikostar.companion.speech.CompanionSpeech;
 import com.aikostar.companion.speech.Dialogue;
+import com.aikostar.companion.speech.LocalSpeech;
 import com.aikostar.companion.speech.SpeechEvent;
 import com.aikostar.companion.speech.SpeechEventType;
 import com.aikostar.companion.speech.StructureTrigger;
@@ -47,7 +49,8 @@ import java.util.Map;
 
 /**
  * Registers the companion's commands: the OP-only debug tools — the mood, memory and speech
- * readouts, and `/companion debug say <message>`, which drives one AI call by hand — plus
+ * readouts, `/companion debug say <message>`, which drives one AI call by hand, and
+ * `/companion say <pool>`, which forces one written line and costs nothing — plus
  * `/companion reply <n>`, which is not a debug tool and not for typing either.
  *
  * <p>There is deliberately no player-facing chat command. The companion speaks because the world
@@ -77,7 +80,14 @@ public class CompanionCommand {
                                 .executes(CompanionCommand::debugSoundByMood)
                                 .then(Commands.argument("group", StringArgumentType.word())
                                         .suggests(SOUND_GROUPS)
-                                        .executes(CompanionCommand::debugSound))))
+                                        .executes(CompanionCommand::debugSound)))
+                        .then(Commands.literal("stare")
+                                .executes(CompanionCommand::debugStare)))
+                .then(Commands.literal("say")
+                        .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
+                        .then(Commands.argument("pool", StringArgumentType.word())
+                                .suggests(SPEECH_POOLS)
+                                .executes(CompanionCommand::say)))
                 .then(Commands.literal("reply")
                         .then(Commands.argument("option", IntegerArgumentType.integer())
                                 .executes(CompanionCommand::reply)))
@@ -138,6 +148,52 @@ public class CompanionCommand {
         return builder.buildFuture();
     };
 
+    /** Tab-completion for the pool argument of `/companion say`. */
+    private static final SuggestionProvider<CommandSourceStack> SPEECH_POOLS = (context, builder) -> {
+        for (String pool : LocalSpeech.pools()) {
+            builder.suggest(pool);
+        }
+        return builder.buildFuture();
+    };
+
+    /**
+     * Forces one written line out of a named pool, bypassing every trigger and every gate.
+     *
+     * <p>The one way to hear a pool without setting up the situation that would produce it — and,
+     * once Task 3 puts the lines in a datapack, the way to hear an edit: change the JSON, run
+     * `/reload`, run this. It also makes the anti-repetition testable by hand, which nothing else
+     * does: run it a dozen times and watch the lines not come back around.
+     *
+     * <p>Unlike `/companion debug say`, this spends nothing and touches no mood — it is the same
+     * call the triggers will make, with the decision of when to make it taken by hand.
+     */
+    private static int say(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can make a companion speak."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        String pool = StringArgumentType.getString(context, "pool");
+        if (!LocalSpeech.force(companion, pool)) {
+            // The automatic path drops all of this in silence; a command the player typed has to
+            // answer, or there is no way to tell an empty pool from an unbound companion.
+            context.getSource().sendFailure(Component.literal(companion.getOwnerUUID() == null
+                    ? "This companion has no owner to speak to — run /companion bind."
+                    : "Nothing came out of pool '" + pool + "' — check the name and the server log."));
+            return 0;
+        }
+        return 1;
+    }
+
     /**
      * Exercises the whole speech route by hand: same prompt a real trigger builds, same parser,
      * with a typed message standing in for the cue. It is the only way to test an API key or a
@@ -171,7 +227,8 @@ public class CompanionCommand {
         }
 
         String message = StringArgumentType.getString(context, "message");
-        String prompt = MoodPrompt.buildSpeech(companion.getMood(), world, SpeechLanguage.of(player));
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), world, SpeechLanguage.of(player),
+                player.getGameProfile().getName());
         LOGGER.debug("Companion debug say prompt:\n{}", prompt);
 
         CommandSourceStack source = context.getSource();
@@ -235,6 +292,36 @@ public class CompanionCommand {
         }
 
         group.playAt(companion);
+        return 1;
+    }
+
+    /**
+     * Turns the stare readout on the action bar on and off.
+     *
+     * <p>The one occasion that cannot be inspected by a command that prints to the chat: reading the
+     * chat means looking away from the companion, which is the exact thing being measured, so the
+     * answer would always be "0/80". The action bar is the only surface that survives being stared
+     * past — it says what the aim ray is hitting, how full the four second timer is, and how each
+     * roll came out.
+     */
+    private static int debugStare(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can watch a companion."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        boolean on = companion.getStareSpeech().toggleDebug();
+        context.getSource().sendSuccess(() -> Component.literal("Stare readout " + (on ? "on" : "off"))
+                .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
         return 1;
     }
 
@@ -429,6 +516,21 @@ public class CompanionCommand {
             source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.GRAY), false);
         }
 
+        // The latch behind the distant lines, printed under the axes because it is read off one of
+        // them: without it there is no telling a companion that never bonded from one that drifted.
+        boolean met = companion.getAcquaintance().hasMet();
+        String acquaintance = String.format("met: %s (relacao %.2f, point %.2f)",
+                met ? "yes" : "not yet", mood.get(MoodAxis.RELACAO), Acquaintance.point());
+        source.sendSuccess(() -> Component.literal(acquaintance)
+                .withStyle(met ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY), false);
+
+        // The other latch, next to it: whether the opening line has been spent. Both are once-ever
+        // and persisted, and neither can be told from the outside by watching the companion.
+        boolean greeted = companion.getFirstMeeting().hasGreeted();
+        String greeting = "first meeting: " + (greeted ? "already said" : "still owed");
+        source.sendSuccess(() -> Component.literal(greeting)
+                .withStyle(greeted ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY), false);
+
         MemoryTriggers triggers = companion.getMemoryTriggers();
         String timers = String.format("convivencia %.1f/%.1f min | abandono %.1f/%.1f min",
                 triggers.getCompanionshipTicks() / 1200.0F, Config.memoryCompanionshipTicks / 1200.0F,
@@ -571,7 +673,9 @@ public class CompanionCommand {
 
         CommandSourceStack source = context.getSource();
         source.sendSuccess(() -> Component.literal("--- System prompt ---").withStyle(ChatFormatting.GOLD), false);
-        for (String line : MoodPrompt.buildSpeech(companion.getMood(), world, SpeechLanguage.of(player)).split("\n")) {
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), world, SpeechLanguage.of(player),
+                player.getGameProfile().getName());
+        for (String line : prompt.split("\n")) {
             source.sendSuccess(() -> Component.literal(line.isEmpty() ? " " : line)
                     .withStyle(ChatFormatting.GRAY), false);
         }

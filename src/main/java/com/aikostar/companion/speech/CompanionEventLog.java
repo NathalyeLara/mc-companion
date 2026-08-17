@@ -41,6 +41,9 @@ public class CompanionEventLog {
     /** Game time of the last accepted trigger, for the global cooldown. */
     private long lastSpeechTime = NEVER_SPOKE;
 
+    /** Game time of the last line actually spoken, local or AI, for the shared silence floor. */
+    private long lastLineTime = NEVER_SPOKE;
+
     /** True between accepting a trigger and the AI call resolving or failing. */
     private boolean pendingCall;
 
@@ -87,12 +90,12 @@ public class CompanionEventLog {
 
     /**
      * Whether an event offered right now would get as far as the quota draw: someone to talk to,
-     * no call already out, no answer still on the table, no cooldown running.
+     * no call already out, no answer still on the table, nothing just spoken, no cooldown running.
      *
-     * <p>Triggers check this <em>before</em> spending the one shot they give a place. All four of
+     * <p>Triggers check this <em>before</em> spending the one shot they give a place. All five of
      * these gates are transient — the owner walks back, the call comes home, the dialogue is
-     * answered or times out, the cooldown expires — so a trigger stopped by one of them has not been
-     * answered, it has been asked to wait. Burning the shot here is what would leave a companion
+     * answered or times out, the silence floor and the cooldown expire — so a trigger stopped by one
+     * of them has not been answered, it has been asked to wait. Burning the shot here is what would leave a companion
      * standing in a jungle it never mentions, because the moment it arrived happened to fall inside
      * a cooldown from something else.
      *
@@ -107,7 +110,28 @@ public class CompanionEventLog {
         return this.canSpeak()
                 && !this.pendingCall
                 && !this.companion.hasOpenDialogue()
+                && !this.isSilenced()
                 && !this.isOnCooldown();
+    }
+
+    /**
+     * Whether the shared silence floor is still running — something spoke less than
+     * {@link Config#silenceFloorTicks} ago, and it makes no difference which system said it.
+     *
+     * <p>Not the same gate as {@link #isOnCooldown}, which is longer and the AI's alone, and exists
+     * to hold down the API bill. This one is short and knows nothing about cost: a written line and
+     * a generated line landing in the same second read as a bug, so whichever got there first wins
+     * and the other is dropped.
+     *
+     * <p>Tolerates a stamp in the future exactly as the cooldown does: a world restored from a
+     * backup runs the game time backwards, and that must not mute the companion until it catches up.
+     */
+    public boolean isSilenced() {
+        if (this.lastLineTime == NEVER_SPOKE) {
+            return false;
+        }
+        long elapsed = this.companion.level().getGameTime() - this.lastLineTime;
+        return elapsed >= 0 && elapsed < Config.silenceFloorTicks;
     }
 
     /**
@@ -149,6 +173,25 @@ public class CompanionEventLog {
 
     public SpeechQuotaBag getQuota() {
         return this.quota;
+    }
+
+    /**
+     * Arms the shared silence floor: from here on, nothing speaks for
+     * {@link Config#silenceFloorTicks}, whichever system said the line.
+     *
+     * <p>Separate from {@link #lastSpeechTime} on purpose. That one is the AI's own long cooldown
+     * and exists to hold down the API bill; this one is short and dumb, and exists so the companion
+     * does not talk over itself. Every path that puts a line in the owner's chat arms it, and both
+     * {@link #isReady} and {@link LocalSpeech} read it — that shared stamp is the only place the two
+     * speech systems touch each other.
+     */
+    public void armSilenceFloor() {
+        this.lastLineTime = this.companion.level().getGameTime();
+    }
+
+    /** Game time of the last line spoken by either system, or {@link #NEVER_SPOKE}. */
+    public long getLastLineTime() {
+        return this.lastLineTime;
     }
 
     public long getLastSpeechTime() {

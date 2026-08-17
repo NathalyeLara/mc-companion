@@ -77,7 +77,8 @@ public final class CompanionSpeech {
             return;
         }
 
-        String prompt = MoodPrompt.buildSpeech(companion.getMood(), context, SpeechLanguage.of(player));
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), context,
+                SpeechLanguage.of(player), player.getGameProfile().getName());
         LOGGER.debug("Companion speech prompt:\n{}", prompt);
 
         UUID ownerId = player.getUUID();
@@ -165,6 +166,7 @@ public final class CompanionSpeech {
             return;
         }
         player.sendSystemMessage(line(reply.speech()));
+        companion.getEventLog().armSilenceFloor();
     }
 
     /** Puts the line in the owner's chat, or works out why it should be dropped in silence. */
@@ -194,6 +196,10 @@ public final class CompanionSpeech {
         }
 
         player.sendSystemMessage(line(response.fala()));
+        // The stamp is armed here, where the line actually lands, and not when the trigger was
+        // accepted: a call can sit in the air for seconds, and a floor that started before it went
+        // out would already be half spent by the time anybody read the line.
+        companion.getEventLog().armSilenceFloor();
         offer(companion, event, player, response);
     }
 

@@ -1,0 +1,10 @@
+{
+  "comment": "Entering a village. Local, and the AI is suppressed for it — every other structure still goes to the model.",
+  "lines": [
+    "Are they still here?",
+    "I don't like them near you.",
+    "Don't steal everything.",
+    "You call that a village?",
+    "I didn't go near the villagers."
+  ]
+}

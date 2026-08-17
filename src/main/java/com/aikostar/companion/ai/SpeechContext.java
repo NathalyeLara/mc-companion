@@ -97,6 +97,9 @@ public final class SpeechContext {
     /** The world lines: the owner, the nearest threat, the hour and the dimension. */
     private static void appendWorld(StringBuilder context, CompanionEntity companion,
                                     LivingEntity owner) {
+        // First, because the reply format asks the model to write the owner's side of a two-person
+        // scene: without a name here the only person the prompt has a word for is the companion.
+        context.append("- your owner is called ").append(owner.getName().getString()).append('\n');
         context.append("- your owner is about ").append(Math.round(companion.distanceTo(owner)))
                 .append(" blocks away\n");
         context.append("- your owner's health: ").append(Math.round(owner.getHealth()))

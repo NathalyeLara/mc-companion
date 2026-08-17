@@ -95,9 +95,16 @@ public final class MoodPrompt {
      *
      * @param context  the block from {@link SpeechContext#build}
      * @param language the English name of the language to speak in, from {@link SpeechLanguage}
+     * @param owner    the owner's in-game name, which becomes the second speaker's name in the
+     *                 script the format asks for
      */
-    public static String buildSpeech(MoodState mood, String context, String language) {
-        return assemble(mood, context, speechFormat(), speechLanguageRule(language));
+    public static String buildSpeech(MoodState mood, String context, String language, String owner) {
+        String name = owner == null || owner.isBlank() ? "your owner" : owner;
+        // After the tone order, and for the same reason it is there: the role of the three replies
+        // is the rule the small models drop first, and what they obey is what they read last.
+        return assemble(mood, context, speechFormat(owner), speechLanguageRule(language))
+                + "\n\nOne voice per label: FALA is Jester speaking, the three RESPOSTA lines are "
+                + name + " speaking back at him.";
     }
 
     /**
@@ -184,48 +191,73 @@ public final class MoodPrompt {
      * <p>The options are labelled by tone instead of numbered because the order they are shown in
      * gets shuffled before the player ever sees them — a number would say nothing about which one
      * they clicked, and the tone is exactly what phase 2 needs to know.
+     *
+     * <p>What the whole block is built around is the owner's name. Every other line of the prompt
+     * is written in the second person — "you", "your owner" — so by the time the model reaches the
+     * options the only person it has a word for is Jester himself, and the replies come out with no
+     * speaker attached: they read as Jester finishing his own thought, or answering himself. Naming
+     * the second speaker, and naming him inside each slot of the template rather than only in the
+     * prose around it, is what turns four labelled paragraphs into a two-person script.
      */
-    public static String speechFormat() {
-        StringBuilder format = new StringBuilder(768);
+    public static String speechFormat(String owner) {
+        String name = owner == null || owner.isBlank() ? "your owner" : owner;
+
+        StringBuilder format = new StringBuilder(1024);
+        format.append("What you write is a short scene between two people: you, Jester, and your"
+                + " owner, whose name is ").append(name).append(". You speak first, once. ")
+                .append(name).append(" answers you, and you write three different answers they"
+                        + " could give — the player will pick one of them and it will be sent back"
+                        + " to you as what they actually said.\n\n");
+
         format.append("Reply in exactly this shape, nothing before it and nothing after it, no"
                 + " prose and no code fences:\n\n");
-        format.append("FALA:\n<what you say>\n\n");
+        format.append("FALA:\n<what you, Jester, say out loud>\n\n");
         for (Tone tone : Tone.values()) {
-            format.append(tone.getLabel()).append(":\n<what the player could say back>\n\n");
+            format.append(tone.getLabel()).append(":\n<what ").append(name)
+                    .append(" says straight back to you, ").append(tone.getPromptName())
+                    .append(">\n\n");
         }
 
         format.append(String.join("\n",
                 "\"FALA\" holds only the words you speak — the two-sentence limit and the"
                         + " no-asterisks rule above apply to it. Once it is written you have"
                         + " finished speaking, and nothing after it is yours to say.",
-                "The other three lines are NOT yours. Step out of being Jester and write them as"
-                        + " the author of this scene, putting words in the PLAYER's mouth: three"
-                        + " different things the player could say straight back at you, having"
-                        + " just heard your FALA out loud. Their voice, first person, one"
-                        + " sentence each.",
-                "Check every one of them before you keep it. In a reply, the speaker is the"
-                        + " player and YOU are the one being spoken to: a correct reply is one"
-                        + " where it would be natural to call you \"you\". If a reply reacts to"
-                        + " the event as though it had happened to the speaker, or reads like"
-                        + " something you yourself would say, it is in the wrong voice — delete"
-                        + " it and write it again from the player's side.",
-                "Never echo, repeat or rephrase your own FALA inside a reply. The reply answers"
-                        + " that line, it does not say it back to you.",
+                "The other three lines are spoken by " + name + ", out loud, aimed at you. Inside"
+                        + " them \"I\" means " + name + " and \"you\" means Jester. That is the"
+                        + " test: if you cannot put \"" + name + " says to Jester:\" in front of a"
+                        + " line and have it make sense, the line is wrong — throw it away and"
+                        + " write it again from " + name + "'s side of the conversation.",
+                "Each of the three is a complete sentence of its own, not a continuation of your"
+                        + " FALA. Never write one that only reads as the rest of a sentence you"
+                        + " started, and never write one that could be moved into FALA and still"
+                        + " sound like you.",
+                "Never echo, repeat or rephrase your FALA inside one of them. They answer that"
+                        + " line, they do not say it back to you.",
                 "If your line is a question, all three answer that question; if it is a jab, all"
-                        + " three answer the jab.",
-                "They are not comments on what happened, and not a description of what the player"
-                        + " just did. Never write a reply that would only make sense if the event"
-                        + " had happened to them instead of to you — you are the one it happened"
-                        + " to, and they are the one talking to you about it.",
+                        + " three answer the jab. If it is a complaint about something " + name
+                        + " did, all three are " + name + " defending, shrugging off or doubling"
+                        + " down on it.",
+                "Whatever you were told happened, happened to YOU. Never write a reply that would"
+                        + " only make sense if it had happened to " + name + " instead — they are"
+                        + " the other person in the room, talking to you about it.",
+                "They may only mention things that appear above in what you were told. No mobs,"
+                        + " places, items, plans or events that were not named there.",
                 "They must actually differ in tone: the positive one is warm or enthusiastic, the"
                         + " negative one is genuinely dismissive or annoyed, the neutral one is"
                         + " plain. Three polite variations of the same answer make the choice"
                         + " meaningless.",
                 "The same rules apply to all four: spoken words only, no asterisks, no described"
-                        + " actions, no narration.",
-                "Keep the four labels exactly as written, each on its own line."));
+                        + " actions, no narration, and never write the speaker's name in front of"
+                        + " a line.",
+                "Keep the four labels exactly as written, each on its own line.",
+                "The last reply is the end of your answer. Write nothing after it — no dividers,"
+                        + " no summary, no notes in brackets, and above all nothing about how you"
+                        + " wrote it or what you were aiming for. Every word you write is read out"
+                        + " loud in the game as somebody speaking, so a note explaining your own"
+                        + " lines is spoken by " + name + " as if it were part of what they"
+                        + " said."));
 
-        format.append("\n\n").append(example());
+        format.append("\n\n").append(example(name));
         return format.toString();
     }
 
@@ -242,34 +274,37 @@ public final class MoodPrompt {
      * it, so it is the only one the model can get backwards. It is also deliberately a bad gift —
      * an example of Jester being pleased would quietly become an instruction to be pleased.
      */
-    private static String example() {
-        StringBuilder example = new StringBuilder(512);
+    private static String example(String name) {
+        StringBuilder example = new StringBuilder(768);
         example.append("A worked example. Say you had been told: \"you were handed the item"
                 + " 'Rotten Flesh' by your owner, who gave it to you as a gift; you disliked it"
                 + " quite a bit\". A correct answer would be shaped like this:\n\n");
         example.append("FALA:\nRotten flesh. You really shouldn't have. No, truly, you shouldn't"
                 + " have.\n\n");
         example.append(Tone.POSITIVO.getLabel())
-                .append(":\nI thought you might appreciate the gesture.\n\n");
+                .append(":\nIt's a gift, you're not allowed to refuse it.\n\n");
         example.append(Tone.NEUTRO.getLabel())
                 .append(":\nIt was what I had on me.\n\n");
         example.append(Tone.NEGATIVO.getLabel())
                 .append(":\nHand it back then, if you're going to complain about it.\n\n");
 
         example.append(String.join("\n",
-                "Notice who is who. The gift was given to YOU and you are the one reacting to it;"
-                        + " the player is the one who gave it, and all three of their replies"
-                        + " answer what you just said about it. Not one of them is about the"
-                        + " player receiving anything.",
-                "Notice too that none of the three could be swapped into FALA. They are answers"
-                        + " from the person who handed the thing over, not more lines from the"
-                        + " one who was handed it. \"I thought you might appreciate the gesture\""
-                        + " could only be said by the giver — that is what the replies must sound"
-                        + " like. A reply along the lines of \"you shouldn't have\" or \"I'll"
-                        + " melt it down\" would be wrong here: that is the receiver talking,"
-                        + " which is you.",
+                "Read it back with the speakers out loud and it holds up: Jester says \"rotten"
+                        + " flesh, you really shouldn't have\", and " + name + " says \"it's a"
+                        + " gift, you're not allowed to refuse it\". Two people, talking to each"
+                        + " other.",
+                "Notice who is who. The gift was given to YOU and you are the one complaining"
+                        + " about it; " + name + " is the one who gave it, and all three of their"
+                        + " lines defend, explain or push back on that. Not one of them is about"
+                        + " " + name + " receiving anything.",
+                "Notice too that none of the three could be swapped into FALA, and none of them is"
+                        + " the rest of your sentence. \"It's a gift, you're not allowed to refuse"
+                        + " it\" could only be said by the giver — that is what the replies must"
+                        + " sound like. A line like \"you shouldn't have\", \"how thoughtful\" or"
+                        + " \"I'll melt it down\" would be wrong here: that is the receiver"
+                        + " talking, which is you.",
                 "That holds for every event, not just gifts: whatever you were told about"
-                        + " happened to YOU. The player is the other person in the room, talking"
+                        + " happened to YOU. " + name + " is the other person in the room, talking"
                         + " to you about it.",
                 "Do not reuse any of these words, in FALA or in a reply. It is the shape and the"
                         + " roles that are being shown to you, not the joke."));
