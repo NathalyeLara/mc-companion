@@ -52,7 +52,7 @@ public class StareSpeech {
     private static final String POOL = "stared_at";
 
     /** A stamp while nothing has been said yet, so no cooldown applies. */
-    private static final long NEVER_SPOKE = Long.MIN_VALUE;
+    private static final long NEVER_SPOKE = SpeechCooldown.NEVER;
 
     /**
      * How far the companion's box is grown for the aim test. Enough that a crosshair resting on its
@@ -215,22 +215,32 @@ public class StareSpeech {
         }
     }
 
-    /** Seconds left on the stare cooldown, for the readout. */
-    private long cooldownSecondsLeft() {
-        long elapsed = this.companion.level().getGameTime() - this.lastRoll;
-        return Math.max(0L, (Config.stareCooldownTicks - elapsed) / 20L);
+    /**
+     * Ticks left on the stare cooldown, 0 when clear. Armed by the roll and not by the line, so a
+     * chat readout showing this next to a silent companion is the answer to "did it roll and miss".
+     */
+    public long cooldownRemaining() {
+        return SpeechCooldown.remaining(this.lastRoll, this.companion.level().getGameTime(),
+                Config.stareCooldownTicks);
     }
 
     /**
-     * Whether the stare cooldown is still running. Tolerates a stamp in the future the way the rest
-     * of the speech system does: a world restored from a backup runs the game time backwards, and
-     * that must not mute the companion until the clock catches up again.
+     * Ticks of aim banked towards the next roll. Zero most of the time by design — reading it in
+     * the chat means looking away, which clears it — but not always: the action bar readout is for
+     * watching it fill, and this is for catching it stuck at zero while the crosshair is on the
+     * companion, which is a different fault entirely.
      */
+    public int getAimedTicks() {
+        return this.aimedTicks;
+    }
+
+    /** Seconds left on the stare cooldown, for the action bar readout. */
+    private long cooldownSecondsLeft() {
+        return this.cooldownRemaining() / 20L;
+    }
+
+    /** Whether the stare cooldown is still running. */
     private boolean isOnCooldown() {
-        if (this.lastRoll == NEVER_SPOKE) {
-            return false;
-        }
-        long elapsed = this.companion.level().getGameTime() - this.lastRoll;
-        return elapsed >= 0 && elapsed < Config.stareCooldownTicks;
+        return this.cooldownRemaining() > 0L;
     }
 }

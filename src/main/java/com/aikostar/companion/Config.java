@@ -1,5 +1,6 @@
 package com.aikostar.companion;
 
+import com.aikostar.companion.ai.SpeechLanguage;
 import com.aikostar.companion.mood.MoodAxis;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -13,6 +14,15 @@ import java.util.Map;
 public class Config {
     private static final int TICKS_PER_SECOND = 20;
     private static final int TICKS_PER_MINUTE = 1200;
+
+    /**
+     * What {@code speechLanguage} falls back to, and what it ships as.
+     *
+     * <p>Read off {@link SpeechLanguage#DEFAULT} rather than spelled out again: that class is what
+     * would name the language if this option ever went back to following the owner's client, and two
+     * copies of "English" is one more than the number of places that answer should live in.
+     */
+    private static final String DEFAULT_SPEECH_LANGUAGE = SpeechLanguage.DEFAULT;
 
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
@@ -56,6 +66,7 @@ public class Config {
     private static final ForgeConfigSpec.IntValue SPEECH_QUOTA_SIZE;
     private static final ForgeConfigSpec.IntValue SPEECH_QUOTA_HITS;
     private static final ForgeConfigSpec.IntValue DIALOGUE_TIMEOUT_SECONDS;
+    private static final ForgeConfigSpec.ConfigValue<String> SPEECH_LANGUAGE;
 
     private static final ForgeConfigSpec.IntValue SILENCE_FLOOR_SECONDS;
     private static final ForgeConfigSpec.IntValue IDLE_CHECK_SECONDS;
@@ -73,7 +84,6 @@ public class Config {
     private static final ForgeConfigSpec.DoubleValue WEAPON_CHANCE;
     private static final ForgeConfigSpec.IntValue WEAPON_COOLDOWN_MINUTES;
     private static final ForgeConfigSpec.IntValue FOOD_COOLDOWN_SECONDS;
-    private static final ForgeConfigSpec.IntValue PLAYER_DEATH_DELAY_TICKS;
     private static final ForgeConfigSpec.BooleanValue SPEECH_SOUND_ENABLED;
 
     private static final ForgeConfigSpec.BooleanValue ENABLE_IDLE_SOUNDS;
@@ -188,8 +198,15 @@ public class Config {
                 .comment("How many tokens in the bag are 'speak'; clamped to the bag size")
                 .defineInRange("speechQuotaHits", 2, 0, 50);
         DIALOGUE_TIMEOUT_SECONDS = BUILDER
-                .comment("Deadline of an open dialogue before its options die out")
+                .comment("How long the companion waits for the player to type an answer before"
+                        + " giving up on its line")
                 .defineInRange("dialogueTimeoutSeconds", 60, 5, 600);
+        SPEECH_LANGUAGE = BUILDER
+                .comment("Language the AI writes its lines in, by name ('English', 'Brazilian Portuguese', ...).",
+                        "Fixed rather than read off the owner's client because the written local lines are",
+                        "English only: following the client would make the companion bilingual, switching",
+                        "language between one line and the next. Blank falls back to English.")
+                .define("speechLanguage", DEFAULT_SPEECH_LANGUAGE);
         BUILDER.pop();
 
         BUILDER.comment("Local speech: written lines picked in game, with no API call and no cost attached")
@@ -242,9 +259,6 @@ public class Config {
         FOOD_COOLDOWN_SECONDS = BUILDER
                 .comment("Minimum gap between two lines about being given food")
                 .defineInRange("foodCooldownSeconds", 30, 0, 3600);
-        PLAYER_DEATH_DELAY_TICKS = BUILDER
-                .comment("Ticks between the owner dying and the line about it, so the line lands after the death screen and not under it")
-                .defineInRange("playerDeathDelayTicks", 20, 0, 200);
         SPEECH_SOUND_ENABLED = BUILDER
                 .comment("Play a sound alongside a line. Off until a sound file exists.")
                 .define("speechSoundEnabled", false);
@@ -286,8 +300,8 @@ public class Config {
                 .comment("Sigh volume; about 8 blocks")
                 .defineInRange("sighVolume", 0.5D, 0.0D, 1.0D);
         BREATHING_VOLUME = BUILDER
-                .comment("Breathing volume; about 8 blocks")
-                .defineInRange("breathingVolume", 0.5D, 0.0D, 1.0D);
+                .comment("Breathing volume; about 3 blocks")
+                .defineInRange("breathingVolume", 0.2D, 0.0D, 1.0D);
         WHISTLING_VOLUME = BUILDER
                 .comment("Whistling volume; about 13 blocks")
                 .defineInRange("whistlingVolume", 0.8D, 0.0D, 1.0D);
@@ -329,6 +343,7 @@ public class Config {
     public static int speechQuotaSize = 5;
     public static int speechQuotaHits = 2;
     public static int dialogueTimeoutTicks = 60 * TICKS_PER_SECOND;
+    public static String speechLanguage = DEFAULT_SPEECH_LANGUAGE;
 
     public static int silenceFloorTicks = 20 * TICKS_PER_SECOND;
     public static int idleCheckTicks = 20 * TICKS_PER_SECOND;
@@ -346,7 +361,6 @@ public class Config {
     public static float weaponChance = 0.60F;
     public static int weaponCooldownTicks = 5 * TICKS_PER_MINUTE;
     public static int foodCooldownTicks = 30 * TICKS_PER_SECOND;
-    public static int playerDeathDelayTicks = 20;
     public static boolean speechSoundEnabled = false;
 
     public static boolean enableIdleSounds = true;
@@ -360,7 +374,7 @@ public class Config {
     public static int hummingCooldownTicks = 2 * TICKS_PER_MINUTE;
     public static float bellVolume = 1.0F;
     public static float sighVolume = 0.5F;
-    public static float breathingVolume = 0.5F;
+    public static float breathingVolume = 0.2F;
     public static float whistlingVolume = 0.8F;
     public static float hummingVolume = 0.8F;
 
@@ -414,6 +428,10 @@ public class Config {
         speechQuotaSize = SPEECH_QUOTA_SIZE.get();
         speechQuotaHits = Math.min(SPEECH_QUOTA_HITS.get(), speechQuotaSize);
         dialogueTimeoutTicks = DIALOGUE_TIMEOUT_SECONDS.get() * TICKS_PER_SECOND;
+        // A blank value is a config someone emptied rather than an instruction to write in no
+        // language at all: the prompt needs a name to put in the sentence, so it gets the default.
+        String language = SPEECH_LANGUAGE.get().trim();
+        speechLanguage = language.isEmpty() ? DEFAULT_SPEECH_LANGUAGE : language;
 
         silenceFloorTicks = SILENCE_FLOOR_SECONDS.get() * TICKS_PER_SECOND;
         idleCheckTicks = IDLE_CHECK_SECONDS.get() * TICKS_PER_SECOND;
@@ -431,7 +449,6 @@ public class Config {
         weaponChance = WEAPON_CHANCE.get().floatValue();
         weaponCooldownTicks = WEAPON_COOLDOWN_MINUTES.get() * TICKS_PER_MINUTE;
         foodCooldownTicks = FOOD_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
-        playerDeathDelayTicks = PLAYER_DEATH_DELAY_TICKS.get();
         speechSoundEnabled = SPEECH_SOUND_ENABLED.get();
 
         enableIdleSounds = ENABLE_IDLE_SOUNDS.get();

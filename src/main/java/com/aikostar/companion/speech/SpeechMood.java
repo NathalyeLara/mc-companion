@@ -116,6 +116,42 @@ public final class SpeechMood {
     }
 
     /**
+     * The axis nearest to standing out, and how far above its baseline it actually sits.
+     *
+     * @param axis      the axis in question, never null — some axis is always the highest
+     * @param deviation its signed distance from its baseline, which is below the threshold whenever
+     *                  {@link #select} answered neutral
+     */
+    public record NearMiss(MoodAxis axis, float deviation) {
+    }
+
+    /**
+     * The axis that came closest to picking a block, whether or not it cleared the threshold.
+     *
+     * <p>Only for the debug readout, and only worth reading when {@link #select} answered neutral:
+     * "nothing stood out" and "irritation missed by half a point" are the same outcome in the chat
+     * and opposite findings about the threshold. Which is the whole of the calibration question —
+     * a neutral that never yields is a threshold set too high, and one that never appears is a
+     * threshold set too low, and only the distance tells the two apart.
+     *
+     * <p>Measures the upward side alone, because that is the side the threshold governs. Falling
+     * below a baseline can only reach the distant pool, and a companion that could have reached it
+     * would not have been answered neutral in the first place.
+     */
+    public static NearMiss strongest(MoodState mood) {
+        MoodAxis best = null;
+        float bestDeviation = 0.0F;
+        for (MoodAxis axis : MoodAxis.values()) {
+            float deviation = mood.get(axis) - axis.getBaseline();
+            if (best == null || deviation > bestDeviation) {
+                best = axis;
+                bestDeviation = deviation;
+            }
+        }
+        return new NearMiss(best, bestDeviation);
+    }
+
+    /**
      * How far one axis stands out, or null when it sits close enough to its baseline to say nothing.
      *
      * <p>Nearly every axis only speaks by being <em>high</em>: low fear is not a mood, it is the

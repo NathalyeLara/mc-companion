@@ -34,8 +34,8 @@ public final class OpenRouterClient {
     }
 
     /**
-     * Resolves with a world-triggered line: what the companion says, plus the three replies the
-     * player could give back.
+     * Resolves with a world-triggered line: the words the companion says out loud, and nothing
+     * else.
      *
      * <p>Unlike {@link #chat}, a failure here <em>fails the future</em> instead of resolving with
      * something printable. An automatic trigger has nobody asking for an answer, so the caller has
@@ -44,17 +44,17 @@ public final class OpenRouterClient {
      *
      * @param systemPrompt the prompt from {@link MoodPrompt#buildSpeech}
      */
-    public static CompletableFuture<SpeechResponse> speak(String systemPrompt, String userMessage) {
-        return request(systemPrompt, userMessage).thenApply(SpeechResponse::parse);
+    public static CompletableFuture<String> speak(String systemPrompt, String userMessage) {
+        return request(systemPrompt, userMessage).thenApply(ModelText::spokenLine);
     }
 
     /**
-     * Resolves with the companion's reaction to the option its owner clicked: what it says back,
-     * plus the mood deltas it reported.
+     * Resolves with the companion's reaction to what its owner typed back: what it says, plus the
+     * mood deltas it reported.
      *
-     * <p>Fails the future on any trouble, exactly like {@link #speak} and unlike {@link #chat}. A
-     * clicked option is closer to a trigger than to a typed message: the player picked a line, they
-     * did not ask for a status report on the network.
+     * <p>Fails the future on any trouble, exactly like {@link #speak} and unlike {@link #chat}. An
+     * answer to an open dialogue is closer to a trigger than to a typed command: the player
+     * answered a line, they did not ask for a status report on the network.
      *
      * @param systemPrompt the prompt from {@link MoodPrompt#buildReaction}
      */

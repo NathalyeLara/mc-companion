@@ -72,6 +72,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     /** Seconds a happy companion leaves between two spontaneous trips back to its owner. */
     private static final int HAPPY_APPROACH_COOLDOWN = 6 * 20;
 
+    /** The written pool the companion complains out of when its line goes unanswered. */
+    private static final String IGNORED_POOL = "ignored";
+
     private static final String TAG_OWNER = "Owner";
     private static final String TAG_MOOD = "Mood";
     private static final String TAG_MEMORIES = "Memories";
@@ -100,8 +103,8 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
 
     /**
      * The line this companion is currently waiting on an answer to, or null when it is not.
-     * Deliberately absent from NBT: options left hanging across a restart would be answering a
-     * moment that has long since passed.
+     * Deliberately absent from NBT: a line left hanging across a restart would be waiting on an
+     * answer to a moment that has long since passed.
      */
     private Dialogue dialogue;
 
@@ -199,13 +202,32 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     /**
+     * Notices the moment an unanswered dialogue runs out, and says something about it.
+     *
+     * <p>The deadline is watched here rather than only being checked when the dialogue is next read,
+     * because there is now something to do when it passes. Being asked a question and simply walking
+     * off is the one answer the player can give without typing, and a companion that let it pass
+     * without comment would be a companion nobody has to answer.
+     *
+     * <p>The line is a written one and goes out through the usual gates, so the silence floor can
+     * still eat it — the companion sulking about being ignored is not worth talking over whatever
+     * else just happened. The dialogue closes either way.
+     */
+    private void tickDialogue() {
+        if (this.dialogue == null || !this.dialogue.isExpired(this.level().getGameTime())) {
+            return;
+        }
+        this.dialogue = null;
+        LocalSpeech.speak(this, IGNORED_POOL);
+    }
+
+    /**
      * The dialogue this companion is waiting on an answer to, or null when it is waiting on none.
      *
      * <p>One at a time, and never persisted: a dialogue hanging across a restart would be asking
-     * the player to answer a moment that is hours gone. It also drops itself here the first time it
-     * is asked for past its deadline, so a dead dialogue neither answers clicks nor keeps blocking
-     * the next trigger — the deadline is checked where the dialogue is read rather than counted
-     * down in the tick, because there is nothing to do about it in between.
+     * the player to answer a moment that is hours gone. The deadline is enforced by
+     * {@link #tickDialogue}; it is checked again here so that a read landing between the expiry and
+     * the tick that notices it cannot answer a dead line.
      */
     public Dialogue getDialogue() {
         if (this.dialogue != null && this.dialogue.isExpired(this.level().getGameTime())) {
@@ -276,6 +298,21 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return this.weaponSpeech;
     }
 
+    /** The cadence of this companion talking to itself. Nothing here is persisted. */
+    public IdleChatter getIdleChatter() {
+        return this.idleChatter;
+    }
+
+    /** What this companion says about being hit, by its owner or by anything else. */
+    public AttackSpeech getAttackSpeech() {
+        return this.attackSpeech;
+    }
+
+    /** What this companion says about being fed. */
+    public FoodSpeech getFoodSpeech() {
+        return this.foodSpeech;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -294,6 +331,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             this.firstMeeting.tick(this);
             this.stareSpeech.tick();
             this.weaponSpeech.tick();
+            this.tickDialogue();
             this.idleChatter.tick();
         }
     }

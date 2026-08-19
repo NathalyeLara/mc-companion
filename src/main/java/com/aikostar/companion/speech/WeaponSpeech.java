@@ -52,7 +52,7 @@ public class WeaponSpeech {
     private static final int CHECK_PHASE = 5;
 
     /** {@link #lastSpoken} while a type has never been spoken about, so no cooldown applies. */
-    private static final long NEVER_SPOKE = Long.MIN_VALUE;
+    private static final long NEVER_SPOKE = SpeechCooldown.NEVER;
 
     /** The kinds of weapon the companion has something of its own to say about. */
     public enum Weapon {
@@ -179,18 +179,15 @@ public class WeaponSpeech {
         }
     }
 
-    /**
-     * Whether this kind's cooldown is still running. Tolerates a stamp in the future the way the
-     * other speech cooldowns do: a world restored from a backup runs the game time backwards, and
-     * that must not mute the companion until the clock catches up again.
-     */
+    /** Ticks left before this kind can be spoken about again, 0 when clear. Debug readout. */
+    public long cooldownRemaining(Weapon weapon) {
+        return SpeechCooldown.remaining(this.lastSpoken[weapon.ordinal()],
+                this.companion.level().getGameTime(), Config.weaponCooldownTicks);
+    }
+
+    /** Whether this kind's cooldown is still running. */
     private boolean isOnCooldown(Weapon weapon) {
-        long last = this.lastSpoken[weapon.ordinal()];
-        if (last == NEVER_SPOKE) {
-            return false;
-        }
-        long elapsed = this.companion.level().getGameTime() - last;
-        return elapsed >= 0 && elapsed < Config.weaponCooldownTicks;
+        return this.cooldownRemaining(weapon) > 0L;
     }
 
     /** The weapon the owner was last seen holding, or null for none. Debug readout. */

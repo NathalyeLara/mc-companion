@@ -53,6 +53,26 @@ public final class LocalSpeech {
     }
 
     /**
+     * The same, said to a player named outright rather than looked up.
+     *
+     * <p>For the one occasion whose line does not come out while the owner is standing there:
+     * {@link DeathSpeech} waits for the respawn, and a respawn builds a <em>new</em>
+     * {@link ServerPlayer} that may well be in another dimension than the companion that watched
+     * the death. {@link CompanionEntity#getOwner()} searches the companion's own level, so it
+     * would answer null exactly when the line is due.
+     *
+     * <p>The caller is responsible for the player being the companion's owner. Nothing else about
+     * a line changes: same floor, same anti-repetition, same delivery.
+     */
+    public static boolean speak(CompanionEntity companion, String pool, ServerPlayer player) {
+        if (companion.getEventLog().isSilenced()) {
+            LOGGER.debug("Dropping local line from '{}': the silence floor is still running", pool);
+            return false;
+        }
+        return deliver(companion, pool, player);
+    }
+
+    /**
      * The same, without the silence floor. For {@code /companion say}, which exists precisely to
      * hear a pool on demand — a debug command that answered "not yet" would be useless for the one
      * job it has, and an operator typing it is not the companion talking over itself.
@@ -61,15 +81,19 @@ public final class LocalSpeech {
      * automatic side can land on top of.
      */
     public static boolean force(CompanionEntity companion, String pool) {
-        List<String> lines = SpeechPools.lines(pool);
-        if (lines.isEmpty()) {
-            LOGGER.warn("No local speech pool named '{}' — staying silent", pool);
-            return false;
-        }
-
         LivingEntity owner = companion.getOwner();
         if (!(owner instanceof ServerPlayer player)) {
             LOGGER.debug("Dropping local line from '{}': no server-side owner to say it to", pool);
+            return false;
+        }
+        return deliver(companion, pool, player);
+    }
+
+    /** Picks the line and puts it in {@code player}'s chat, past every gate. */
+    private static boolean deliver(CompanionEntity companion, String pool, ServerPlayer player) {
+        List<String> lines = SpeechPools.lines(pool);
+        if (lines.isEmpty()) {
+            LOGGER.warn("No local speech pool named '{}' — staying silent", pool);
             return false;
         }
 

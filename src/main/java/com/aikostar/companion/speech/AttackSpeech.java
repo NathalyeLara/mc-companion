@@ -45,7 +45,7 @@ public class AttackSpeech {
     private static final String MOB_POOL = "mob_attack";
 
     /** A stamp while nothing has been said yet, so no cooldown applies. */
-    private static final long NEVER_SPOKE = Long.MIN_VALUE;
+    private static final long NEVER_SPOKE = SpeechCooldown.NEVER;
 
     private final CompanionEntity companion;
 
@@ -119,16 +119,20 @@ public class AttackSpeech {
         }
     }
 
-    /**
-     * Whether a cooldown is still running. Tolerates a stamp in the future the way the rest of the
-     * speech system does: a world restored from a backup runs the game time backwards, and that
-     * must not mute the companion until the clock catches up again.
-     */
+    /** Ticks left before the owner's blow can be answered again, 0 when clear. Debug readout. */
+    public long ownerCooldownRemaining() {
+        return SpeechCooldown.remaining(this.lastOwnerLine, this.companion.level().getGameTime(),
+                Config.playerAttackCooldownTicks);
+    }
+
+    /** Ticks left before a mob's blow can be answered again, 0 when clear. Debug readout. */
+    public long mobCooldownRemaining() {
+        return SpeechCooldown.remaining(this.lastMobLine, this.companion.level().getGameTime(),
+                Config.mobAttackCooldownTicks);
+    }
+
+    /** Whether a cooldown is still running. */
     private boolean isOnCooldown(long stamp, int cooldownTicks) {
-        if (stamp == NEVER_SPOKE) {
-            return false;
-        }
-        long elapsed = this.companion.level().getGameTime() - stamp;
-        return elapsed >= 0 && elapsed < cooldownTicks;
+        return SpeechCooldown.remaining(stamp, this.companion.level().getGameTime(), cooldownTicks) > 0L;
     }
 }

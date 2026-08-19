@@ -8,13 +8,24 @@ import java.util.regex.Pattern;
 /**
  * The small amount of tidying every model answer needs before it can be read.
  *
- * <p>Both parsers — {@link SpeechResponse} for the opening line and {@link CompanionReply} for the
+ * <p>Both readers — {@link #spokenLine} for the opening line and {@link CompanionReply} for the
  * reaction — face the same habits: the answer wrapped in a code fence, a line broken over two rows,
  * a bit of markdown around the words, an accent on a key that was asked for in plain ASCII. The
  * rules live here so the two never drift apart, and so a model quirk found against one of them is
  * fixed for both.
  */
 public final class ModelText {
+    /**
+     * A label the opening line is no longer asked for but still occasionally arrives under, matched
+     * only at the very start of the answer.
+     *
+     * <p>{@code FALA} is what the format used to ask for, and a model that has seen enough of that
+     * shape writes it out of habit. Anchoring to the start is what keeps it safe: a line that
+     * happens to contain the word later on is somebody speaking, not a label.
+     */
+    private static final Pattern STRAY_LABEL = Pattern.compile(
+            "^[ \\t*_`\"']*(FALA|SPEECH|LINE)[ \\t*_`\"']*[:：\\-–—]",
+            Pattern.CASE_INSENSITIVE);
     /** Code-fence rows, which some models wrap the whole answer in. */
     private static final Pattern FENCE = Pattern.compile("(?m)^\\s*`{3,}.*$");
 
@@ -54,6 +65,22 @@ public final class ModelText {
     /** The answer with any code fences pulled off it. */
     public static String stripFences(String raw) {
         return FENCE.matcher(raw).replaceAll("").trim();
+    }
+
+    /**
+     * One whole model answer read as a single spoken line: fences off, a stray label off the front,
+     * commentary off the back, whitespace collapsed.
+     *
+     * <p>Nothing here can fail. The opening call asks for bare text, so whatever comes back is what
+     * the companion says — there is no structure left to half-parse, and an answer that ignored
+     * every formatting rule still reaches the player as a line rather than as silence.
+     */
+    public static String spokenLine(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String content = STRAY_LABEL.matcher(stripFences(raw)).replaceFirst("");
+        return clean(content);
     }
 
     /**

@@ -50,7 +50,7 @@ public class FoodSpeech {
     private static final TagKey<Item> FOOD = ItemTags.create(new ResourceLocation(Companion.MOD_ID, POOL));
 
     /** A stamp while nothing has been said yet, so no cooldown applies. */
-    private static final long NEVER_SPOKE = Long.MIN_VALUE;
+    private static final long NEVER_SPOKE = SpeechCooldown.NEVER;
 
     private final CompanionEntity companion;
 
@@ -95,16 +95,14 @@ public class FoodSpeech {
         LocalSpeech.speak(this.companion, POOL);
     }
 
-    /**
-     * Whether the food cooldown is still running. Tolerates a stamp in the future the way the rest
-     * of the speech system does: a world restored from a backup runs the game time backwards, and
-     * that must not mute the companion until the clock catches up again.
-     */
+    /** Ticks left before another helping can be answered, 0 when clear. Debug readout. */
+    public long cooldownRemaining() {
+        return SpeechCooldown.remaining(this.lastLine, this.companion.level().getGameTime(),
+                Config.foodCooldownTicks);
+    }
+
+    /** Whether the food cooldown is still running. */
     private boolean isOnCooldown() {
-        if (this.lastLine == NEVER_SPOKE) {
-            return false;
-        }
-        long elapsed = this.companion.level().getGameTime() - this.lastLine;
-        return elapsed >= 0 && elapsed < Config.foodCooldownTicks;
+        return this.cooldownRemaining() > 0L;
     }
 }

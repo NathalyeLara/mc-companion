@@ -1,17 +1,14 @@
 package com.aikostar.companion.speech;
 
+import com.aikostar.companion.Config;
 import com.aikostar.companion.ai.CompanionReply;
 import com.aikostar.companion.ai.MoodPrompt;
 import com.aikostar.companion.ai.OpenRouterClient;
 import com.aikostar.companion.ai.SpeechContext;
-import com.aikostar.companion.ai.SpeechLanguage;
-import com.aikostar.companion.ai.SpeechResponse;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +26,12 @@ import java.util.UUID;
  * same way: a log entry and silence. The chat noise of an automatic system apologising for itself
  * is worse than the companion simply not commenting.
  *
+ * <p>Both calls write in {@link Config#speechLanguage} and not in whatever the owner's client is set
+ * to. The written pools are English only, so following the client would give a {@code pt_br} player a
+ * bilingual companion that switches language between one line and the next for no reason they could
+ * see. {@link com.aikostar.companion.ai.SpeechLanguage} is left standing for the day the local lines
+ * are translated through {@code assets/companion/lang/} and the option can point back at it.
+ *
  * <p>The one thing that must happen on every single path is
  * {@link CompanionEventLog#callFinished()}. An in-flight flag left standing mutes the companion
  * for the rest of the session, so it is cleared before anything that could bail out.
@@ -39,8 +42,9 @@ public final class CompanionSpeech {
     /** Who the line is attributed to in chat. */
     private static final String SPEAKER = "<Jester> ";
 
-    /** The hidden command a clicked option runs, with the displayed number appended. */
-    private static final String REPLY_COMMAND = "/companion reply ";
+    /** The nudge under a line that is waiting on an answer. See {@link #open}. */
+    private static final Component HINT = Component.literal("(type in the chat to answer)")
+            .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC);
 
     /**
      * The user turn of the call. Everything the model needs is in the system prompt; this only
@@ -77,45 +81,47 @@ public final class CompanionSpeech {
             return;
         }
 
-        String prompt = MoodPrompt.buildSpeech(companion.getMood(), context,
-                SpeechLanguage.of(player), player.getGameProfile().getName());
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), context, Config.speechLanguage);
         LOGGER.debug("Companion speech prompt:\n{}", prompt);
 
         UUID ownerId = player.getUUID();
         // The answer lands on one of the HttpClient's threads, which must never touch entity
         // state — everything below the send goes back through the server thread.
-        OpenRouterClient.speak(prompt, CUE).whenComplete((response, error) ->
-                server.execute(() -> deliver(companion, event, ownerId, response, error)));
+        OpenRouterClient.speak(prompt, CUE).whenComplete((fala, error) ->
+                server.execute(() -> deliver(companion, event, ownerId, fala, error)));
     }
 
     /**
-     * Fires the second call: the companion reacting to the option its owner just clicked, and the
-     * mood moving with it. Called from {@code /companion reply} with the dialogue already taken off
-     * the table, so a second click on the same line cannot open a second call.
+     * Fires the second call: the companion reacting to what its owner just typed, and the mood
+     * moving with it. Called from {@link DialogueChat} with the dialogue already taken off the
+     * table, so a second message cannot open a second call.
      *
      * <p>Everything the first call is careful about applies here unchanged — one call in flight per
      * companion, failures only in the log, a late answer dropped — with one addition: this is where
-     * the exchange finally reaches the mood. No further options are offered. The exchange ends on
+     * the exchange finally reaches the mood. Nothing is left open afterwards. The exchange ends on
      * the companion's reply and the world moves on; a chain of answers is out of scope, and a
      * dialogue that never closes would keep the companion from ever reacting to the world again.
      *
      * <p>Server thread only.
+     *
+     * @param answer what the player typed, raw — {@link SpeechContext#buildReaction} is what trims
+     *               it down to something safe to put in a prompt
      */
     public static void react(CompanionEntity companion, ServerPlayer player, Dialogue dialogue,
-                             Dialogue.Option option) {
+                             String answer) {
         MinecraftServer server = companion.level().getServer();
         if (server == null) {
             LOGGER.debug("Dropping companion reaction: no server to answer on");
             return;
         }
 
-        String context = SpeechContext.buildReaction(companion, dialogue, option);
+        String context = SpeechContext.buildReaction(companion, dialogue, answer);
         if (context == null) {
             LOGGER.debug("Dropping companion reaction: the owner is no longer near the companion");
             return;
         }
 
-        String prompt = MoodPrompt.buildReaction(companion.getMood(), context, SpeechLanguage.of(player));
+        String prompt = MoodPrompt.buildReaction(companion.getMood(), context, Config.speechLanguage);
         LOGGER.debug("Companion reaction prompt:\n{}", prompt);
 
         UUID ownerId = player.getUUID();
@@ -171,14 +177,14 @@ public final class CompanionSpeech {
 
     /** Puts the line in the owner's chat, or works out why it should be dropped in silence. */
     private static void deliver(CompanionEntity companion, SpeechEvent event, UUID ownerId,
-                                SpeechResponse response, Throwable error) {
+                                String fala, Throwable error) {
         companion.getEventLog().callFinished();
 
         if (error != null) {
             LOGGER.warn("Companion stayed silent: {}", OpenRouterClient.reason(error));
             return;
         }
-        if (response == null || response.fala().isBlank()) {
+        if (fala == null || fala.isBlank()) {
             LOGGER.warn("Companion stayed silent: the model answered with nothing to say");
             return;
         }
@@ -195,67 +201,33 @@ public final class CompanionSpeech {
             return;
         }
 
-        player.sendSystemMessage(line(response.fala()));
+        player.sendSystemMessage(line(fala));
         // The stamp is armed here, where the line actually lands, and not when the trigger was
         // accepted: a call can sit in the air for seconds, and a floor that started before it went
         // out would already be half spent by the time anybody read the line.
         companion.getEventLog().armSilenceFloor();
-        offer(companion, event, player, response);
+        open(companion, event, player, fala);
     }
 
     /**
-     * Puts the answers under the line, each one a click away, and leaves the companion waiting on
-     * one of them.
+     * Leaves the companion waiting on an answer, and tells the player once that there is one to
+     * give.
      *
-     * <p>A response the parser got no options out of simply ends here: the companion said its piece
-     * and the world moves on, which is exactly how every line behaved through phase 1. Anything the
-     * parser did recover is offered, even if it is only one or two of the three — a model that
-     * skipped a label should cost the player a narrower choice, not the whole exchange.
+     * <p>The hint is the whole interface. Nothing else on screen distinguishes a line that opened a
+     * dialogue from a line that was just said, and the mechanic is invisible until the player
+     * happens to type into the chat at the right moment — which they will not do, because typing
+     * into the chat is normally how you talk to other people. It is deliberately faint and
+     * deliberately short: it is a reminder of a rule, shown next to every reactive line, and
+     * anything longer would be read once and resented afterwards.
      *
-     * <p>The clock on the dialogue starts here, at the tick the options reach the chat, rather than
-     * at the trigger: the player cannot be held to a deadline that was already running while the
-     * call was in the air.
+     * <p>The clock starts here, at the tick the line reaches the chat, rather than at the trigger:
+     * the player cannot be held to a deadline that was already running while the call was in the
+     * air.
      */
-    private static void offer(CompanionEntity companion, SpeechEvent event, ServerPlayer player,
-                              SpeechResponse response) {
-        Dialogue dialogue = Dialogue.open(
-                event, response, companion.level().getRandom(), companion.level().getGameTime());
-        if (dialogue.isEmpty()) {
-            companion.setDialogue(null);
-            return;
-        }
-
-        companion.setDialogue(dialogue);
-        String speaker = player.getGameProfile().getName();
-        for (int i = 0; i < dialogue.shown().size(); i++) {
-            player.sendSystemMessage(option(i + 1, speaker, dialogue.shown().get(i)));
-        }
-    }
-
-    /**
-     * One answer as a clickable chat line.
-     *
-     * <p>{@link ClickEvent.Action#RUN_COMMAND} is the whole delivery mechanism: on 1.20.1 it is the
-     * one way to get a click back to the server without a client mod or a packet of our own. The
-     * number in the command is the number on screen, which after the shuffle says nothing about
-     * which tone it stands for — {@link Dialogue} holds that map, and only the server ever sees it.
-     *
-     * <p>The command runs as whoever clicked, so it is {@code /companion reply} that has to decide
-     * whether this player had any business answering. A hover carries the full text, for the
-     * occasional option long enough for the chat to cut it off.
-     *
-     * <p>The owner's own name goes in front of the line, in the same {@code <name>} shape the
-     * companion's line uses. Without it the options are just four sentences in a row and read as
-     * the companion carrying on talking — answering its own question — which is exactly the
-     * confusion the shape is there to kill. The name also needs no translating, unlike a "You:"
-     * would.
-     */
-    private static Component option(int displayed, String speaker, Dialogue.Option option) {
-        String text = " [" + displayed + "] <" + speaker + "> " + option.text();
-        return Component.literal(text).withStyle(style -> style
-                .withColor(ChatFormatting.AQUA)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, REPLY_COMMAND + displayed))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(option.text()))));
+    private static void open(CompanionEntity companion, SpeechEvent event, ServerPlayer player,
+                             String fala) {
+        companion.setDialogue(Dialogue.open(event, fala, companion.level().getGameTime()));
+        player.sendSystemMessage(HINT);
     }
 
     /** One spoken line, as it appears in the owner's chat. */
@@ -263,12 +235,8 @@ public final class CompanionSpeech {
         return Component.literal(SPEAKER + fala);
     }
 
-    /**
-     * What a click on a dead option gets: an answer in the mod's own voice rather than the red
-     * wall of a failed command. A dialogue goes quiet for ordinary reasons — the player read the
-     * line, thought about it, and by then the moment had moved on — and that is not an error.
-     */
-    public static Component expired() {
-        return Component.literal("That moment has already passed.").withStyle(ChatFormatting.DARK_GRAY);
+    /** The player's own answer, echoed back in the same shape the companion's line uses. */
+    public static Component answer(String speaker, String text) {
+        return Component.literal("<" + speaker + "> " + text);
     }
 }

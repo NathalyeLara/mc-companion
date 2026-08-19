@@ -25,7 +25,7 @@ public class CompanionEventLog {
     public static final int MAX_ENTRIES = 8;
 
     /** {@link #lastSpeechTime} while the companion has never spoken, so no cooldown applies. */
-    public static final long NEVER_SPOKE = Long.MIN_VALUE;
+    public static final long NEVER_SPOKE = SpeechCooldown.NEVER;
 
     private static final String TAG_LAST_SPEECH = "LastSpeech";
     private static final String TAG_QUOTA = "Quota";
@@ -127,11 +127,17 @@ public class CompanionEventLog {
      * backup runs the game time backwards, and that must not mute the companion until it catches up.
      */
     public boolean isSilenced() {
-        if (this.lastLineTime == NEVER_SPOKE) {
-            return false;
-        }
-        long elapsed = this.companion.level().getGameTime() - this.lastLineTime;
-        return elapsed >= 0 && elapsed < Config.silenceFloorTicks;
+        return this.silenceRemaining() > 0L;
+    }
+
+    /**
+     * Ticks left on the shared silence floor, 0 when clear. For the debug readout: this is the one
+     * gate that can swallow a line every other gate let through, so a trigger that "did nothing"
+     * and a floor with four seconds left on it are the same event seen from two sides.
+     */
+    public long silenceRemaining() {
+        return SpeechCooldown.remaining(this.lastLineTime, this.companion.level().getGameTime(),
+                Config.silenceFloorTicks);
     }
 
     /**

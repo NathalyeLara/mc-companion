@@ -30,7 +30,7 @@ import net.minecraft.util.RandomSource;
  */
 public class IdleChatter {
     /** {@link #lastSpoken} while no idle line has been said yet, so no cooldown applies. */
-    private static final long NEVER_SPOKE = Long.MIN_VALUE;
+    private static final long NEVER_SPOKE = SpeechCooldown.NEVER;
 
     private final CompanionEntity companion;
 
@@ -78,15 +78,25 @@ public class IdleChatter {
     }
 
     /**
-     * Whether the idle cooldown is still running. Tolerates a stamp in the future the way the
-     * speech cooldowns do: a world restored from a backup runs the game time backwards, and that
-     * must not mute the companion until the clock catches up again.
+     * Ticks left on the idle cooldown, 0 when it is clear. For the debug readout, which needs the
+     * distance to the gate and not only which side of it the companion is on.
      */
+    public long cooldownRemaining() {
+        return SpeechCooldown.remaining(this.lastSpoken, this.companion.level().getGameTime(),
+                Config.idleCooldownTicks);
+    }
+
+    /**
+     * Ticks until the next coin is flipped. The other half of the cadence, and the half that
+     * explains a companion sitting on a clear cooldown and still saying nothing for another
+     * nineteen seconds.
+     */
+    public int ticksToNextRoll() {
+        return Math.max(0, Config.idleCheckTicks - this.sinceLastRoll);
+    }
+
+    /** Whether the idle cooldown is still running. */
     private boolean isOnCooldown() {
-        if (this.lastSpoken == NEVER_SPOKE) {
-            return false;
-        }
-        long elapsed = this.companion.level().getGameTime() - this.lastSpoken;
-        return elapsed >= 0 && elapsed < Config.idleCooldownTicks;
+        return this.cooldownRemaining() > 0L;
     }
 }

@@ -4,6 +4,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * What one companion has said lately, per pool, so it does not say it again straight away.
@@ -68,5 +70,15 @@ public class RecentLines {
     /** The lines still blocked in {@code pool}, newest first. For the debug readout. */
     public Deque<String> of(String pool) {
         return this.spoken.getOrDefault(pool, new ArrayDeque<>());
+    }
+
+    /**
+     * The pools something has come out of since the world loaded, sorted. For the debug readout,
+     * which walks these rather than the loaded pool names: a pool renamed in a datapack and then
+     * reloaded still has a history here, and hiding it would make the anti-repetition look like it
+     * had forgotten something it is in fact still holding.
+     */
+    public Set<String> pools() {
+        return new TreeSet<>(this.spoken.keySet());
     }
 }

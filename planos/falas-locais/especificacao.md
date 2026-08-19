@@ -58,11 +58,21 @@ recém-invocado, que nasce com `relacao` em 0.
 | Entra em vilarejo | 100% | revisit de 30min já existente | sim (`ESTRUTURA`) |
 | Jogador ataca o Jester | 100% no primeiro golpe | 30s | sim (`ATAQUE`) |
 | Mob ataca o Jester | 25% | 60s | **não** — encheria as 8 entradas numa noite |
-| Sendo encarado | 35% | 90s | não |
+| Sendo encarado | 70% | 90s | não |
 | Empunhando arma | 60% | 5 min por tipo | sim (`ARMA`) |
 
+**Morte do jogador**: a fala espera o **respawn**, não um atraso em ticks. Mandada junto com a
+morte ela cai atrás da tela de morte, e some do log visível antes do jogador clicar em Respawn —
+quanto tempo alguém fica nessa tela não é um número que o mod saiba. O evento `MORTE` é registrado
+na hora da morte de qualquer jeito; só a fala espera. (`TickTask` não serve para atrasar nada:
+`MinecraftServer.shouldRun` executa a tarefa assim que houver tempo no tick, ignorando o tick-alvo.)
+
 **Sendo encarado** = dono com a mira no Jester, a menos de **8 blocos**, por **4 segundos**
-contínuos. Os três números vão para o config.
+contínuos. Os três números vão para o config. A chance subiu de 35% para **70%** na calibração: com
+o cooldown de 90s armado pela rolagem e não pela fala, 35% gastava a única moeda de uma encarada
+deliberada e devolvia silêncio com frequência demais — o que se lê como bug, não como discrição. O
+`StareBackGoal` responde à mesma encarada olhando de volta por `stareBackSeconds` (7s), toda vez e
+sem moeda: o olhar é o que garante que o jogador foi notado, e a fala é o extra.
 
 ## Regras transversais
 
@@ -94,6 +104,39 @@ por mundo. Custo: esquema JSON e tratar arquivo malformado sem derrubar o mundo.
 Bloco `localSpeech`, separado do bloco `speech` (que é da IA), para ficar óbvio o que mexe em
 custo de API e o que não mexe: cadência e cooldown do papo ocioso, desvio do limiar de humor,
 chance e cooldown de cada ocasião, distância/tempo da encarada, piso de silêncio.
+
+## Calibração
+
+O instrumento é `/companion speech`, que imprime as duas metades do sistema numa leitura só —
+justamente porque elas dividem o piso de silêncio, e uma fala que não chegou foi barrada por um
+lado ou pelo outro. A metade local mostra:
+
+- **piso de silêncio**: quanto falta, ou `clear`;
+- **bloco de humor**: qual poço o humor pede agora, por qual eixo, com o valor, a baseline e o
+  desvio ao lado do limiar. Quando dá neutro, imprime também o eixo que chegou mais perto e por
+  quanto ele passou longe — é esse número que responde às perguntas 1 e 2 abaixo, porque "neutro"
+  e "irritação errou o limiar por meio ponto" são a mesma palavra no chat e conclusões opostas;
+- **cadência ociosa**: quanto falta para a próxima moeda, a chance dela, e o cooldown de 4 min;
+- **cada ocasião**: chance e cooldown restante, mais o contador de mira da encarada e a arma na
+  mão do dono;
+- **anti-repetição**: por poço, as falas que ela está segurando agora, com o tamanho do poço e a
+  janela — um poço de menos de três falas aparece como `window 0`, que é o comportamento correto e
+  não um bug.
+
+Os números lidos por ele são os que vão para o config, e os finais moram aqui. **Estado atual:**
+`stareChance` é o único que já mudou por medição (35% → 70%, acima). Os demais continuam sendo os
+escolhidos no papel, à espera de uma sessão longa que responda:
+
+1. **O bloco neutro ainda aparece?** Se sumiu, o conserto é exigir desvio maior (ex.: +50) para o
+   humor calar o neutro — **não** uma chance fixa de neutro, que faria o Jester aterrorizado soltar
+   "Is my hat crooked?".
+2. **O bloco Feliz aparece alguma vez?** `felicidade` repousa em 50 e precisa chegar a 85 com o
+   desvio de 35. Se nunca disparar, baixar `moodThresholdDeviation` para 25-30 — sem trocar o
+   modelo de desvio por valor absoluto.
+3. **Irritado dispara em rajada e some?** `irritacao` e `raiva` decaem a 2.0 e 3.0 por minuto, as
+   mais voláteis da tabela. Isso é o esperado; confirmar que parece raiva passando e não bug.
+4. **A cadência ociosa incomoda ou passa despercebida?** Se passar despercebida, o conserto
+   provavelmente é o som (o gancho está pronto e desligado), não mais falas.
 
 ## Limpeza pendente em falas.md
 

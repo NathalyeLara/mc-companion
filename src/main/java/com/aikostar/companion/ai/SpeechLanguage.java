@@ -15,6 +15,13 @@ import java.util.Map;
  * own. The mapping is deliberately small: it covers the languages people actually play in, and
  * anything unrecognised falls back to {@link #DEFAULT} rather than feeding the model a raw locale
  * code it would have to guess at.
+ *
+ * <p><b>Nothing calls {@link #of} right now, and that is not an oversight.</b> The companion writes
+ * in {@code Config.speechLanguage}, fixed at {@link #DEFAULT}, because the written local pools are
+ * English only and following the client would make it bilingual — a line in Portuguese, the next one
+ * in English, for no reason the player could see. Translate the pools through
+ * {@code assets/companion/lang/} and the option can point back here, one line of change. A config
+ * option and a class left standing are worth more than the decision being unmakeable.
  */
 public final class SpeechLanguage {
     /** What the companion speaks when the owner's language is unknown or unmapped. */
