@@ -150,7 +150,9 @@ public class MemoryTriggers {
         this.giftCooldown = Config.memoryGiftCooldownTicks;
 
         GiftReaction reaction = GiftTable.lookup(stack);
-        this.record(MemoryType.PRESENTE, reaction.weight());
+        // The one memory whose subject is obvious, and the most common one in the mod: a gift knows
+        // what it was.
+        this.record(MemoryType.PRESENTE, reaction.weight(), stack.getHoverName().getString());
         reaction.applyTo(this.companion.getMood());
         return reaction;
     }
@@ -175,15 +177,51 @@ public class MemoryTriggers {
      * so the debug command can plant a memory that lands exactly like a real trigger.
      */
     public void record(MemoryType type, float weight) {
+        this.record(type, weight, "");
+    }
+
+    /** The same, naming what the event was about. Only gifts have one; see {@link MemoryType}. */
+    public void record(MemoryType type, float weight, String subject) {
         if (weight == 0.0F) {
             return;
         }
 
-        this.companion.getMemories().add(type, this.companion.level().getGameTime(), weight);
+        MemoryEntry entry = this.companion.getMemories()
+                .add(type, this.companion.level().getGameTime(), weight, subject);
 
         MoodState mood = this.companion.getMood();
+        // Read back rather than assumed: the axis is clamped to 0-100, so what it accepts is not
+        // always what it was offered, and only what it accepted may ever be forgiven.
+        float before = mood.get(MoodAxis.RELACAO);
         mood.add(MoodAxis.RELACAO, MemoryEntry.clamp(weight) * Config.memoryRelationPerWeight);
+        entry.takeDebt(mood.get(MoodAxis.RELACAO) - before);
+
         applyMoodDeltas(mood, type);
+        this.repairWith(weight);
+    }
+
+    /**
+     * Lets a good event buy off part of what a bad one is still costing: a share of {@code weight}
+     * is spent wearing down the memories that heal, and whatever relationship that frees comes back
+     * on the spot.
+     *
+     * <p>Making up for it is deliberately worth more than waiting it out. An attack fades on its own
+     * at 0.01 points a minute — the slowest of every memory type, hours of play for a single blow —
+     * so a player who hits their companion by accident and immediately hands it something it loves
+     * should not be told, in effect, that the gesture counts for nothing. What the gesture cannot do
+     * is erase a blow that landed at full force: a permanent memory is not on the table here any more
+     * than it is for the clock.
+     */
+    private void repairWith(float weight) {
+        if (weight <= 0.0F || Config.memoryReparationFactor <= 0.0F) {
+            return;
+        }
+
+        float healed = this.companion.getMemories()
+                .repair(MemoryEntry.clamp(weight) * Config.memoryReparationFactor);
+        if (healed != 0.0F) {
+            this.companion.getMood().add(MoodAxis.RELACAO, healed);
+        }
     }
 
     /** The immediate emotional aftershock of an event, on top of the memory it leaves behind. */

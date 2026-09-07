@@ -2,6 +2,7 @@ package com.aikostar.companion.command;
 
 import com.aikostar.companion.Companion;
 import com.aikostar.companion.Config;
+import com.aikostar.companion.ai.BodyPrompt;
 import com.aikostar.companion.ai.MoodPrompt;
 import com.aikostar.companion.ai.OpenRouterClient;
 import com.aikostar.companion.ai.SpeechContext;
@@ -12,6 +13,9 @@ import com.aikostar.companion.memory.MemoryTriggers;
 import com.aikostar.companion.memory.MemoryType;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
+import com.aikostar.companion.preference.PreferenceLog;
+import com.aikostar.companion.satiety.SatietyStage;
+import com.aikostar.companion.satiety.SatietyState;
 import com.aikostar.companion.sound.IdleSoundGroup;
 import com.aikostar.companion.sound.IdleSoundMood;
 import com.aikostar.companion.speech.Acquaintance;
@@ -41,6 +45,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -88,7 +93,13 @@ public class CompanionCommand {
                                         .suggests(SOUND_GROUPS)
                                         .executes(CompanionCommand::debugSound)))
                         .then(Commands.literal("stare")
-                                .executes(CompanionCommand::debugStare)))
+                                .executes(CompanionCommand::debugStare))
+                        .then(Commands.literal("crouch")
+                                .executes(CompanionCommand::debugCrouch))
+                        .then(Commands.literal("hitkill")
+                                .executes(CompanionCommand::debugHitKill))
+                        .then(Commands.literal("swing")
+                                .executes(CompanionCommand::debugSwing)))
                 .then(Commands.literal("say")
                         .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
                         .then(Commands.argument("pool", StringArgumentType.word())
@@ -232,7 +243,8 @@ public class CompanionCommand {
         String message = StringArgumentType.getString(context, "message");
         // The fixed language, exactly like a real trigger: a debug call that answered in the
         // operator's own language would be testing a prompt the mod never actually sends.
-        String prompt = MoodPrompt.buildSpeech(companion.getMood(), world, Config.speechLanguage);
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), BodyPrompt.build(companion),
+                world, Config.speechLanguage);
         LOGGER.debug("Companion debug say prompt:\n{}", prompt);
 
         CommandSourceStack source = context.getSource();
@@ -322,6 +334,78 @@ public class CompanionCommand {
         boolean on = companion.getStareSpeech().toggleDebug();
         context.getSource().sendSuccess(() -> Component.literal("Stare readout " + (on ? "on" : "off"))
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
+        return 1;
+    }
+
+    /**
+     * Segura a pose de crouch para conferir os valores de membro sem depender de um export do
+     * Blockbench. Alterna: rodar de novo devolve o companion para idle/walk.
+     */
+    private static int debugCrouch(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can pose a companion."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        boolean on = companion.toggleCrouchPose();
+        context.getSource().sendSuccess(() -> Component.literal("Crouch pose " + (on ? "on" : "off"))
+                .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
+        return 1;
+    }
+
+    /**
+     * Toca a animacao de hitkill uma vez, para conferir o export do Blockbench sem depender de um
+     * combate de verdade. Nao alterna: cada execucao redispara do inicio.
+     */
+    private static int debugHitKill(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can pose a companion."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        companion.playHitKill();
+        context.getSource().sendSuccess(() -> Component.literal("Hitkill animation triggered")
+                .withStyle(ChatFormatting.GREEN), false);
+        return 1;
+    }
+
+    /** Toca o swing uma vez, pelo mesmo caminho do combate: martelo na mao e trava de acao inclusos. */
+    private static int debugSwing(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can pose a companion."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        companion.playSwing();
+        context.getSource().sendSuccess(() -> Component.literal("Swing animation triggered")
+                .withStyle(ChatFormatting.GREEN), false);
         return 1;
     }
 
@@ -449,6 +533,8 @@ public class CompanionCommand {
             source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.GRAY), false);
         }
 
+        sendSatiety(source, companion);
+
         // The latch behind the distant lines, printed under the axes because it is read off one of
         // them: without it there is no telling a companion that never bonded from one that drifted.
         boolean met = companion.getAcquaintance().hasMet();
@@ -479,14 +565,110 @@ public class CompanionCommand {
             long now = companion.level().getGameTime();
             for (MemoryEntry entry : memories.getEntries()) {
                 long ageMinutes = Math.max(0L, (now - entry.getTimestamp()) / 1200L);
-                String line = String.format("%-12s %+6.2f / %+.2f  %dmin ago%s",
+                String line = String.format("%-12s %+6.2f / %+.2f  %dmin ago%s%s",
                         entry.getType().getKey(), entry.getWeight(), entry.getInitialWeight(),
-                        ageMinutes, entry.isPermanent() ? " [permanent]" : "");
+                        ageMinutes, entry.isPermanent() ? " [permanent]" : "",
+                        healing(entry));
                 source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.GRAY), false);
             }
         }
 
         return 1;
+    }
+
+    /**
+     * How far along a memory is at giving the relationship back, or "" for the kinds that never
+     * took any. Without it the readout shows a grudge shrinking with no sign of where the
+     * relationship it cost has got to, which is the half of the mechanic that is invisible in game.
+     */
+    private static String healing(MemoryEntry entry) {
+        if (entry.getRelationDebt() == 0.0F) {
+            return "";
+        }
+        return String.format("  [relacao %+.2f of %+.2f back]",
+                -entry.getHealed(), -entry.getRelationDebt());
+    }
+
+    /**
+     * The satiety line of the readout: where the meter is, which stage that puts him in, and how
+     * long the current stage still has to run. Without the countdown there is no way to watch the
+     * drop rate other than a stopwatch.
+     */
+    private static void sendSatiety(CommandSourceStack source, CompanionEntity companion) {
+        SatietyState satiety = companion.getSatiety();
+        float value = satiety.get();
+        SatietyStage stage = satiety.stage();
+
+        // Where the meter has to fall to for the stage to change, and 0 once there is no stage left.
+        float next = switch (stage) {
+            case SACIADO -> Config.satietyHungryThreshold;
+            case COM_FOME -> Config.satietyStarvingThreshold;
+            case FAMINTO -> SatietyState.MIN;
+        };
+
+        float perMinute = Config.satietyDropPerTick * 1200.0F;
+        String countdown = perMinute <= 0.0F
+                ? "hunger off"
+                : String.format("%.1f min to %.0f", (value - next) / perMinute, next);
+        String line = String.format("satiety %6.2f  %-8s (%s)", value, stage.getLabel(), countdown);
+        source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.GRAY), false);
+
+        long lastMeal = satiety.getLastMealTime();
+        String meal = lastMeal == SatietyState.NEVER_ATE
+                ? "last meal: never"
+                : String.format("last meal: %.1f min ago",
+                        Math.max(0L, companion.level().getGameTime() - lastMeal) / 1200.0F);
+        source.sendSuccess(() -> Component.literal(meal).withStyle(ChatFormatting.DARK_GRAY), false);
+
+        // Which axes hunger is currently holding up, and at what. Without this, an irritation that
+        // stops falling and one that is being pushed look identical from the outside.
+        String floors = switch (stage) {
+            case SACIADO -> "mood floors: none";
+            case COM_FOME -> String.format("mood floors: irritacao >= %.0f",
+                    Config.satietyIrritationFloorHungry);
+            case FAMINTO -> String.format("mood floors: irritacao >= %.0f, tristeza >= %.0f",
+                    Config.satietyIrritationFloorStarving, Config.satietySadnessFloorStarving);
+        };
+        source.sendSuccess(() -> Component.literal(floors)
+                .withStyle(stage.isHungry() ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY), false);
+
+        sendPreferences(source, companion);
+    }
+
+    /**
+     * The preference log: every item with its weight, heaviest first, marking the one past the
+     * threshold and how long since each was last eaten.
+     *
+     * <p>This readout is the whole visible surface of the preference system until the lines that
+     * read it exist, and the only honest way to calibrate numbers whose sums have to come out right
+     * in two directions at once is to watch them move over hours of play.
+     */
+    private static void sendPreferences(CommandSourceStack source, CompanionEntity companion) {
+        PreferenceLog preferences = companion.getPreferences();
+        source.sendSuccess(() -> Component.literal("--- Food preferences (" + preferences.size()
+                + "/" + PreferenceLog.MAX_ITEMS + ") ---").withStyle(ChatFormatting.GOLD), false);
+
+        if (preferences.isEmpty()) {
+            source.sendSuccess(() -> Component.literal("(nothing eaten yet)")
+                    .withStyle(ChatFormatting.DARK_GRAY), false);
+            return;
+        }
+
+        long now = companion.level().getGameTime();
+        for (Item item : preferences.ranked()) {
+            float weight = preferences.weightOf(item);
+            boolean favourite = preferences.isFavourite(item);
+            long lastEaten = preferences.lastEaten(item);
+            String eaten = lastEaten == PreferenceLog.NEVER_EATEN
+                    ? "never"
+                    : String.format("%.1f min ago", Math.max(0L, now - lastEaten) / 1200.0F);
+
+            String line = String.format("%-20s %6.2f/%.0f  %s%s",
+                    item.getDescription().getString(), weight, Config.preferenceMaxWeight, eaten,
+                    favourite ? "  [favourite]" : "");
+            source.sendSuccess(() -> Component.literal(line)
+                    .withStyle(favourite ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
+        }
     }
 
     /**
@@ -620,9 +802,11 @@ public class CompanionCommand {
         String idleLine = String.format("idle: next roll in %.1f s at %.0f%%, cooldown %s",
                 idle.ticksToNextRoll() / 20.0F, Config.idleChance * 100.0F,
                 idleCooldown == 0L ? "clear" : String.format("%.1f/%.1f min left",
-                        idleCooldown / 1200.0F, Config.idleCooldownTicks / 1200.0F));
+                        idleCooldown / 1200.0F, idle.currentCooldownTicks() / 1200.0F));
         source.sendSuccess(() -> Component.literal(idleLine)
                 .withStyle(idleCooldown == 0L ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY), false);
+
+        sendHungerPreemption(source, companion);
 
         AttackSpeech attacks = companion.getAttackSpeech();
         StareSpeech stare = companion.getStareSpeech();
@@ -695,6 +879,50 @@ public class CompanionCommand {
         String distant = "  " + SpeechMood.DISTANT + ": "
                 + (acquainted ? "unlocked" : "locked — never bonded, so it cannot be picked");
         source.sendSuccess(() -> Component.literal(distant).withStyle(ChatFormatting.DARK_GRAY), false);
+    }
+
+    /**
+     * What hunger would do to the next idle line: how likely it is to take the slot, which pool it
+     * would take it with, and why.
+     *
+     * <p>The draw itself is not run here — this is a readout, and one that spent a roll would be
+     * reporting a different line from the one the player eventually hears. What it prints is
+     * everything that is settled before the coin: the stage, its chance, and whether the
+     * missing-favourite condition is met right now. Without it, "why did he talk about the weather
+     * instead of being hungry" can only be answered by waiting for the next line.
+     */
+    private static void sendHungerPreemption(CommandSourceStack source, CompanionEntity companion) {
+        SatietyStage stage = companion.getSatiety().stage();
+        if (!stage.isHungry()) {
+            source.sendSuccess(() -> Component.literal("  hunger: full — the mood block always wins")
+                    .withStyle(ChatFormatting.DARK_GRAY), false);
+            return;
+        }
+
+        float chance = stage == SatietyStage.FAMINTO
+                ? Config.satietyStarvingLineChance
+                : Config.satietyHungryLineChance;
+
+        PreferenceLog preferences = companion.getPreferences();
+        Item favourite = preferences.favourite();
+        String pool = stage.getPoolName();
+        String why = "";
+        if (favourite != null && preferences.isFavourite(favourite)) {
+            long lastEaten = preferences.lastEaten(favourite);
+            long since = companion.level().getGameTime() - lastEaten;
+            if (lastEaten == PreferenceLog.NEVER_EATEN || since >= Config.preferenceMissingAfterTicks) {
+                pool = IdleChatter.FAVOURITE_MISSING;
+                why = " ({item} = " + favourite.getDescription().getString() + ")";
+            } else {
+                why = String.format(" (%s eaten %.1f/%.1f min ago, too recent to miss)",
+                        favourite.getDescription().getString(), since / 1200.0F,
+                        Config.preferenceMissingAfterTicks / 1200.0F);
+            }
+        }
+
+        String line = String.format("  hunger: %.0f%% chance of '%s' instead of the mood block%s",
+                chance * 100.0F, pool, why);
+        source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.YELLOW), false);
     }
 
     /** One occasion: what it costs to win, and how much of its cooldown is left to run. */
@@ -790,7 +1018,8 @@ public class CompanionCommand {
 
         CommandSourceStack source = context.getSource();
         source.sendSuccess(() -> Component.literal("--- System prompt ---").withStyle(ChatFormatting.GOLD), false);
-        String prompt = MoodPrompt.buildSpeech(companion.getMood(), world, Config.speechLanguage);
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), BodyPrompt.build(companion),
+                world, Config.speechLanguage);
         for (String line : prompt.split("\n")) {
             source.sendSuccess(() -> Component.literal(line.isEmpty() ? " " : line)
                     .withStyle(ChatFormatting.GRAY), false);

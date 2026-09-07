@@ -2,6 +2,9 @@
   "itemGroup.companion": "Companion",
   "entity.companion.companion": "Companion",
   "item.companion.companion_spawn_egg": "Companion Spawn Egg",
+  "item.companion.rubber_hammer": "Clown Hammer",
+  "item.companion.rubber_hammer.description_0": "Jester's weapon",
+  "item.companion.rubber_hammer.description_1": "Very dear to him",
   "gui.companion.menu.gift": "Give gift",
   "gui.companion.menu.gift.empty_hand": "Hold the item you want to give.",
   "message.companion.not_owner": "This companion is not yours.",
@@ -9,5 +12,6 @@
   "subtitles.companion.sigh": "Jester sighs",
   "subtitles.companion.breathing": "Jester breathes",
   "subtitles.companion.whistling": "Jester whistles",
-  "subtitles.companion.humming": "Jester hums"
+  "subtitles.companion.humming": "Jester hums",
+  "death.attack.companion.hit_kill": "%1$s met the Jester's hammer"
 }

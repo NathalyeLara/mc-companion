@@ -1,13 +1,15 @@
 {
-  "comment": "Food handed over as a gift. Local, and the AI is suppressed for it — this is the one gift that has written lines.",
+  "comment": "Food he likes, handed over while he's hungry. Local, and the AI is suppressed for it — this is the one gift that has written lines.",
   "lines": [
-    "Finally, food.",
-    "Can I keep this?",
-    "Looks tasty.",
-    "I was hungry.",
-    "Is there more?",
-    "Thank you...",
-    "I needed that.",
-    "I'll get more of this later."
+    "Oh. You brought food. Good. Very good.",
+    "I was starting to think you had forgotten about me.",
+    "Finally. Something worth being awake for.",
+    "Give me that. I'm hungry.",
+    "That smells amazing. Don't make me wait.",
+    "You have no idea how good that looks right now.",
+    "Food! Excellent timing.",
+    "I could eat all of that.",
+    "Please tell me that's for me.",
+    "I knew keeping you around was a good idea."
   ]
 }

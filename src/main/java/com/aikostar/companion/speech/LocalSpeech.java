@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -45,11 +46,20 @@ public final class LocalSpeech {
      * @return true when a line actually reached the chat
      */
     public static boolean speak(CompanionEntity companion, String pool) {
+        return speak(companion, pool, Map.of());
+    }
+
+    /**
+     * The same, with {@code placeholders} filled into the line after it is picked — {@code {item}}
+     * and the like. See {@link #deliver} for why the substitution happens after the draw rather
+     * than before it.
+     */
+    public static boolean speak(CompanionEntity companion, String pool, Map<String, String> placeholders) {
         if (companion.getEventLog().isSilenced()) {
             LOGGER.debug("Dropping local line from '{}': the silence floor is still running", pool);
             return false;
         }
-        return force(companion, pool);
+        return force(companion, pool, placeholders);
     }
 
     /**
@@ -69,7 +79,7 @@ public final class LocalSpeech {
             LOGGER.debug("Dropping local line from '{}': the silence floor is still running", pool);
             return false;
         }
-        return deliver(companion, pool, player);
+        return deliver(companion, pool, player, Map.of());
     }
 
     /**
@@ -81,16 +91,29 @@ public final class LocalSpeech {
      * automatic side can land on top of.
      */
     public static boolean force(CompanionEntity companion, String pool) {
+        return force(companion, pool, Map.of());
+    }
+
+    /** The same, with the placeholders of {@link #speak(CompanionEntity, String, Map)}. */
+    public static boolean force(CompanionEntity companion, String pool, Map<String, String> placeholders) {
         LivingEntity owner = companion.getOwner();
         if (!(owner instanceof ServerPlayer player)) {
             LOGGER.debug("Dropping local line from '{}': no server-side owner to say it to", pool);
             return false;
         }
-        return deliver(companion, pool, player);
+        return deliver(companion, pool, player, placeholders);
     }
 
-    /** Picks the line and puts it in {@code player}'s chat, past every gate. */
-    private static boolean deliver(CompanionEntity companion, String pool, ServerPlayer player) {
+    /**
+     * Picks the line and puts it in {@code player}'s chat, past every gate.
+     *
+     * <p>The placeholders are filled in <em>after</em> the draw, and the raw line out of the JSON is
+     * what {@link RecentLines} is told about. Recording the filled-in line instead would make
+     * "No apple today?" and "No bread today?" count as two different lines, and the same mould would
+     * come back around twice in a row.
+     */
+    private static boolean deliver(CompanionEntity companion, String pool, ServerPlayer player,
+                                   Map<String, String> placeholders) {
         List<String> lines = SpeechPools.lines(pool);
         if (lines.isEmpty()) {
             LOGGER.warn("No local speech pool named '{}' — staying silent", pool);
@@ -98,13 +121,31 @@ public final class LocalSpeech {
         }
 
         String line = pick(companion, pool, lines);
-        player.sendSystemMessage(CompanionSpeech.line(line));
+        player.sendSystemMessage(CompanionSpeech.line(fill(line, placeholders)));
 
         companion.getRecentLines().record(pool, line);
         // Local and AI lines arm the same stamp: whatever just spoke, nothing speaks over it.
         companion.getEventLog().armSilenceFloor();
         playSound(companion);
         return true;
+    }
+
+    /**
+     * Fills {@code {name}} placeholders into a line.
+     *
+     * <p>A placeholder the line does not carry is not an error: not every line of a pool needs to
+     * name the item, and mixing the two forms inside one pool is the intended shape.
+     */
+    private static String fill(String line, Map<String, String> placeholders) {
+        if (placeholders.isEmpty()) {
+            return line;
+        }
+
+        String filled = line;
+        for (Map.Entry<String, String> placeholder : placeholders.entrySet()) {
+            filled = filled.replace("{" + placeholder.getKey() + "}", placeholder.getValue());
+        }
+        return filled;
     }
 
     /**

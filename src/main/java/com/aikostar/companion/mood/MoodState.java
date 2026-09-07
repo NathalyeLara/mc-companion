@@ -3,6 +3,8 @@ package com.aikostar.companion.mood;
 import com.aikostar.companion.Config;
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.Map;
+
 /**
  * Current value of every {@link MoodAxis} for one companion.
  *
@@ -45,22 +47,44 @@ public class MoodState {
      * rate, never overshooting it.
      */
     public void tick() {
+        this.tick(Map.of());
+    }
+
+    /**
+     * The same, with a floor under the named axes: while a floor holds, decay may not carry that
+     * axis below it.
+     *
+     * <p>A floor is a barrier, never a minimum value. It does not push up an axis already sitting
+     * above it, and it does not lift one that is below it for some other reason — it only stops the
+     * decay from crossing it on the way down. That distinction is the whole point: the instant
+     * version would make irritation jump the moment a floor appeared, which the player would read
+     * as a bug rather than as a companion slowly getting cross about being hungry.
+     *
+     * <p>The floors are passed in rather than kept here. This class must not learn that hunger
+     * exists; whoever knows why an axis should not fall is the one who says so.
+     */
+    public void tick(Map<MoodAxis, Float> floors) {
         for (MoodAxis axis : MoodAxis.values()) {
-            float step = Config.moodDecayPerTick(axis);
-            if (step <= 0.0F) {
-                continue;
-            }
-
             float current = this.values[axis.ordinal()];
-            float baseline = axis.getBaseline();
-            float distance = baseline - current;
-            if (distance == 0.0F) {
-                continue;
+            float next = current;
+
+            float step = Config.moodDecayPerTick(axis);
+            if (step > 0.0F) {
+                float baseline = axis.getBaseline();
+                float distance = baseline - current;
+                if (distance != 0.0F) {
+                    next = Math.abs(distance) <= step
+                            ? baseline
+                            : current + Math.copySign(step, distance);
+                }
             }
 
-            this.values[axis.ordinal()] = Math.abs(distance) <= step
-                    ? baseline
-                    : current + Math.copySign(step, distance);
+            Float floor = floors.get(axis);
+            if (floor != null && current >= floor && next < floor) {
+                next = floor;
+            }
+
+            this.values[axis.ordinal()] = next;
         }
     }
 

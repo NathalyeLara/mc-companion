@@ -25,6 +25,19 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
     private static final float MAX_HEAD_YAW = 70.0F;
     private static final float MAX_HEAD_PITCH = 40.0F;
 
+    /**
+     * Pose de "hold", nos mesmos 20 graus da animacao de mesmo nome.
+     *
+     * <p>Ela nao vive no .animation.json porque um controller do GeckoLib sobrescreve o bone inteiro
+     * em vez de somar: rodando em paralelo, ela travaria o braco direito no lugar e mataria o
+     * balanco da walk. Somando aqui, depois do processor, o braco levanta por cima de qualquer
+     * animacao que estiver tocando — inclusive as agachadas.
+     *
+     * <p>Graus do Blockbench viram radianos de bone com o sinal invertido em X e Y (o GeckoLib carrega
+     * rotacao como {@code -toRadians(valor)}), entao os -20 do arquivo viram +20 aqui.
+     */
+    private static final float HOLD_ARM_PITCH = 20.0F;
+
     @Override
     public ResourceLocation getModelResource(CompanionEntity animatable) {
         return MODEL;
@@ -50,6 +63,19 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
             return;
         }
 
+        applyPose(animatable, animationState);
+        clearPoseMarkers();
+    }
+
+    private void applyPose(CompanionEntity animatable, AnimationState<CompanionEntity> animationState) {
+        // Durante uma animacao de acao a pose inteira sai de cena. Ela e feita de atribuicoes e somas
+        // por cima do que o controller escreveu, e as duas brigam com uma animacao que ja coreografa
+        // cabeca e bracos: a cabeca ficaria presa ao olhar em vez de acompanhar o golpe, e o braco
+        // direito sairia 20 graus fora do lugar so por haver um item na mao.
+        if (animatable.isPerformingAction()) {
+            return;
+        }
+
         CoreGeoBone head = getAnimationProcessor().getBone("head");
         EntityModelData data = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
 
@@ -62,9 +88,39 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
         float yaw = Mth.clamp(Mth.wrapDegrees(data.netHeadYaw()), -MAX_HEAD_YAW, MAX_HEAD_YAW);
         float pitch = Mth.clamp(Mth.wrapDegrees(data.headPitch()), -MAX_HEAD_PITCH, MAX_HEAD_PITCH);
 
-        // Atribuicao absoluta, nunca soma: o GeckoLib so reseta bones que alguma animacao ativa toca,
-        // e nenhuma animacao mexe na cabeca. Somar acumularia a cada frame e a cabeca giraria sem parar.
+        // Atribuicao absoluta, nunca soma: nenhuma animacao mexe na rotacao da cabeca, entao somar
+        // dependeria do reset do GeckoLib ter rodado — e clearPoseMarkers() so garante isso para o
+        // frame seguinte. Absoluto e correto em qualquer caso.
+        //
+        // Nao ha rotacao de pai para descontar aqui: a head pende do waist, nao do body. Se um dia ela
+        // voltar a ser filha de um bone que gira, subtrair o angulo do pitch nao resolve — o renderer
+        // monta cada bone como Rz*Ry*Rx e o pai multiplica antes, entao o yaw passaria a girar no
+        // plano inclinado do pai e seria preciso desfazer a rotacao dele por inversao de matriz.
         head.setRotX(pitch * Mth.DEG_TO_RAD);
         head.setRotY(yaw * Mth.DEG_TO_RAD);
+
+        CoreGeoBone rightArm = getAnimationProcessor().getBone("right_arm");
+
+        // Somar e seguro neste canal: toda animacao do companion escreve a rotacao dos bracos inteira
+        // a cada frame, entao o valor de partida ja vem recalculado do zero e a soma nao acumula.
+        if (rightArm != null && !animatable.getHeldItem().isEmpty()) {
+            rightArm.setRotX(rightArm.getRotX() + HOLD_ARM_PITCH * Mth.DEG_TO_RAD);
+        }
+    }
+
+    /**
+     * Limpa as marcas de "esse bone mudou" que os nossos setters acabaram de ligar.
+     *
+     * <p>O GeckoLib usa essas marcas para decidir quais bones precisa devolver ao repouso no frame
+     * seguinte: quem nenhuma animacao tocou volta ao valor inicial, quem foi tocado fica como esta.
+     * Ele as zera no fim do tickAnimation, ou seja antes daqui — entao qualquer setter nosso deixa a
+     * marca ligada ate o proximo frame e o bone deixa de ser zerado. Numa soma isso e fatal: a pose
+     * cai por cima da soma anterior, frame apos frame, ate o modelo explodir.
+     *
+     * <p>Zerar aqui devolve exatamente o estado que existia na entrada deste metodo, e nada mais no
+     * GeckoLib le essas marcas fora do processor.
+     */
+    private void clearPoseMarkers() {
+        getAnimationProcessor().getRegisteredBones().forEach(CoreGeoBone::resetStateChanges);
     }
 }

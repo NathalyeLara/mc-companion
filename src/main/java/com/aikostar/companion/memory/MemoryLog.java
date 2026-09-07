@@ -25,7 +25,12 @@ public class MemoryLog {
 
     /** Records a new event and returns the entry created for it. */
     public MemoryEntry add(MemoryType type, long timestamp, float weight) {
-        MemoryEntry entry = new MemoryEntry(type, timestamp, weight);
+        return this.add(type, timestamp, weight, "");
+    }
+
+    /** The same, naming what the event was about — the item, for a gift. */
+    public MemoryEntry add(MemoryType type, long timestamp, float weight, String subject) {
+        MemoryEntry entry = new MemoryEntry(type, timestamp, weight, subject);
         this.entries.add(entry);
         this.trim();
         return entry;
@@ -57,17 +62,70 @@ public class MemoryLog {
         return total;
     }
 
-    /** Fades every memory one tick and forgets the ones that reached zero. */
-    public void tick() {
+    /**
+     * Fades every memory one tick and forgets the ones that reached zero.
+     *
+     * @return relationship points the faded memories handed back, ready to be added to
+     *         {@link com.aikostar.companion.mood.MoodAxis#RELACAO}; 0 on the overwhelming majority
+     *         of ticks
+     */
+    public float tick() {
         boolean expired = false;
+        float healed = 0.0F;
         for (MemoryEntry entry : this.entries) {
-            entry.tick();
+            healed += entry.tick();
             expired |= entry.isExpired();
         }
 
         if (expired) {
             this.entries.removeIf(MemoryEntry::isExpired);
         }
+        return healed;
+    }
+
+    /**
+     * Spends {@code amount} of goodwill wearing down the memories that heal — the companion being
+     * made up to, rather than merely waiting it out.
+     *
+     * <p>The heaviest wound is paid off first, and the leftover spills onto the next one. Paying the
+     * freshest blow down first is what makes a gift after a hit read as an apology for <em>that</em>
+     * hit; going oldest-first would spend it on something already nearly forgotten while the thing
+     * actually weighing on him stayed untouched.
+     *
+     * @param amount weight points of repair, always positive
+     * @return the relationship the repaired memories handed back, exactly as {@link #tick()} does
+     */
+    public float repair(float amount) {
+        float left = amount;
+        float healed = 0.0F;
+
+        while (left > 0.0F) {
+            MemoryEntry wound = this.heaviestHealing();
+            if (wound == null) {
+                break;
+            }
+
+            float spent = Math.min(left, Math.abs(wound.getWeight()));
+            healed += wound.fade(spent);
+            left -= spent;
+        }
+
+        this.entries.removeIf(MemoryEntry::isExpired);
+        return healed;
+    }
+
+    /** The healing memory that still weighs most, or null when there is nothing left to forgive. */
+    private MemoryEntry heaviestHealing() {
+        MemoryEntry heaviest = null;
+        for (MemoryEntry entry : this.entries) {
+            if (!entry.getType().heals() || entry.isPermanent() || entry.isExpired()) {
+                continue;
+            }
+            if (heaviest == null || Math.abs(entry.getWeight()) > Math.abs(heaviest.getWeight())) {
+                heaviest = entry;
+            }
+        }
+        return heaviest;
     }
 
     /** Drops the least significant memories until the log is back within {@link #MAX_ENTRIES}. */

@@ -36,7 +36,7 @@ public class Config {
 
     private static final ForgeConfigSpec.ConfigValue<String> OPENROUTER_MODEL = BUILDER
             .comment("OpenRouter model slug used for companion chat")
-            .define("openrouterModel", "nvidia/nemotron-nano-9b-v2:free");
+            .define("openrouterModel", "nvidia/nemotron-3-super-120b-a12b:free");
 
     private static final Map<MoodAxis, ForgeConfigSpec.DoubleValue> MOOD_DECAY_PER_MINUTE = new EnumMap<>(MoodAxis.class);
 
@@ -56,6 +56,7 @@ public class Config {
     private static final ForgeConfigSpec.DoubleValue MEMORY_ATTACK_WEIGHT;
     private static final ForgeConfigSpec.IntValue MEMORY_TRIGGER_COOLDOWN_SECONDS;
     private static final ForgeConfigSpec.DoubleValue MEMORY_RELATION_PER_WEIGHT;
+    private static final ForgeConfigSpec.DoubleValue MEMORY_REPARATION_FACTOR;
     private static final ForgeConfigSpec.DoubleValue MEMORY_GIFT_MOOD_SCALE;
     private static final ForgeConfigSpec.IntValue MEMORY_GIFT_COOLDOWN_SECONDS;
 
@@ -100,6 +101,25 @@ public class Config {
     private static final ForgeConfigSpec.DoubleValue BREATHING_VOLUME;
     private static final ForgeConfigSpec.DoubleValue WHISTLING_VOLUME;
     private static final ForgeConfigSpec.DoubleValue HUMMING_VOLUME;
+
+    private static final ForgeConfigSpec.DoubleValue SATIETY_DROP_PER_MINUTE;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_NUTRITION_MULTIPLIER;
+    private static final ForgeConfigSpec.IntValue SATIETY_HUNGRY_THRESHOLD;
+    private static final ForgeConfigSpec.IntValue SATIETY_STARVING_THRESHOLD;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_LIKED_MULTIPLIER;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_LOVED_MULTIPLIER;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_IRRITATION_FLOOR_HUNGRY;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_IRRITATION_FLOOR_STARVING;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_SADNESS_FLOOR_STARVING;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_HUNGRY_LINE_CHANCE;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_STARVING_LINE_CHANCE;
+
+    private static final ForgeConfigSpec.DoubleValue PREFERENCE_GAIN_PER_MEAL;
+    private static final ForgeConfigSpec.DoubleValue PREFERENCE_DECAY_PER_MINUTE;
+    private static final ForgeConfigSpec.DoubleValue PREFERENCE_THRESHOLD;
+    private static final ForgeConfigSpec.DoubleValue PREFERENCE_MAX_WEIGHT;
+    private static final ForgeConfigSpec.DoubleValue PREFERENCE_FAVOURITE_MOOD_BONUS;
+    private static final ForgeConfigSpec.IntValue PREFERENCE_MISSING_AFTER_MINUTES;
 
     static final ForgeConfigSpec SPEC;
 
@@ -169,6 +189,9 @@ public class Config {
         MEMORY_RELATION_PER_WEIGHT = BUILDER
                 .comment("Relationship points moved per point of memory weight")
                 .defineInRange("relationPerWeight", 0.5D, 0.0D, 10.0D);
+        MEMORY_REPARATION_FACTOR = BUILDER
+                .comment("Weight a good event wears off the companion's grudges, per point of its own weight. 0 means only time forgives.")
+                .defineInRange("reparationFactor", 0.5D, 0.0D, 5.0D);
         MEMORY_GIFT_MOOD_SCALE = BUILDER
                 .comment("Mood points moved per point of the 1-5 emotion column of the gift table")
                 .defineInRange("giftMoodScale", 4.0D, 0.0D, 20.0D);
@@ -310,6 +333,71 @@ public class Config {
                 .defineInRange("hummingVolume", 0.8D, 0.0D, 1.0D);
         BUILDER.pop();
 
+        BUILDER.comment("Satiety: how fast the companion gets hungry, what eating gives back and what hunger does to it")
+                .push("satiety");
+        SATIETY_DROP_PER_MINUTE = BUILDER
+                .comment("Satiety points lost per in-game minute. At 0.55 a full meter empties in about three hours.",
+                        "0 turns hunger off entirely.")
+                .defineInRange("dropPerMinute", 0.55D, 0.0D, 100.0D);
+        SATIETY_NUTRITION_MULTIPLIER = BUILDER
+                .comment("The K of nutrition x taste band x K: how many satiety points one nutrition point is worth")
+                .defineInRange("nutritionMultiplier", 3.0D, 0.1D, 20.0D);
+        SATIETY_HUNGRY_THRESHOLD = BUILDER
+                .comment("Below this he accepts food and the stage becomes hungry")
+                .defineInRange("hungryThreshold", 60, 0, 100);
+        SATIETY_STARVING_THRESHOLD = BUILDER
+                .comment("Below this the stage becomes starving")
+                .defineInRange("starvingThreshold", 25, 0, 100);
+        SATIETY_LIKED_MULTIPLIER = BUILDER
+                .comment("Taste band for gift table deltas 2-3. The neutral band is fixed at 1.0 and is not",
+                        "configurable: it is what normal nutrition means, and moving it rescales everything else.")
+                .defineInRange("likedMultiplier", 1.25D, 0.1D, 5.0D);
+        SATIETY_LOVED_MULTIPLIER = BUILDER
+                .comment("Taste band for gift table deltas of 4 or more")
+                .defineInRange("lovedMultiplier", 1.5D, 0.1D, 5.0D);
+        SATIETY_IRRITATION_FLOOR_HUNGRY = BUILDER
+                .comment("Irritation cannot decay below this while he is hungry")
+                .defineInRange("irritationFloorHungry", 25.0D, 0.0D, 100.0D);
+        SATIETY_IRRITATION_FLOOR_STARVING = BUILDER
+                .comment("Irritation floor while starving")
+                .defineInRange("irritationFloorStarving", 50.0D, 0.0D, 100.0D);
+        SATIETY_SADNESS_FLOOR_STARVING = BUILDER
+                .comment("Sadness floor, starving only; being merely hungry does not make him sad")
+                .defineInRange("sadnessFloorStarving", 30.0D, 0.0D, 100.0D);
+        SATIETY_HUNGRY_LINE_CHANCE = BUILDER
+                .comment("Chance an idle line becomes a hunger line instead, while hungry")
+                .defineInRange("hungryLineChance", 0.5D, 0.0D, 1.0D);
+        SATIETY_STARVING_LINE_CHANCE = BUILDER
+                .comment("Same, while starving")
+                .defineInRange("starvingLineChance", 0.8D, 0.0D, 1.0D);
+        BUILDER.pop();
+
+        BUILDER.comment("Food preference: the weight per item that decides which food he has grown to favour.",
+                        "The numbers are a balance, not six independent knobs. At the defaults, feeding one item",
+                        "at roughly five meals an hour nets +4.17/h (7.5 gained, 3.33 decayed) and reaches the",
+                        "threshold of 10 in about 2h24; stopping falls back to 0 in 3h. Dropping gainPerMeal to",
+                        "1.0 alone leaves +1.67/h, which pushes the threshold out to six hours.")
+                .push("preference");
+        PREFERENCE_GAIN_PER_MEAL = BUILDER
+                .comment("Weight added to an item each time it is eaten")
+                .defineInRange("gainPerMeal", 1.5D, 0.0D, 20.0D);
+        PREFERENCE_DECAY_PER_MINUTE = BUILDER
+                .comment("Weight each item loses per in-game minute. 0 means he never forgets.")
+                .defineInRange("decayPerMinute", 0.056D, 0.0D, 10.0D);
+        PREFERENCE_THRESHOLD = BUILDER
+                .comment("Weight from which the top item counts as a favourite for the speech pools")
+                .defineInRange("threshold", 10.0D, 0.0D, 100.0D);
+        PREFERENCE_MAX_WEIGHT = BUILDER
+                .comment("Ceiling on the weight of any one item")
+                .defineInRange("maxWeight", 20.0D, 1.0D, 100.0D);
+        PREFERENCE_FAVOURITE_MOOD_BONUS = BUILDER
+                .comment("Extra happiness on top of the usual gift reaction when the food eaten is the favourite")
+                .defineInRange("favouriteMoodBonus", 1.0D, 0.0D, 20.0D);
+        PREFERENCE_MISSING_AFTER_MINUTES = BUILDER
+                .comment("Minutes without eating the favourite before the missing-it line unlocks")
+                .defineInRange("missingAfterMinutes", 20, 0, 600);
+        BUILDER.pop();
+
         SPEC = BUILDER.build();
     }
 
@@ -333,6 +421,7 @@ public class Config {
     public static float memoryAttackWeight = -2.0F;
     public static int memoryTriggerCooldownTicks = 5 * TICKS_PER_SECOND;
     public static float memoryRelationPerWeight = 0.5F;
+    public static float memoryReparationFactor = 0.5F;
     public static float memoryGiftMoodScale = 4.0F;
     public static int memoryGiftCooldownTicks = 2 * TICKS_PER_SECOND;
 
@@ -378,6 +467,25 @@ public class Config {
     public static float whistlingVolume = 0.8F;
     public static float hummingVolume = 0.8F;
 
+    public static float satietyDropPerTick = 0.55F / TICKS_PER_MINUTE;
+    public static float satietyNutritionMultiplier = 3.0F;
+    public static int satietyHungryThreshold = 60;
+    public static int satietyStarvingThreshold = 25;
+    public static float satietyLikedMultiplier = 1.25F;
+    public static float satietyLovedMultiplier = 1.5F;
+    public static float satietyIrritationFloorHungry = 25.0F;
+    public static float satietyIrritationFloorStarving = 50.0F;
+    public static float satietySadnessFloorStarving = 30.0F;
+    public static float satietyHungryLineChance = 0.5F;
+    public static float satietyStarvingLineChance = 0.8F;
+
+    public static float preferenceGainPerMeal = 1.5F;
+    public static float preferenceDecayPerTick = 0.056F / TICKS_PER_MINUTE;
+    public static float preferenceThreshold = 10.0F;
+    public static float preferenceMaxWeight = 20.0F;
+    public static float preferenceFavouriteMoodBonus = 1.0F;
+    public static int preferenceMissingAfterTicks = 20 * TICKS_PER_MINUTE;
+
     /** Decay per tick for every axis, indexed by ordinal. Holds the axis defaults until the config loads. */
     private static final float[] MOOD_DECAY_PER_TICK = new float[MoodAxis.values().length];
 
@@ -418,6 +526,7 @@ public class Config {
         memoryAttackWeight = MEMORY_ATTACK_WEIGHT.get().floatValue();
         memoryTriggerCooldownTicks = MEMORY_TRIGGER_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
         memoryRelationPerWeight = MEMORY_RELATION_PER_WEIGHT.get().floatValue();
+        memoryReparationFactor = MEMORY_REPARATION_FACTOR.get().floatValue();
         memoryGiftMoodScale = MEMORY_GIFT_MOOD_SCALE.get().floatValue();
         memoryGiftCooldownTicks = MEMORY_GIFT_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
 
@@ -465,5 +574,24 @@ public class Config {
         breathingVolume = BREATHING_VOLUME.get().floatValue();
         whistlingVolume = WHISTLING_VOLUME.get().floatValue();
         hummingVolume = HUMMING_VOLUME.get().floatValue();
+
+        satietyDropPerTick = (float) (SATIETY_DROP_PER_MINUTE.get() / TICKS_PER_MINUTE);
+        satietyNutritionMultiplier = SATIETY_NUTRITION_MULTIPLIER.get().floatValue();
+        satietyHungryThreshold = SATIETY_HUNGRY_THRESHOLD.get();
+        satietyStarvingThreshold = SATIETY_STARVING_THRESHOLD.get();
+        satietyLikedMultiplier = SATIETY_LIKED_MULTIPLIER.get().floatValue();
+        satietyLovedMultiplier = SATIETY_LOVED_MULTIPLIER.get().floatValue();
+        satietyIrritationFloorHungry = SATIETY_IRRITATION_FLOOR_HUNGRY.get().floatValue();
+        satietyIrritationFloorStarving = SATIETY_IRRITATION_FLOOR_STARVING.get().floatValue();
+        satietySadnessFloorStarving = SATIETY_SADNESS_FLOOR_STARVING.get().floatValue();
+        satietyHungryLineChance = SATIETY_HUNGRY_LINE_CHANCE.get().floatValue();
+        satietyStarvingLineChance = SATIETY_STARVING_LINE_CHANCE.get().floatValue();
+
+        preferenceGainPerMeal = PREFERENCE_GAIN_PER_MEAL.get().floatValue();
+        preferenceDecayPerTick = (float) (PREFERENCE_DECAY_PER_MINUTE.get() / TICKS_PER_MINUTE);
+        preferenceThreshold = PREFERENCE_THRESHOLD.get().floatValue();
+        preferenceMaxWeight = PREFERENCE_MAX_WEIGHT.get().floatValue();
+        preferenceFavouriteMoodBonus = PREFERENCE_FAVOURITE_MOOD_BONUS.get().floatValue();
+        preferenceMissingAfterTicks = PREFERENCE_MISSING_AFTER_MINUTES.get() * TICKS_PER_MINUTE;
     }
 }

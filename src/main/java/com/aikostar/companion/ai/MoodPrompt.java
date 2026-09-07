@@ -78,7 +78,7 @@ public final class MoodPrompt {
      * @param language the English name of the language to speak in, from {@link SpeechLanguage}
      */
     public static String build(MoodState mood, String language) {
-        return assemble(mood, null, responseFormat(), languageRule(language));
+        return assemble(mood, null, null, responseFormat(), languageRule(language));
     }
 
     /**
@@ -92,11 +92,12 @@ public final class MoodPrompt {
      * <p>No deltas are asked for here. A world event on its own does not move the mood — that
      * happens on the second call, off the back of whatever the player types back.
      *
+     * @param body     the block from {@link BodyPrompt#build}, or null while there is none
      * @param context  the block from {@link SpeechContext#build}
      * @param language the English name of the language to speak in, from {@link SpeechLanguage}
      */
-    public static String buildSpeech(MoodState mood, String context, String language) {
-        return assemble(mood, context, speechFormat(), speechLanguageRule(language));
+    public static String buildSpeech(MoodState mood, String body, String context, String language) {
+        return assemble(mood, body, context, speechFormat(), speechLanguageRule(language));
     }
 
     /**
@@ -109,15 +110,21 @@ public final class MoodPrompt {
      * place where the player actually said something. A trigger is the world happening at the
      * companion; an answer is the owner talking to it.
      *
+     * @param body     the block from {@link BodyPrompt#build}, or null while there is none
      * @param context  the block from {@link SpeechContext#buildReaction}
      * @param language the English name of the language to speak in, from {@link SpeechLanguage}
      */
-    public static String buildReaction(MoodState mood, String context, String language) {
-        return assemble(mood, context, reactionFormat(), reactionLanguageRule(language));
+    public static String buildReaction(MoodState mood, String body, String context, String language) {
+        return assemble(mood, body, context, reactionFormat(), reactionLanguageRule(language));
     }
 
-    /** The shared skeleton of both prompts, differing only in what they ask back. */
-    private static String assemble(MoodState mood, String context, String format,
+    /**
+     * The shared skeleton of both prompts, differing only in what they ask back.
+     *
+     * <p>The body block goes between the mood and the world: hunger is state of the body, sitting
+     * naturally next to the emotional state, and the world context is a different question.
+     */
+    private static String assemble(MoodState mood, String body, String context, String format,
                                    String languageRule) {
         StringBuilder prompt = new StringBuilder(PERSONALITY.length() + 2048);
         prompt.append(PERSONALITY).append("\n\n");
@@ -125,6 +132,9 @@ public final class MoodPrompt {
         prompt.append("Your current emotional state, each marker on a 0-100 scale:\n");
         prompt.append(describe(mood));
         prompt.append('\n').append(tone(mood));
+        if (body != null && !body.isBlank()) {
+            prompt.append("\n\n").append(body);
+        }
         if (context != null && !context.isBlank()) {
             prompt.append("\n\n").append(context);
         }

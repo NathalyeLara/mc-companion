@@ -223,7 +223,7 @@ public final class SpeechContext {
     private static String describeMemories(MemoryLog memories) {
         StringBuilder lines = new StringBuilder(256);
         for (MemoryEntry entry : memories.getEntries()) {
-            lines.append("- ").append(entry.getType().getPromptName())
+            lines.append("- ").append(entry.getType().getPromptName(entry.getSubject()))
                     .append(", ").append(describeWeight(entry)).append('\n');
         }
         return lines.toString();

@@ -2,7 +2,12 @@ package com.aikostar.companion.speech;
 
 import com.aikostar.companion.Config;
 import com.aikostar.companion.entity.CompanionEntity;
+import com.aikostar.companion.preference.PreferenceLog;
+import com.aikostar.companion.satiety.SatietyStage;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
+
+import java.util.Map;
 
 /**
  * The cadence of one companion talking to itself: the coin that decides <em>whether</em> an idle
@@ -32,7 +37,16 @@ public class IdleChatter {
     /** {@link #lastSpoken} while no idle line has been said yet, so no cooldown applies. */
     private static final long NEVER_SPOKE = SpeechCooldown.NEVER;
 
+    /** The pool that names the food he has not been brought in a while. */
+    public static final String FAVOURITE_MISSING = "favourite_missing";
+
     private final CompanionEntity companion;
+
+    /**
+     * The item {@link #FAVOURITE_MISSING} is about, set by {@link #selectPool} and read one line
+     * later. Only ever meaningful between those two points.
+     */
+    private Item missing;
 
     /** Game time of the last idle line. Its own stamp, not the silence floor's and not the AI's. */
     private long lastSpoken = NEVER_SPOKE;
@@ -66,15 +80,85 @@ public class IdleChatter {
         // The mood is read at the moment of speaking, not at the moment of the roll: the roll only
         // decided that something gets said, and a companion frightened in the meantime should say
         // the frightened thing.
-        String pool = SpeechMood.select(this.companion.getMood(),
-                this.companion.getAcquaintance().hasMet(), random).pool();
+        String pool = this.selectPool(random);
+        Map<String, String> placeholders = this.missing == null
+                ? Map.of()
+                : Map.of("item", this.missing.getDescription().getString());
 
         // Only a line that actually reached the chat arms the cooldown. One swallowed by the
         // silence floor was never heard, and charging four minutes of quiet for it would let the
         // other speech systems mute this one by accident.
-        if (LocalSpeech.speak(this.companion, pool)) {
+        if (LocalSpeech.speak(this.companion, pool, placeholders)) {
             this.lastSpoken = this.companion.level().getGameTime();
         }
+    }
+
+    /**
+     * Which pool this idle line comes out of: hunger, or the mood as before.
+     *
+     * <p>Hunger gets no channel of its own. He spends roughly 36 minutes of every hour hungry, and a
+     * trigger with its own coin and cooldown would very nearly double how much the mod talks — while
+     * the whole system is tuned in the other direction. So a hunger line <em>takes the idle line's
+     * slot</em> instead: same coin, same cooldown, same silence floor, different words.
+     *
+     * <p>A draw rather than outright preemption, for the same reason. Winning every time would mute
+     * the 108 mood lines for over half the play time and turn the persona into a stomach; and the
+     * mood block that does come out is tinted with irritation anyway, because the floor in
+     * {@link com.aikostar.companion.entity.CompanionEntity} is already holding it up.
+     */
+    private String selectPool(RandomSource random) {
+        this.missing = null;
+
+        SatietyStage stage = this.companion.getSatiety().stage();
+        if (stage.isHungry()) {
+            float chance = stage == SatietyStage.FAMINTO
+                    ? Config.satietyStarvingLineChance
+                    : Config.satietyHungryLineChance;
+            if (random.nextFloat() < chance) {
+                return this.hungerPool(stage);
+            }
+        }
+
+        return SpeechMood.select(this.companion.getMood(),
+                this.companion.getAcquaintance().hasMet(), random).pool();
+    }
+
+    /**
+     * The hunger line itself: missing one particular food, or plain hunger.
+     *
+     * <p>Missing the favourite takes the hunger line's slot the same way hunger takes the idle
+     * line's, so it costs nothing again — and being hungry is the natural moment to miss a
+     * particular food, which is why this is where that line lives instead of in a trigger of its own.
+     */
+    private String hungerPool(SatietyStage stage) {
+        PreferenceLog preferences = this.companion.getPreferences();
+        Item favourite = preferences.favourite();
+
+        // Below the threshold it never fires: the line claims a history, and the history has to
+        // have happened.
+        if (favourite != null && preferences.isFavourite(favourite)) {
+            long lastEaten = preferences.lastEaten(favourite);
+            long since = this.companion.level().getGameTime() - lastEaten;
+            if (lastEaten == PreferenceLog.NEVER_EATEN || since >= Config.preferenceMissingAfterTicks) {
+                this.missing = favourite;
+                return FAVOURITE_MISSING;
+            }
+        }
+
+        return stage.getPoolName();
+    }
+
+    /**
+     * How long two idle lines must stay apart — halved while starving.
+     *
+     * <p>Not a config of its own: two numbers that have to be kept consistent by hand is one number
+     * too many. Insisting is the right behaviour in exactly this one state, and it is finite,
+     * because it ends the moment the player feeds him.
+     */
+    private int cooldownTicks() {
+        return this.companion.getSatiety().stage() == SatietyStage.FAMINTO
+                ? Config.idleCooldownTicks / 2
+                : Config.idleCooldownTicks;
     }
 
     /**
@@ -83,7 +167,12 @@ public class IdleChatter {
      */
     public long cooldownRemaining() {
         return SpeechCooldown.remaining(this.lastSpoken, this.companion.level().getGameTime(),
-                Config.idleCooldownTicks);
+                this.cooldownTicks());
+    }
+
+    /** The cooldown in force right now, for the debug readout that prints the fraction left. */
+    public int currentCooldownTicks() {
+        return this.cooldownTicks();
     }
 
     /**

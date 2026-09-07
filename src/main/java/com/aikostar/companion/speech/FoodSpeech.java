@@ -1,14 +1,10 @@
 package com.aikostar.companion.speech;
 
-import com.aikostar.companion.Companion;
 import com.aikostar.companion.Config;
 import com.aikostar.companion.entity.CompanionEntity;
-import com.aikostar.companion.gift.GiftReaction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.Map;
 
 /**
  * The one gift the companion answers out of its own mouth: food.
@@ -19,11 +15,10 @@ import net.minecraft.world.item.ItemStack;
  * grades. Suppressing the AI any wider than that would leave holes: hand over TNT and hear
  * "Looks tasty."
  *
- * <p>The same reasoning trims the edge of "food". The written lines are all glad to have been fed
- * ("I needed that.", "Finally, food."), so an item the table takes badly — rotten flesh, a
- * pufferfish, a poisonous potato — is not something they fit, and it keeps going to the AI. Saying
- * "I needed that." over a cloud of angry particles is the same failure as the TNT, pointed the
- * other way.
+ * <p>The edge of "food" is {@code isEdible()} and nothing else. It answers for anything the player
+ * can raise to their mouth, modded food included, which is the whole of what the satiety meter
+ * knows how to be fed by — and every one of the three ways a helping can end has written lines of
+ * its own, so no edible item has any reason left to reach the model.
  *
  * <p>The mood is not touched here. {@link com.aikostar.companion.memory.MemoryTriggers} already
  * moved it off this very gift, before the line was ever chosen; what changed in this class is which
@@ -34,20 +29,17 @@ import net.minecraft.world.item.ItemStack;
  * <p>Server thread only.
  */
 public class FoodSpeech {
-    /** Pool of lines for food handed over as a gift. */
-    private static final String POOL = "food";
+    /** Food he takes and eats. */
+    private static final String POOL_EATEN = "food";
 
-    /**
-     * Food the item itself does not admit to being.
-     *
-     * <p>{@code isEdible()} answers for anything the player can raise to their mouth, modded food
-     * included, and that is most of it. What it misses is food you have to put down first: a cake is
-     * a {@code BlockItem} with no food properties at all, and handing one over is about as clear an
-     * act of feeding someone as exists. The tag is named after the pool for the same reason the
-     * weapon ones are — the items that count as food, and the lines said about them, are one idea
-     * seen twice — and being a tag means a pack can settle any other oddity without a rebuild.
-     */
-    private static final TagKey<Item> FOOD = ItemTags.create(new ResourceLocation(Companion.MOD_ID, POOL));
+    /** The same, when what he just ate is the one he has grown to prefer. */
+    private static final String POOL_FAVOURITE = "favourite_eaten";
+
+    /** Food he likes and turns down anyway, because he is full. */
+    private static final String POOL_FULL = "food_full";
+
+    /** Food he refuses outright. Being hungry does not change the answer. */
+    private static final String POOL_BAD = "food_bad";
 
     /** A stamp while nothing has been said yet, so no cooldown applies. */
     private static final long NEVER_SPOKE = SpeechCooldown.NEVER;
@@ -67,16 +59,16 @@ public class FoodSpeech {
      * <p>Read <em>before</em> the event is offered to the log: an occasion the local mouth is taking
      * may not arm the AI's cooldown or spend a token out of its quota bag on the way past.
      */
-    public static boolean covers(ItemStack stack, GiftReaction reaction) {
-        return (stack.getItem().isEdible() || stack.is(FOOD)) && !reaction.isNegative();
+    public static boolean covers(ItemStack stack) {
+        return stack.getItem().isEdible();
     }
 
     /**
-     * Answers a gift {@link #covers} accepted, and files it as something that happened.
+     * A helping he swallowed, and the line that goes with it.
      *
      * <p>The event is recorded rather than offered. {@link CompanionEventLog#offer} would arm the
      * AI's cooldown and mark a call in flight for a line that is never going to be called for; what
-     * is wanted is only that the model, next time it does speak, knows a cake changed hands — the
+     * is wanted is only that the model, next time it does speak, knows an apple changed hands — the
      * short label, never the written line, which is telegraphic on purpose and would teach it to
      * answer in "Ew."
      *
@@ -85,14 +77,56 @@ public class FoodSpeech {
      * the thirty seconds are there to make that one moment rather than ten — a helping swallowed by
      * the shared silence floor still happened, and letting it come back the instant the floor lifts
      * would turn a stack of bread into a monologue.
+     *
+     * @param favourite whether this is the item he has grown to prefer, past the threshold; it only
+     *                  changes which pool answers, never the cadence
      */
-    public void onGift(SpeechEvent event) {
+    public void onEaten(SpeechEvent event, boolean favourite) {
         if (this.isOnCooldown()) {
             return;
         }
-        this.lastLine = this.companion.level().getGameTime();
+        this.arm();
         this.companion.getEventLog().record(event);
-        LocalSpeech.speak(this.companion, POOL);
+        LocalSpeech.speak(this.companion, favourite ? POOL_FAVOURITE : POOL_EATEN,
+                Map.of("item", event.subject()));
+    }
+
+    /**
+     * Food he refuses because he finds it disgusting. Filed like a meal is: something really did
+     * happen here — the item left the player's hand and it cost him mood — so the model gets to
+     * know about it next time it speaks.
+     */
+    public void onRefusedDisgust(SpeechEvent event) {
+        if (this.isOnCooldown()) {
+            return;
+        }
+        this.arm();
+        this.companion.getEventLog().record(event);
+        LocalSpeech.speak(this.companion, POOL_BAD);
+    }
+
+    /**
+     * Food he turns down because he is full.
+     *
+     * <p>Nothing is filed for this one. A refusal is not an event in the world, it is the absence of
+     * one, and spending one of the eight context entries on "my owner offered me food and I said no"
+     * is expensive for what it says.
+     *
+     * <p>It shares the one cooldown with the other two on purpose. Separate stamps would let the
+     * player alternate bread and rotten flesh to hear two lines back to back, which is exactly the
+     * ten-lines-in-three-seconds problem the thirty seconds exist to prevent.
+     */
+    public void onRefusedFull() {
+        if (this.isOnCooldown()) {
+            return;
+        }
+        this.arm();
+        LocalSpeech.speak(this.companion, POOL_FULL);
+    }
+
+    /** Starts the shared cooldown. Armed by the occasion, not by the line reaching the chat. */
+    private void arm() {
+        this.lastLine = this.companion.level().getGameTime();
     }
 
     /** Ticks left before another helping can be answered, 0 when clear. Debug readout. */

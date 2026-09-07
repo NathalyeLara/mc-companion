@@ -17,7 +17,10 @@ public final class ModCreativeTabs {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.companion"))
                     .icon(() -> new ItemStack(ModItems.COMPANION_SPAWN_EGG.get()))
-                    .displayItems((parameters, output) -> output.accept(ModItems.COMPANION_SPAWN_EGG.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.COMPANION_SPAWN_EGG.get());
+                        output.accept(ModItems.RUBBER_HAMMER.get());
+                    })
                     .build());
 
     private ModCreativeTabs() {

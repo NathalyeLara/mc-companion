@@ -50,7 +50,8 @@ public final class GiftTable {
     static {
         // 1. Adora
         put(GiftReaction.of(3.0F, GiftEmotion.CURIOSIDADE, 2.0F), Items.FEATHER);
-        put(GiftReaction.of(5.0F, GiftEmotion.DIVERSAO, 3.0F), Items.SPIDER_EYE, Items.FERMENTED_SPIDER_EYE);
+        put(GiftReaction.of(5.0F, GiftEmotion.FELICIDADE, 3.0F),
+                Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_CARROT);
         put(GiftReaction.of(4.0F, GiftEmotion.DIVERSAO, 3.0F),
                 Items.PUMPKIN, Items.CARVED_PUMPKIN, Items.JACK_O_LANTERN);
         put(GiftReaction.of(5.0F, GiftEmotion.EXCITACAO, 4.0F), Items.FIREWORK_STAR, Items.FIREWORK_ROCKET);
@@ -74,10 +75,18 @@ public final class GiftTable {
         put(GiftReaction.of(2.0F, GiftEmotion.CURIOSIDADE, 2.0F),
                 Items.COBWEB, Items.NAUTILUS_SHELL, Items.SCUTE);
         put(GiftReaction.of(1.0F, GiftEmotion.CURIOSIDADE, 1.0F), Items.STRING);
+        put(GiftReaction.of(2.0F, GiftEmotion.FELICIDADE, 2.0F),
+                Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP,
+                Items.CHICKEN, Items.COOKED_CHICKEN, Items.MUTTON, Items.COOKED_MUTTON,
+                Items.RABBIT, Items.COOKED_RABBIT, Items.BREAD, Items.BAKED_POTATO, Items.PUMPKIN_PIE);
+        put(GiftReaction.of(1.0F, GiftEmotion.FELICIDADE, 1.0F),
+                Items.MUSHROOM_STEW, Items.RABBIT_STEW, Items.BEETROOT_SOUP, Items.SUSPICIOUS_STEW,
+                Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.TROPICAL_FISH,
+                Items.BEETROOT, Items.SWEET_BERRIES, Items.GLOW_BERRIES, Items.HONEY_BOTTLE);
 
         // 3. Estranhos
         put(GiftReaction.of(0.0F), Items.POTATO, Items.CARROT, Items.COBBLESTONE, Items.BUCKET,
-                Items.BRICK, Items.LADDER);
+                Items.BRICK, Items.LADDER, Items.CHORUS_FRUIT, Items.DRIED_KELP);
         put(GiftReaction.of(1.0F, GiftEmotion.CURIOSIDADE, 1.0F),
                 Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS,
                 Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD, Items.BOW);
@@ -89,7 +98,8 @@ public final class GiftTable {
         put(GiftReaction.of(-1.0F, GiftEmotion.TEDIO, 1.0F),
                 Items.GRAVEL, Items.SAND, Items.RED_SAND, Items.BRICKS);
         put(GiftReaction.of(-2.0F, GiftEmotion.NOJO, 2.0F), Items.ROTTEN_FLESH);
-        put(GiftReaction.of(-3.0F, GiftEmotion.NOJO, 3.0F), Items.PUFFERFISH);
+        put(GiftReaction.of(-3.0F, GiftEmotion.NOJO, 3.0F),
+                Items.PUFFERFISH, Items.SPIDER_EYE, Items.FERMENTED_SPIDER_EYE);
         put(GiftReaction.of(-1.0F, GiftEmotion.DESCONFIANCA, 1.0F), Items.MILK_BUCKET);
 
         // 5. Detesta
