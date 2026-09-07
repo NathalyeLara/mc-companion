@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "I’m calm.",
+      "I know.",
+      "Give me a moment.",
+      "Fine."
+    ],
+    "mid": [
+      "I’m trying.",
+      "Fine, fine. I’ll stop.",
+      "Alright. I’ve had enough.",
+      "You’re lucky I like you."
+    ],
+    "high": [
+      "I am calm.",
+      "They started it.",
+      "Fine. Fine. I’m done.",
+      "You’re no fun."
+    ],
+    "max": [
+      "...Alright. For you.",
+      "I’m trying. Give me a second.",
+      "Fine. I’ll calm down. You asked.",
+      "If you’re asking me to stop, I will."
+    ]
+  }
+}

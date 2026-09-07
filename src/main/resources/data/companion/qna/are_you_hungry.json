@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Maybe.",
+      "A little.",
+      "Why?",
+      "Do you have food?"
+    ],
+    "mid": [
+      "A little.",
+      "Actually... yes.",
+      "Maybe. Do you have something good?",
+      "You remembered to ask. How thoughtful."
+    ],
+    "high": [
+      "Always.",
+      "A little. You wouldn’t happen to have something good, would you?",
+      "No. But I could become hungry.",
+      "Why? Are you offering?"
+    ],
+    "max": [
+      "A little. Will you stay with me while I eat?",
+      "Not really. I just like when you ask.",
+      "Maybe... but I’d rather share something with you.",
+      "I’m fine. You worry about me too much."
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "No.",
+      "You’re looking at one.",
+      "I don’t feel like entertaining you.",
+      "Maybe later."
+    ],
+    "mid": [
+      "Alright. What do you call a skeleton who tells bad jokes?",
+      "Fine. But don’t complain if it’s terrible.",
+      "I have plenty. Most of them involve you.",
+      "You really came all this way just to hear me make a joke?"
+    ],
+    "high": [
+      "You.",
+      "I could tell you one, but I’d hate to ruin your innocence.",
+      "Why did you ask me for a joke when you’re already here?",
+      "Fine. Your survival instincts."
+    ],
+    "max": [
+      "Alright. But you have to laugh, even if it’s terrible.",
+      "I have one. You’re probably going to regret asking.",
+      "You know what’s funny? Somehow, you became my favorite person.",
+      "Fine. But afterwards, you owe me one."
+    ]
+  },
+  "chain": [
+    "They’ll lose their charm if you keep asking.",
+    "You’ve heard that one already.",
+    "I only have so many good jokes.",
+    "You’re going to ruin my reputation.",
+    "Again? Really?",
+    "You’re draining my entire repertoire.",
+    "I’m going to run out of jokes because of you.",
+    "No. I refuse to become your personal comedian."
+  ],
+  "chain_high_bond": [
+    "You just like hearing me talk.",
+    "You don’t even care about the joke, do you?",
+    "You could simply ask me to stay.",
+    "...You missed me that much?"
+  ]
+}

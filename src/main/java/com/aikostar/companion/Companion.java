@@ -1,5 +1,6 @@
 package com.aikostar.companion;
 
+import com.aikostar.companion.ai.FreeModels;
 import com.aikostar.companion.network.ModNetwork;
 import com.aikostar.companion.registry.ModCreativeTabs;
 import com.aikostar.companion.registry.ModEntities;
@@ -43,6 +44,10 @@ public class Companion {
         // Queued rather than run inline: registering packets touches state the loader owns and is
         // not safe from the parallel setup thread.
         event.enqueueWork(ModNetwork::register);
+
+        // Not queued, and nothing waits on it: this is one public GET that only decides which
+        // models a failed call falls through to, and it has a baked answer until it lands.
+        FreeModels.load();
         LOGGER.info("Companion loaded");
     }
 
@@ -55,5 +60,6 @@ public class Companion {
     @SubscribeEvent
     public void addReloadListeners(final AddReloadListenerEvent event) {
         event.addListener(new SpeechPools());
+        event.addListener(new com.aikostar.companion.qna.QnaPools());
     }
 }

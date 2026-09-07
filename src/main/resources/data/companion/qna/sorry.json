@@ -1,0 +1,42 @@
+{
+  "comment": "Sorry - a corrente perde a paciencia com o excesso de desculpas e termina emocional no bond alto.",
+  "tiers": {
+    "low": [
+      "Fine.",
+      "Whatever.",
+      "Noted.",
+      "Just don’t do it again."
+    ],
+    "mid": [
+      "Alright. I forgive you.",
+      "Fine. We’re even.",
+      "Apology accepted.",
+      "Just don’t make me regret forgiving you."
+    ],
+    "high": [
+      "Accepted. Eventually.",
+      "You should be.",
+      "Hm. I suppose I can forgive you.",
+      "Apology noted. Don’t make it a habit."
+    ],
+    "max": [
+      "It’s alright. Come here.",
+      "I forgive you. Completely.",
+      "You don’t have to be sorry.",
+      "We’re okay. I promise."
+    ]
+  },
+  "chain": [
+    "You’ve apologized enough.",
+    "I heard you the first time.",
+    "You really like saying sorry.",
+    "Stop worrying. We’re fine.",
+    "If you apologize one more time, I’m going to start charging you.",
+    "You’re forgiven. Completely.",
+    "You’re going to apologize yourself into another apology.",
+    "Enough. Come here."
+  ],
+  "chain_high_bond": [
+    "You don’t have to keep proving that you’re sorry. I believe you."
+  ]
+}

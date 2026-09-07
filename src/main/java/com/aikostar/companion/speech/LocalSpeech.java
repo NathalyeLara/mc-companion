@@ -105,6 +105,43 @@ public final class LocalSpeech {
     }
 
     /**
+     * Says a line that is already chosen, rather than one drawn from a pool.
+     *
+     * <p>For the Q&amp;A menu, where {@link com.aikostar.companion.qna.QnaResponse} has already
+     * decided which line comes out — the tier draw and the chain position are its rule, not a pool
+     * draw. Everything after the choice is shared with {@link #deliver}: same {@code <Jester>}
+     * prefix, same single recipient, same sound hook, same arming of the silence floor. The player
+     * must not be able to tell a menu answer from any other local line — that is the premise of the
+     * speech system as a whole.
+     *
+     * <p><b>It arms the silence floor without respecting it</b>, the same trade
+     * {@link #force} makes: the click is an explicit player action, and a menu that sometimes
+     * answers nothing reads as a bug. Arming still means the automatic side will not talk over it.
+     *
+     * <p>Anti-repetition is not applied here — with the line already picked there is nothing left
+     * to avoid, and the caller that did the picking is the one that knows what it was choosing
+     * between.
+     *
+     * @return true when the line actually reached the chat
+     */
+    public static boolean say(CompanionEntity companion, String line) {
+        LivingEntity owner = companion.getOwner();
+        if (!(owner instanceof ServerPlayer player)) {
+            LOGGER.debug("Dropping a ready-made local line: no server-side owner to say it to");
+            return false;
+        }
+        return say(companion, line, player);
+    }
+
+    /** The same, said to a player named outright — see {@link #speak(CompanionEntity, String, ServerPlayer)}. */
+    public static boolean say(CompanionEntity companion, String line, ServerPlayer player) {
+        player.sendSystemMessage(CompanionSpeech.line(line));
+        companion.getEventLog().armSilenceFloor();
+        playSound(companion);
+        return true;
+    }
+
+    /**
      * Picks the line and puts it in {@code player}'s chat, past every gate.
      *
      * <p>The placeholders are filled in <em>after</em> the draw, and the raw line out of the JSON is

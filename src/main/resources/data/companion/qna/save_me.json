@@ -1,0 +1,36 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Stay close.",
+      "Behind me.",
+      "Don’t wander off.",
+      "Fine. Stay out of the way."
+    ],
+    "mid": [
+      "Stay behind me.",
+      "I’ve got you.",
+      "Don’t worry. I’m here.",
+      "Stay close. I’ll handle it."
+    ],
+    "high": [
+      "Stay behind me.",
+      "You picked a very good time to ask.",
+      "Don’t worry. I’ve got them.",
+      "Behind me. Now."
+    ],
+    "max": [
+      "I’ve got you. I promise.",
+      "Stay close. Nothing is taking you from me.",
+      "Behind me. I won’t let them hurt you.",
+      "You don’t have to be afraid. I’m here."
+    ]
+  },
+  "chain": [
+    "I’m trying.",
+    "You’re safe. Stop panicking.",
+    "I can’t fight everything for you.",
+    "You need to learn when to run.",
+    "You’re getting awfully comfortable behind me."
+  ]
+}

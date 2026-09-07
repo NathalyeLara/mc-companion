@@ -1,0 +1,39 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "Why?",
+      "You come here.",
+      "I’m not your pet.",
+      "Give me a reason."
+    ],
+    "mid": [
+      "Alright, alright. I’m coming.",
+      "You could’ve asked nicely.",
+      "Fine. Lead the way.",
+      "You really don’t like being alone, do you?"
+    ],
+    "high": [
+      "Finally, an invitation.",
+      "You could’ve just asked.",
+      "Coming, coming. Don’t get impatient.",
+      "Make room. I’m not standing behind you."
+    ],
+    "max": [
+      "Always.",
+      "You only have to ask.",
+      "Coming. I wouldn’t keep you waiting.",
+      "I’m right here."
+    ]
+  },
+  "chain": [
+    "I’m already here.",
+    "You don't need to keep calling me.",
+    "I heard you.",
+    "You’re becoming quite demanding.",
+    "If I come any closer, I’ll be standing on your feet."
+  ],
+  "chain_high_bond": [
+    "You know I’ll come when you call."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Something you shouldn’t worry about.",
+      "Not your concern.",
+      "I’m Jester. Isn’t that enough?",
+      "Guess."
+    ],
+    "mid": [
+      "Still asking that?",
+      "Something you’ve gotten rather attached to.",
+      "I could tell you. But where’s the fun in that?",
+      "I’m Jester. The rest is complicated."
+    ],
+    "high": [
+      "That’s a much better question.",
+      "Something that was never meant to be here.",
+      "I’m not sure you’d like the answer.",
+      "What do you think I am?"
+    ],
+    "max": [
+      "I don’t know. I stopped looking for a name for it.",
+      "Something strange that happened to find you.",
+      "Whatever I am... I’m yours to know.",
+      "I’m Jester. Just... Jester. Isn’t that enough?"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Don’t call me that.",
+      "I’m not a dog.",
+      "Try that again.",
+      "You’re awfully confident."
+    ],
+    "mid": [
+      "Still calling me that?",
+      "You’re enjoying this far too much.",
+      "Careful. I might start ignoring you.",
+      "...I’ll let it slide this time."
+    ],
+    "high": [
+      "...Did you just call me a dog?",
+      "Say that again and see what happens.",
+      "I’ll pretend I didn’t hear that.",
+      "Good boy? Oh, you’re funny."
+    ],
+    "max": [
+      "...You’re lucky I love you.",
+      "I’ll allow it. Just this once.",
+      "You really enjoy teasing me, don’t you?",
+      "Fine. I’ll be your good boy."
+    ]
+  }
+}

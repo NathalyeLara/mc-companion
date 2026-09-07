@@ -1,0 +1,40 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Fine.",
+      "For how long?",
+      "You’re very demanding.",
+      "I’ll stay here. For now."
+    ],
+    "mid": [
+      "Fine. I’ll wait here.",
+      "Alright. But don’t take too long.",
+      "You really like having me around, huh?",
+      "I’ll stay. Just this once."
+    ],
+    "high": [
+      "You’re bossy.",
+      "Fine. But I’m keeping an eye on you.",
+      "At last. A moment of peace.",
+      "I’ll wait here. Try not to get yourself killed."
+    ],
+    "max": [
+      "Alright. I’ll wait for you.",
+      "Of course. Take your time.",
+      "I’ll be right here when you come back.",
+      "Go on. I’m not going anywhere."
+    ]
+  },
+  "chain": [
+    "Yes, yes. I’m sitting.",
+    "I understood the first time.",
+    "You really like giving orders.",
+    "I’m not going anywhere.",
+    "Still sitting.",
+    "You can stop checking.",
+    "I haven’t moved.",
+    "Do you think I’ll forget?",
+    "Are you testing me?"
+  ]
+}

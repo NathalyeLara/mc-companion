@@ -1,0 +1,47 @@
+{
+  "comment": "A corrente mais longa: quatro estagios do Jester ficando flustered ate entregar o jogo.",
+  "tiers": {
+    "low": [
+      "You barely know me.",
+      "That’s a little premature.",
+      "You don’t mean that.",
+      "...Strange thing to say."
+    ],
+    "mid": [
+      "Oh? We’re saying that now?",
+      "You’re getting bold.",
+      "...You’re awfully sweet sometimes.",
+      "I’ll pretend I didn’t hear that."
+    ],
+    "high": [
+      "Oh. That’s embarrassing.",
+      "Careful. I might start believing you.",
+      "How unfortunate for you.",
+      "...I know."
+    ],
+    "max": [
+      "...I love you too.",
+      "You have no idea how long I wanted to hear that.",
+      "I know. And I hope you know I feel the same.",
+      "Don’t make me say it twice."
+    ]
+  },
+  "chain": [
+    "You said that already.",
+    "I heard you.",
+    "Yes, yes. I know.",
+    "You really like saying that, huh?",
+    "You’re doing that on purpose.",
+    "Stop looking at me like that.",
+    "I’m not answering again.",
+    "You’re enjoying this far too much.",
+    "I said I love you too!",
+    "Why do you keep making me say it?!",
+    "You’re impossible...",
+    "I’m not getting flustered. Stop staring.",
+    "...You’re doing this just to embarrass me.",
+    "I swear, you’re going to make me hide.",
+    "Fine! I love you! Happy now?",
+    "You’re enjoying watching me squirm, aren’t you?"
+  ]
+}

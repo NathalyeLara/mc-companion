@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Yes.",
+      "Very.",
+      "Don’t touch it.",
+      "We’re not talking about that."
+    ],
+    "mid": [
+      "You’re still curious about that?",
+      "Yes. Very.",
+      "It’s... complicated.",
+      "I’d rather you didn’t touch it."
+    ],
+    "high": [
+      "Very.",
+      "You ask too many questions.",
+      "It is the only thing you should never take from me.",
+      "Perhaps. Perhaps not."
+    ],
+    "max": [
+      "Yes. More than I can explain.",
+      "It is. But... I trust you with the truth.",
+      "The mask is important. You are, too.",
+      "Someday, I’ll tell you everything. I mean it."
+    ]
+  }
+}

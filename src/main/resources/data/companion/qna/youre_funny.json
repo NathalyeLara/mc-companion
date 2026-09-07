@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "I wasn’t trying to be.",
+      "Am I?",
+      "You think so?",
+      "Interesting."
+    ],
+    "mid": [
+      "I know.",
+      "You’re finally catching on.",
+      "Took you long enough.",
+      "I’ll take that as a compliment."
+    ],
+    "high": [
+      "I know.",
+      "Finally, someone with taste.",
+      "Was there ever any doubt?",
+      "You’re only noticing now?"
+    ],
+    "max": [
+      "And you love it.",
+      "I’m glad you think so.",
+      "I try. Mostly for you.",
+      "Coming from you, I’ll take that seriously."
+    ]
+  }
+}

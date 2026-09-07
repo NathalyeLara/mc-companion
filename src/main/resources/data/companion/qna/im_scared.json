@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "I noticed.",
+      "Then stay close.",
+      "Try not to panic.",
+      "You’ll be fine."
+    ],
+    "mid": [
+      "Hey. Stay close.",
+      "You’re alright. I’m here.",
+      "Nothing’s getting to you while I’m around.",
+      "I know. Come on, keep moving."
+    ],
+    "high": [
+      "Then stay close.",
+      "I noticed.",
+      "You’re safe. For now.",
+      "Good. Fear keeps people alive."
+    ],
+    "max": [
+      "Then stay with me.",
+      "You’re safe. I’m not going anywhere.",
+      "Hey... look at me. You’re alright.",
+      "I know. You don’t have to hide it from me."
+    ]
+  }
+}

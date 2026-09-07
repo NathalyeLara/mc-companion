@@ -1,0 +1,20 @@
+{
+  "comment": "Pool generico de insistencia. Usado quando a corrente da pergunta acaba, ou quando ela nao tem corrente escrita. Trava na ultima fala.",
+  "chain": [
+    "You ask a lot of questions.",
+    "Curious little thing, aren’t you?",
+    "Do you ever stop asking?",
+    "You’re very interested in me today.",
+    "One question at a time.",
+    "I’m beginning to think you’re interrogating me.",
+    "You know, you could just sit with me.",
+    "Careful. You might learn something you weren’t supposed to.",
+    "Still asking?",
+    "You really don’t know when to stop.",
+    "I said enough.",
+    "You’re becoming predictable.",
+    "Ask me that again and I might give you a completely different answer.",
+    "You’re awfully persistent.",
+    "I admire the dedication. Not the questioning."
+  ]
+}

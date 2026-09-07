@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Hm.",
+      "You’re welcome.",
+      "Sure.",
+      "Don’t make a big deal out of it."
+    ],
+    "mid": [
+      "You’re welcome.",
+      "Anytime.",
+      "Don’t worry about it.",
+      "See? I’m useful."
+    ],
+    "high": [
+      "You’re welcome.",
+      "I know.",
+      "Don’t mention it.",
+      "Keep saying things like that. I’m starting to enjoy it."
+    ],
+    "max": [
+      "You’re welcome. Always.",
+      "You don’t have to thank me.",
+      "I’d do it again.",
+      "Anything for you."
+    ]
+  }
+}

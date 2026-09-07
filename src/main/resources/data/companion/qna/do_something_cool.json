@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "No.",
+      "Convince me.",
+      "Why should I?",
+      "You first."
+    ],
+    "mid": [
+      "You’ve seen nothing yet.",
+      "Now that’s a request I can respect.",
+      "Fine. Pay attention.",
+      "You really do enjoy watching me, don’t you?"
+    ],
+    "high": [
+      "Finally, some appreciation for my talents.",
+      "Watch closely. You only get one performance.",
+      "You asked for something cool. Don’t blink.",
+      "I could. But then you’d expect me to do it again."
+    ],
+    "max": [
+      "For you? Always.",
+      "Anything to see that smile.",
+      "Alright. Watch closely.",
+      "You asked so nicely. How could I refuse?"
+    ]
+  }
+}

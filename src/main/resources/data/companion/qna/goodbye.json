@@ -1,0 +1,38 @@
+{
+  "comment": "Goodbye - o jogador que se despede e nao vai a lugar nenhum.",
+  "tiers": {
+    "low": [
+      "Goodbye.",
+      "See you.",
+      "Don’t get lost.",
+      "Go on, then."
+    ],
+    "mid": [
+      "See you later.",
+      "Don’t disappear for too long.",
+      "Alright. Come back when you’re done wandering.",
+      "Goodbye. Try not to get into trouble."
+    ],
+    "high": [
+      "Leaving already?",
+      "Try not to miss me.",
+      "Come back soon. I get bored.",
+      "Goodbye, little wanderer."
+    ],
+    "max": [
+      "Goodbye. Come back soon, alright?",
+      "I’ll be waiting.",
+      "Take care of yourself for me.",
+      "See you later... Don’t make me miss you too much."
+    ]
+  },
+  "chain": [
+    "You’re not actually leaving, are you?",
+    "That’s the third goodbye.",
+    "You keep saying goodbye and never going anywhere.",
+    "Make up your mind."
+  ],
+  "chain_high_bond": [
+    "You just want me to ask you to stay."
+  ]
+}

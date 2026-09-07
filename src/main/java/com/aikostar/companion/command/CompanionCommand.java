@@ -6,6 +6,8 @@ import com.aikostar.companion.ai.BodyPrompt;
 import com.aikostar.companion.ai.MoodPrompt;
 import com.aikostar.companion.ai.OpenRouterClient;
 import com.aikostar.companion.ai.SpeechContext;
+import com.aikostar.companion.bond.Bond;
+import com.aikostar.companion.bond.BondTier;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.aikostar.companion.memory.MemoryEntry;
 import com.aikostar.companion.memory.MemoryLog;
@@ -14,6 +16,9 @@ import com.aikostar.companion.memory.MemoryType;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
 import com.aikostar.companion.preference.PreferenceLog;
+import com.aikostar.companion.qna.QnaChains;
+import com.aikostar.companion.qna.QnaQuestion;
+import com.aikostar.companion.qna.QnaResponse;
 import com.aikostar.companion.satiety.SatietyStage;
 import com.aikostar.companion.satiety.SatietyState;
 import com.aikostar.companion.sound.IdleSoundGroup;
@@ -36,6 +41,7 @@ import com.aikostar.companion.speech.VisitLog;
 import com.aikostar.companion.speech.WeaponSpeech;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.logging.LogUtils;
@@ -114,6 +120,22 @@ public class CompanionCommand {
                                         .then(Commands.argument("value", FloatArgumentType.floatArg(
                                                         MoodState.MIN, MoodState.MAX))
                                                 .executes(CompanionCommand::setMood)))))
+                .then(Commands.literal("bond")
+                        .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
+                        .executes(CompanionCommand::bond)
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("value", IntegerArgumentType.integer())
+                                        .executes(CompanionCommand::setBond)))
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("value", IntegerArgumentType.integer())
+                                        .executes(CompanionCommand::addBond))))
+                .then(Commands.literal("qna")
+                        .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
+                        .then(Commands.literal("reset")
+                                .executes(CompanionCommand::resetQna))
+                        .then(Commands.argument("question", StringArgumentType.word())
+                                .suggests(QNA_QUESTIONS)
+                                .executes(CompanionCommand::qna)))
                 .then(Commands.literal("status")
                         .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
                         .executes(CompanionCommand::mood))
@@ -136,6 +158,81 @@ public class CompanionCommand {
                                 .then(Commands.argument("weight", FloatArgumentType.floatArg(
                                                 MemoryEntry.MIN_WEIGHT, MemoryEntry.MAX_WEIGHT))
                                         .executes(CompanionCommand::remember)))));
+    }
+
+    /**
+     * Reads back the bond of whoever ran the command, with the tier it falls in.
+     *
+     * <p>The bond belongs to the player, not to the companion, so none of the three bond
+     * subcommands need the Jester anywhere near — which is the point: the number outlives the
+     * entity, and the screen has to be able to show it with the Jester in an unloaded chunk.
+     */
+    private static int bond(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players have a bond."));
+            return 0;
+        }
+
+        reportBond(context.getSource(), player);
+        return 1;
+    }
+
+    /**
+     * Forces the bond to an exact value, clamped to 0..{@link Bond#MAX}.
+     *
+     * <p>The only way to hear the MAX tier without the 25 hours of play that earn it, and the only
+     * way to hear LOW a second time — {@link Bond#add} refuses to go down, this does not.
+     */
+    private static int setBond(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players have a bond."));
+            return 0;
+        }
+
+        Bond.set(player, IntegerArgumentType.getInteger(context, "value"));
+        reportBond(context.getSource(), player);
+        return 1;
+    }
+
+    /**
+     * Adds to the bond, the same call every gain source makes.
+     *
+     * <p>A negative amount is refused out loud rather than swallowed: the bond never falls, and a
+     * silent no-op here would read as a bug in the command instead of as the rule it is.
+     */
+    private static int addBond(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players have a bond."));
+            return 0;
+        }
+
+        int delta = IntegerArgumentType.getInteger(context, "value");
+        if (delta <= 0) {
+            context.getSource().sendFailure(Component.literal(
+                    "Bond never goes down - use `/companion bond set` to lower it."));
+            return 0;
+        }
+
+        Bond.add(player, delta);
+        reportBond(context.getSource(), player);
+        return 1;
+    }
+
+    /** Prints `bond <n> / 1000 - <tier>`, the readout all three bond subcommands end on. */
+    private static void reportBond(CommandSourceStack source, ServerPlayer player) {
+        int value = Bond.get(player);
+        BondTier tier = BondTier.of(value);
+        String line = "bond " + value + " / " + Bond.MAX + " - " + tier.name();
+        source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.GOLD), false);
     }
 
     /** Tab-completion for the axis argument of `/companion mood set`. */
@@ -162,6 +259,99 @@ public class CompanionCommand {
         return builder.buildFuture();
     };
 
+    /** Tab-completion for the question argument of `/companion qna`. */
+    private static final SuggestionProvider<CommandSourceStack> QNA_QUESTIONS = (context, builder) -> {
+        for (QnaQuestion question : QnaQuestion.values()) {
+            builder.suggest(question.getId());
+        }
+        return builder.buildFuture();
+    };
+
+    /**
+     * Asks the companion one of the menu's questions, exactly as the screen will.
+     *
+     * <p>Same resolution, same chain advance, same line out of the same delivery — the screen of a
+     * later task only replaces who types this. Which makes the whole Q&A system testable before any
+     * interface exists, and stays useful afterwards: it is the only way to walk a sixteen-line chain
+     * without sixteen trips through a menu.
+     */
+    private static int qna(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can ask a question."));
+            return 0;
+        }
+
+        String id = StringArgumentType.getString(context, "question");
+        QnaQuestion question = QnaQuestion.byId(id);
+        if (question == null) {
+            context.getSource().sendFailure(Component.literal("No such question: '" + id + "'"));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        int bond = Bond.get(player);
+        // Read before resolving, since resolving is what advances it. The readout is the only way
+        // to see which of the two halves of the rule answered: the bond tier only speaks at index
+        // 0, and every index after it walks the chain, which is bond-independent on purpose.
+        int index = QnaChains.peek(player, question, companion.level().getGameTime());
+
+        QnaResponse response = QnaResponse.resolve(companion, player, question, bond);
+        if (response == null) {
+            // The automatic path drops this in silence; a command the player typed has to answer,
+            // or a missing datapack file looks exactly like a question with nothing to say.
+            context.getSource().sendFailure(Component.literal(
+                    "Nothing came out of '" + id + "' - check data/companion/qna and the server log."));
+            return 0;
+        }
+
+        if (!LocalSpeech.say(companion, response.line(), player)) {
+            context.getSource().sendFailure(Component.literal("The line could not be delivered."));
+            return 0;
+        }
+
+        if (response.givesBond()) {
+            Bond.add(player, QnaResponse.QUESTION_GAIN);
+        }
+
+        String source = index == 0
+                ? "tier " + BondTier.of(bond).name() + " (+" + QnaResponse.QUESTION_GAIN + " bond)"
+                : "chain index " + index;
+        context.getSource().sendSuccess(
+                () -> Component.literal("bond " + bond + " - " + source).withStyle(ChatFormatting.DARK_GRAY),
+                false);
+        return 1;
+    }
+
+    /**
+     * Puts every question back to index 0 for the player who ran it.
+     *
+     * <p>What makes the bond tiers testable by hand. Only index 0 consults the tier, so without
+     * this, checking that `bond set 900` changed the answer means waiting out the five minute
+     * reset between every attempt.
+     */
+    private static int resetQna(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players have question chains."));
+            return 0;
+        }
+
+        QnaChains.reset(player);
+        context.getSource().sendSuccess(
+                () -> Component.literal("Every question is back to index 0.").withStyle(ChatFormatting.GOLD), false);
+        return 1;
+    }
+
     /** Tab-completion for the pool argument of `/companion say`. */
     private static final SuggestionProvider<CommandSourceStack> SPEECH_POOLS = (context, builder) -> {
         for (String pool : LocalSpeech.pools()) {
@@ -174,7 +364,7 @@ public class CompanionCommand {
      * Forces one written line out of a named pool, bypassing every trigger and every gate.
      *
      * <p>The one way to hear a pool without setting up the situation that would produce it — and,
-     * once Task 3 puts the lines in a datapack, the way to hear an edit: change the JSON, run
+     * once the lines live in a datapack, the way to hear an edit: change the JSON, run
      * `/reload`, run this. It also makes the anti-repetition testable by hand, which nothing else
      * does: run it a dozen times and watch the lines not come back around.
      *
@@ -253,7 +443,7 @@ public class CompanionCommand {
 
         // Back to the server thread: the answer arrives on one of the HttpClient's own threads,
         // which must never touch entity state or the chat.
-        OpenRouterClient.speak(prompt, message).whenComplete((fala, error) ->
+        OpenRouterClient.speak(prompt, message, player.getUUID()).whenComplete((fala, error) ->
                 player.getServer().execute(() -> {
                     if (error != null) {
                         source.sendFailure(Component.literal("(" + OpenRouterClient.reason(error) + ")"));

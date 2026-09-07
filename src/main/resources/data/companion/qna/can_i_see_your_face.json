@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "No.",
+      "Absolutely not.",
+      "Why would I let you?",
+      "Forget you asked."
+    ],
+    "mid": [
+      "Still curious, huh?",
+      "Maybe. Someday.",
+      "Not yet.",
+      "You’ll have to earn that."
+    ],
+    "high": [
+      "No.",
+      "You can ask. That doesn’t mean I’ll say yes.",
+      "Not yet.",
+      "Maybe someday. If you give me a good enough reason."
+    ],
+    "max": [
+      "...Yes.",
+      "I think you’ve earned that.",
+      "If it’s you... I don’t think I’m afraid anymore.",
+      "Come closer. I trust you."
+    ]
+  }
+}

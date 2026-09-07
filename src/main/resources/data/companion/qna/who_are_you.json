@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Why do you care?",
+      "Someone you should probably leave alone.",
+      "You can call me Jester.",
+      "A question for another time."
+    ],
+    "mid": [
+      "You still don’t know?",
+      "Jester. I thought we established that.",
+      "Someone who decided to stick around.",
+      "I suppose I’m your companion. For now."
+    ],
+    "high": [
+      "You’ve been watching me this long and still don’t know?",
+      "I’m the one keeping you company. You’re welcome.",
+      "A friend, perhaps. A nuisance, definitely.",
+      "Does it matter? You already decided what I am."
+    ],
+    "max": [
+      "You really want to know? ...I’m someone who’s glad you stayed.",
+      "Jester. Though I suppose you know me better than most.",
+      "I’m still figuring that out. But I like who I am around you.",
+      "Someone who trusts you. More than I probably should."
+    ]
+  }
+}
