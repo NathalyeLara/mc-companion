@@ -47,6 +47,11 @@ public final class CompanionSpeech {
     private static final Component HINT = Component.literal("(type in the chat to answer)")
             .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC);
 
+    /** Said when the answer arrives with the companion too far off to have heard it. */
+    private static final Component TOO_FAR =
+            Component.literal("(Jester is too far away to hear you)")
+                    .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC);
+
     /**
      * The user turn of the call. Everything the model needs is in the system prompt; this only
      * has to be a turn that hands it the floor, since the API expects one.
@@ -72,6 +77,7 @@ public final class CompanionSpeech {
         if (server == null || !(owner instanceof ServerPlayer player)) {
             LOGGER.debug("Dropping companion speech: no server-side owner to speak to");
             companion.getEventLog().callFinished();
+            companion.getEventLog().allowRetrySoon();
             return;
         }
 
@@ -79,6 +85,7 @@ public final class CompanionSpeech {
         if (context == null) {
             LOGGER.debug("Dropping companion speech: owner left between the trigger and the call");
             companion.getEventLog().callFinished();
+            companion.getEventLog().allowRetrySoon();
             return;
         }
 
@@ -89,7 +96,7 @@ public final class CompanionSpeech {
         UUID ownerId = player.getUUID();
         // The answer lands on one of the HttpClient's threads, which must never touch entity
         // state — everything below the send goes back through the server thread.
-        OpenRouterClient.speak(prompt, CUE).whenComplete((fala, error) ->
+        OpenRouterClient.speak(prompt, CUE, ownerId).whenComplete((fala, error) ->
                 server.execute(() -> deliver(companion, event, ownerId, fala, error)));
     }
 
@@ -120,6 +127,12 @@ public final class CompanionSpeech {
         String context = SpeechContext.buildReaction(companion, dialogue, answer);
         if (context == null) {
             LOGGER.debug("Dropping companion reaction: the owner is no longer near the companion");
+            // The one failure here that cannot be silent. The player typed, their message was taken
+            // out of the chat and echoed back by us, and the dialogue is already closed: with no
+            // line at all they are left looking at their own words and nothing else, which reads as
+            // the mod having eaten the message. Everything else this class drops was never asked
+            // for by anybody.
+            player.sendSystemMessage(TOO_FAR);
             return;
         }
 
@@ -129,7 +142,7 @@ public final class CompanionSpeech {
 
         UUID ownerId = player.getUUID();
         companion.getEventLog().callStarted();
-        OpenRouterClient.react(prompt, REACT_CUE).whenComplete((reply, error) ->
+        OpenRouterClient.react(prompt, REACT_CUE, ownerId).whenComplete((reply, error) ->
                 server.execute(() -> deliverReaction(companion, ownerId, reply, error)));
     }
 
@@ -185,10 +198,12 @@ public final class CompanionSpeech {
 
         if (error != null) {
             LOGGER.warn("Companion stayed silent: {}", OpenRouterClient.reason(error));
+            companion.getEventLog().allowRetrySoon();
             return;
         }
         if (fala == null || fala.isBlank()) {
             LOGGER.warn("Companion stayed silent: the model answered with nothing to say");
+            companion.getEventLog().allowRetrySoon();
             return;
         }
         if (!companion.isAlive() || companion.isRemoved()) {
@@ -201,6 +216,11 @@ public final class CompanionSpeech {
         LivingEntity owner = companion.getOwner();
         if (!(owner instanceof ServerPlayer player) || !ownerId.equals(player.getUUID())) {
             LOGGER.debug("Dropping companion speech: the owner is no longer there to read it");
+            // Same reasoning as the two failures above, and it was missing here: no line was said,
+            // so the long cooldown has nothing to hold down. Without this, an owner who logs off
+            // during a call comes back to a companion that owes ninety seconds of silence for a
+            // sentence nobody ever heard.
+            companion.getEventLog().allowRetrySoon();
             return;
         }
 

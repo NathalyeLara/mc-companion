@@ -68,11 +68,14 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     private void applyPose(CompanionEntity animatable, AnimationState<CompanionEntity> animationState) {
-        // Durante uma animacao de acao a pose inteira sai de cena. Ela e feita de atribuicoes e somas
-        // por cima do que o controller escreveu, e as duas brigam com uma animacao que ja coreografa
-        // cabeca e bracos: a cabeca ficaria presa ao olhar em vez de acompanhar o golpe, e o braco
-        // direito sairia 20 graus fora do lugar so por haver um item na mao.
-        if (animatable.isPerformingAction()) {
+        // Durante a hitkill a pose inteira sai de cena. Ela e feita de atribuicoes e somas por cima
+        // do que o controller escreveu, e as duas brigam com uma animacao que ja coreografa cabeca e
+        // bracos: a cabeca ficaria presa ao olhar em vez de acompanhar o golpe, e o braco direito
+        // sairia 20 graus fora do lugar so por haver um item na mao.
+        //
+        // O swing nao entra nessa conta. Ele escreve so o braco direito, entao a cabeca continua
+        // seguindo o olhar; quem sai de cena e apenas a pose de hold, no isSwinging mais abaixo.
+        if (animatable.isPoseChoreographed()) {
             return;
         }
 
@@ -92,10 +95,11 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
         // dependeria do reset do GeckoLib ter rodado — e clearPoseMarkers() so garante isso para o
         // frame seguinte. Absoluto e correto em qualquer caso.
         //
-        // Nao ha rotacao de pai para descontar aqui: a head pende do waist, nao do body. Se um dia ela
-        // voltar a ser filha de um bone que gira, subtrair o angulo do pitch nao resolve — o renderer
-        // monta cada bone como Rz*Ry*Rx e o pai multiplica antes, entao o yaw passaria a girar no
-        // plano inclinado do pai e seria preciso desfazer a rotacao dele por inversao de matriz.
+        // Nao ha rotacao de pai para descontar aqui. A head pende do waist, e o swing gira o waist —
+        // mas so em Y, e yaw de pai com yaw de filho apenas soma: a cabeca acompanha o giro do tronco
+        // por cima do olhar, que e o que se espera de um golpe. O caso ruim seria um pai com pitch:
+        // o renderer monta cada bone como Rz*Ry*Rx e o pai multiplica antes, entao o yaw da cabeca
+        // passaria a girar no plano inclinado do pai e desfazer isso pediria inversao de matriz.
         head.setRotX(pitch * Mth.DEG_TO_RAD);
         head.setRotY(yaw * Mth.DEG_TO_RAD);
 
@@ -103,9 +107,24 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
 
         // Somar e seguro neste canal: toda animacao do companion escreve a rotacao dos bracos inteira
         // a cada frame, entao o valor de partida ja vem recalculado do zero e a soma nao acumula.
-        if (rightArm != null && !animatable.getHeldItem().isEmpty()) {
+        if (rightArm != null && !animatable.getHeldItem().isEmpty() && !isSwinging(animatable)) {
             rightArm.setRotX(rightArm.getRotX() + HOLD_ARM_PITCH * Mth.DEG_TO_RAD);
         }
+    }
+
+    /**
+     * Se o swing esta tocando agora — e, portanto, se a pose de hold tem de ficar fora.
+     *
+     * <p>O arco do swing foi animado para um braco que comeca no repouso, entao os 20 graus do hold
+     * somados por cima nao o levantam, achatam: o pico deixa de ser 54 graus e vira 34, e o martelo
+     * desce menos do que a animacao pede. Durante o golpe o braco direito e so a animacao, do
+     * primeiro ao ultimo frame; a pose volta inteira quando o contador zera.
+     *
+     * <p>A hitkill nao entra aqui porque ja sai antes, no {@code isPoseChoreographed} do
+     * {@link #applyPose}: la a pose inteira — cabeca inclusive — larga o controle.
+     */
+    private boolean isSwinging(CompanionEntity animatable) {
+        return animatable.actionTicksRemaining() > 0 && !animatable.isPoseChoreographed();
     }
 
     /**

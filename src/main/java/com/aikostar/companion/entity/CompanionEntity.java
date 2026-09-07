@@ -1,6 +1,7 @@
 package com.aikostar.companion.entity;
 
 import com.aikostar.companion.Config;
+import com.aikostar.companion.bond.Bond;
 import com.aikostar.companion.client.ClientHooks;
 import com.aikostar.companion.entity.goal.ApproachOwnerGoal;
 import com.aikostar.companion.entity.goal.AvoidDangerGoal;
@@ -46,6 +47,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -186,6 +188,18 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_ACTION_TICKS =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
 
+    /**
+     * Se a acao em curso coreografa o boneco inteiro. Verdadeiro so na hitkill.
+     *
+     * <p>Existe porque as duas animacoes de acao pedem coisas opostas do renderer. A hitkill escreve
+     * cabeca, corpo e os dois bracos, entao a pose do {@code CompanionModel} tem de sair inteira de
+     * cena enquanto ela roda. O swing escreve so o braco direito: durante ele a cabeca deve continuar
+     * seguindo o olhar, e so a pose de hold sai — o arco do golpe foi animado a partir do repouso e
+     * os 20 graus somados por cima o achatariam.
+     */
+    private static final EntityDataAccessor<Boolean> DATA_POSE_CHOREOGRAPHED =
+            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+
     private static final String TAG_OWNER = "Owner";
     private static final String TAG_MOOD = "Mood";
     private static final String TAG_SATIETY = "Satiety";
@@ -193,6 +207,8 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final String TAG_MEMORIES = "Memories";
     private static final String TAG_TRIGGERS = "MemoryTriggers";
     private static final String TAG_SPEECH = "Speech";
+    private static final String TAG_HOLDING_HAMMER = "HoldingHammer";
+    private static final String TAG_STASHED_ITEM = "StashedItem";
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final MoodState mood = new MoodState();
@@ -214,6 +230,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private final FoodSpeech foodSpeech = new FoodSpeech(this);
     private final CrouchMimic crouchMimic = new CrouchMimic(this);
     private final Retaliation retaliation = new Retaliation(this);
+    private final HelpStrike helpStrike = new HelpStrike(this);
 
     /** Se a pose de crouch atual veio do comando de debug, e nao da imitacao. Servidor apenas. */
     private boolean crouchForced;
@@ -228,9 +245,20 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     /**
      * O que estava na mao antes de o martelo entrar, e se ele esta la agora. Servidor apenas: quem
      * troca o item ja sincroniza o slot sozinho.
+     *
+     * <p>Vao para o NBT porque o martelo pode estar na mao na hora do save: o equipamento e salvo
+     * pelo super, mas o contador da acao nao, entao sem isto o Jester voltaria com o martelo preso
+     * na mao para sempre e sem o item que carregava. Salvos, o {@code tick} ve o martelo empunhado
+     * fora de uma acao e guarda ele no primeiro tick depois do load.
      */
     private ItemStack stashedItem = ItemStack.EMPTY;
     private boolean holdingHammer;
+
+    /**
+     * Ticks of unbroken company with the owner, counted by {@link #tickCompanionship()}. Not saved:
+     * see the reasoning there.
+     */
+    private int companionshipTicks;
 
     /**
      * Se o frame anterior estava no crouch. So o cliente que renderiza usa isto, para zerar o blend
@@ -265,6 +293,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.entityData.define(DATA_SATIETY, SatietyState.MAX);
         this.entityData.define(DATA_CROUCH_POSE, false);
         this.entityData.define(DATA_ACTION_TICKS, 0);
+        this.entityData.define(DATA_POSE_CHOREOGRAPHED, false);
     }
 
     @Override
@@ -273,11 +302,13 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         // Acima de tudo: uma caçada que cedesse a vez para o medo ou para o seguir o dono nao seria
         // uma caçada. O FloatGoal divide a prioridade sem conflito — ele so mexe no pulo.
         this.goalSelector.addGoal(0, new HuntGoal(this));
-        // Logo abaixo da caçada, e acima do medo: o Jester que esta trocando golpes com um mob nao
-        // foge dele. Empatado com a caçada na prioridade porque os dois nunca rodam juntos — o
-        // DefendGoal nao aponta alvo nenhum enquanto ha uma caçada em curso — e a ordem de insercao
-        // resolve o desempate a favor dela.
-        this.goalSelector.addGoal(0, new SwingAttackGoal(this));
+        // O corpo a corpo com monstros esta desligado, e nao apagado. O Jester nao persegue nem bate
+        // em mob nenhum por conta propria: contra monstro ele so age quando o dono pede, e ai e o
+        // HelpStrike que responde, com o hit kill em area. O DefendGoal e o SwingAttackGoal ficam de
+        // pe porque a perseguicao volta mais para a frente, com animacoes proprias — quando voltar,
+        // e aqui que ela e religada.
+        //
+        // this.goalSelector.addGoal(0, new SwingAttackGoal(this));
         // Fear outranks following and fetching: a scared companion runs first and catches up later.
         this.goalSelector.addGoal(1, new AvoidDangerGoal(this, 8.0F, 1.3D, 1.6D));
         // A happy companion closes in before the plain follow goal would ever bother.
@@ -295,8 +326,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 
-        // Quem escolhe o corpo: o que machucou ele, ou o que machucou o dono.
-        this.targetSelector.addGoal(0, new DefendGoal(this));
+        // Desligado junto com o SwingAttackGoal: sem golpe comum, apontar alvo so faria o Jester
+        // encarar monstros que ele nao vai atacar.
+        // this.targetSelector.addGoal(0, new DefendGoal(this));
     }
 
     /**
@@ -526,7 +558,6 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             // the one thing that ever moves RELACAO back up, since the axis has no decay of its own.
             this.mood.add(MoodAxis.RELACAO, this.memories.tick());
             this.memoryTriggers.tick();
-            this.eventLog.tick();
             this.biomeTrigger.tick();
             this.structureTrigger.tick();
             this.idleSounds.tick();
@@ -536,9 +567,43 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             this.stareSpeech.tick();
             this.crouchMimic.tick();
             this.retaliation.tick();
+            this.helpStrike.tick();
             this.weaponSpeech.tick();
             this.tickDialogue();
             this.idleChatter.tick();
+            this.tickCompanionship();
+        }
+    }
+
+    /**
+     * Pays the owner a point of bond for every unbroken {@link Bond#COMPANIONSHIP_TICKS} spent
+     * within reach.
+     *
+     * <p><b>The counter resets the moment the owner walks away</b> — this is company kept, not time
+     * accrued. Four minutes near him, half a minute away and two more near him is worth nothing.
+     *
+     * <p>Not in NBT. A counter that only ever runs to five minutes costs the player one point of
+     * bond in the worst case when it restarts on a relog, which is not worth a tag.
+     *
+     * <p>No AFK detection either. Standing next to him earns {@code 12/h}, i.e. 83 hours to reach
+     * {@link Bond#MAX} — not an exploit worth code, and the alternative (demanding the player have
+     * moved) would punish whoever is mining or building in one spot.
+     *
+     * <p>{@link #isOwnerNear()} already covers online, alive, same dimension and inside the radius.
+     */
+    private void tickCompanionship() {
+        if (!this.isOwnerNear()) {
+            this.companionshipTicks = 0;
+            return;
+        }
+
+        if (++this.companionshipTicks < Bond.COMPANIONSHIP_TICKS) {
+            return;
+        }
+
+        this.companionshipTicks = 0;
+        if (this.getOwner() instanceof ServerPlayer owner) {
+            Bond.add(owner, Bond.COMPANIONSHIP_GAIN);
         }
     }
 
@@ -648,6 +713,13 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             if (favourite) {
                 this.mood.add(MoodAxis.FELICIDADE, Config.preferenceFavouriteMoodBonus);
             }
+
+            // Bond for a helping he swallows, on the same branch that feeds the meter: the early
+            // returns above have already turned away everything he refuses, and a refused offer has
+            // to leave the world exactly as it found it. Disgusting food is not paid here on
+            // purpose — it leaves the player's hand but it is not a meal, which is the same reason
+            // the meter never sees it.
+            this.addBond(player, Bond.FOOD_GAIN);
         }
 
         // On top of the mood and the memory, the gift is something to speak about. Food is answered
@@ -668,7 +740,21 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         } else if (speaks) {
             CompanionSpeech.fire(this, gift);
         }
+
+        if (!edible) {
+            // An offensive present pays the same +3 as any other, which reads like a bug and is
+            // not one: the bond records that the two of them interacted, not that it went well.
+            // The telling-off is IRRITACAO's job, and it has already happened above.
+            this.addBond(player, Bond.GIFT_GAIN);
+        }
         return true;
+    }
+
+    /** Pays bond to a player, when the giver is a real one on the server. */
+    private void addBond(Player player, int amount) {
+        if (player instanceof ServerPlayer server) {
+            Bond.add(server, amount);
+        }
     }
 
     /** Whether {@code player} is allowed to hand this companion gifts. */
@@ -745,6 +831,13 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.acquaintance.save(speechTag);
         this.firstMeeting.save(speechTag);
         tag.put(TAG_SPEECH, speechTag);
+
+        // O contador da acao nao e salvo de proposito — uma animacao nao sobrevive a um reload —
+        // entao o que garante a devolucao do item e este par, lido de volta com a acao ja acabada.
+        if (this.holdingHammer) {
+            tag.putBoolean(TAG_HOLDING_HAMMER, true);
+            tag.put(TAG_STASHED_ITEM, this.stashedItem.save(new CompoundTag()));
+        }
     }
 
     @Override
@@ -769,6 +862,13 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.structureTrigger.load(speechTag);
         this.acquaintance.load(speechTag);
         this.firstMeeting.load(speechTag);
+
+        // Um mundo salvo no meio de um golpe volta com o martelo na mao e sem acao nenhuma rodando:
+        // o tick guarda o martelo e devolve o item no primeiro tick em que ele entra em jogo.
+        this.holdingHammer = tag.getBoolean(TAG_HOLDING_HAMMER);
+        this.stashedItem = this.holdingHammer
+                ? ItemStack.of(tag.getCompound(TAG_STASHED_ITEM))
+                : ItemStack.EMPTY;
     }
 
     public ItemStack getHeldItem() {
@@ -824,6 +924,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         triggerAnim(ACTION_CONTROLLER, HITKILL_TRIGGER);
         this.actionYaw = this.getYRot();
         this.entityData.set(DATA_ACTION_TICKS, HITKILL_TICKS);
+        this.entityData.set(DATA_POSE_CHOREOGRAPHED, true);
         this.drawHammer();
     }
 
@@ -840,6 +941,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         triggerAnim(SWING_CONTROLLER, SWING_TRIGGER);
         this.actionYaw = this.getYRot();
         this.entityData.set(DATA_ACTION_TICKS, SWING_TICKS);
+        this.entityData.set(DATA_POSE_CHOREOGRAPHED, false);
         this.drawHammer();
     }
 
@@ -881,6 +983,11 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return this.retaliation;
     }
 
+    /** O pedido de ajuda, para quem estiver segurando o botao que o dispara. */
+    public HelpStrike getHelpStrike() {
+        return this.helpStrike;
+    }
+
     /** Quanto dura a hitkill, em ticks. O troco conta o descanso dele a partir daqui. */
     public static int hitKillTicks() {
         return HITKILL_TICKS;
@@ -906,6 +1013,24 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
 
     public boolean isPerformingAction() {
         return this.entityData.get(DATA_ACTION_TICKS) > 0;
+    }
+
+    /**
+     * Ticks que ainda faltam para a acao em curso acabar; 0 quando nao ha nenhuma.
+     *
+     * <p>Sincronizado, entao o renderer le o mesmo numero que o servidor. E dele que sai o desvanecer
+     * da pose de hold na entrada e na saida do swing.
+     */
+    public int actionTicksRemaining() {
+        return this.entityData.get(DATA_ACTION_TICKS);
+    }
+
+    /**
+     * Se a animacao em curso manda no boneco inteiro, e a pose do renderer tem de sair de cena.
+     * Verdadeiro so durante a hitkill; um swing deixa cabeca e pose de hold no lugar.
+     */
+    public boolean isPoseChoreographed() {
+        return this.isPerformingAction() && this.entityData.get(DATA_POSE_CHOREOGRAPHED);
     }
 
     /**

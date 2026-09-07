@@ -3,6 +3,7 @@ package com.aikostar.companion.client.screen;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.aikostar.companion.network.GiveGiftPacket;
 import com.aikostar.companion.network.ModNetwork;
+import com.aikostar.companion.network.RequestHelpPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -37,7 +38,7 @@ public class CompanionActionScreen extends Screen {
 
     @Override
     protected void init() {
-        int buttons = 1;
+        int buttons = 2;
         this.panelHeight = HEADER + buttons * BUTTON_HEIGHT + (buttons - 1) * BUTTON_GAP + PADDING;
         this.left = (this.width - PANEL_WIDTH) / 2;
         this.top = (this.height - this.panelHeight) / 2;
@@ -53,6 +54,12 @@ public class CompanionActionScreen extends Screen {
             gift.setTooltip(Tooltip.create(Component.translatable("gui.companion.menu.gift.empty_hand")));
         }
         this.addRenderableWidget(gift);
+
+        y += BUTTON_HEIGHT + BUTTON_GAP;
+        this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.companion.menu.help"), button -> this.requestHelp())
+                .bounds(this.left + PADDING, y, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build());
     }
 
     /**
@@ -62,6 +69,22 @@ public class CompanionActionScreen extends Screen {
      */
     private void giveGift() {
         ModNetwork.CHANNEL.sendToServer(new GiveGiftPacket(this.companion.getId()));
+        this.onClose();
+    }
+
+    /**
+     * Pede o hit kill em area: o Jester derruba os monstros em volta de quem apertou.
+     *
+     * <p>Este botao e o lugar provisorio do pedido. O destino dele e a tela de bond
+     * (planos/bond/tasks/06), que ainda nao existe — quando existir, o que muda e de onde o
+     * {@link com.aikostar.companion.network.RequestHelpPacket} sai, e nada do lado do servidor.
+     *
+     * <p>Sempre habilitado. Se o Jester nao puder atender — descansando, no meio de outra animacao,
+     * longe demais, ou sem monstro nenhum por perto — quem responde e o servidor, com a frase do
+     * motivo; o cliente nao sabe nenhuma dessas coisas com confianca.
+     */
+    private void requestHelp() {
+        ModNetwork.CHANNEL.sendToServer(new RequestHelpPacket(this.companion.getId()));
         this.onClose();
     }
 

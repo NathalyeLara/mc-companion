@@ -30,5 +30,13 @@ public final class ModNetwork {
         int id = 0;
         CHANNEL.registerMessage(id++, GiveGiftPacket.class,
                 GiveGiftPacket::encode, GiveGiftPacket::decode, GiveGiftPacket::handle);
+        CHANNEL.registerMessage(id++, CredentialsPacket.class,
+                CredentialsPacket::encode, CredentialsPacket::decode, CredentialsPacket::handle);
+        CHANNEL.registerMessage(id++, RequestHelpPacket.class,
+                RequestHelpPacket::encode, RequestHelpPacket::decode, RequestHelpPacket::handle);
+        CHANNEL.registerMessage(id++, BondPacket.class,
+                BondPacket::encode, BondPacket::decode, BondPacket::handle);
+        CHANNEL.registerMessage(id++, AskQuestionPacket.class,
+                AskQuestionPacket::encode, AskQuestionPacket::decode, AskQuestionPacket::handle);
     }
 }

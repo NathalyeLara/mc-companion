@@ -54,7 +54,7 @@ public class CompanionEventLog {
     /**
      * Runs {@code event} through the gates and, if it survives them all, files it as the newest
      * entry, marks a call as in flight and arms the global cooldown. Firing the call itself is the
-     * caller's job (Task 11), which must then close it with {@link #callFinished()}.
+     * caller's job, which must then close it with {@link #callFinished()}.
      *
      * <p>The order matters: each early gate saves the work of the ones behind it, and only the
      * last one costs a quota token. A trigger dropped by the context, in-flight or cooldown gates
@@ -177,6 +177,27 @@ public class CompanionEventLog {
         this.pendingCall = false;
     }
 
+    /**
+     * Gives back most of the cooldown {@link #offer} armed, for a trigger that ended in silence.
+     *
+     * <p>The cooldown is armed when a trigger is <em>accepted</em>, before the call goes out, and
+     * that is the right moment for it — it has to hold the door shut while the call is in the air.
+     * But a call that came back with a provider error said nothing, and charging it the full gap
+     * means the next several triggers are dropped without a word in the log, which reads from
+     * inside the game as the companion having broken permanently rather than having had one bad
+     * minute.
+     *
+     * <p>Not a full rollback to the previous stamp. A key that is wrong is wrong every time, and a
+     * clean rollback would turn a steady failure into one call per trigger for as long as it lasts.
+     * {@link Config#speechRetryTicks} is the compromise: short enough that the next gift is tried,
+     * long enough that a broken setup is not hammered.
+     */
+    public void allowRetrySoon() {
+        long now = this.companion.level().getGameTime();
+        long gap = Math.min(Config.speechRetryTicks, Config.speechCooldownTicks);
+        this.lastSpeechTime = now - Config.speechCooldownTicks + gap;
+    }
+
     public SpeechQuotaBag getQuota() {
         return this.quota;
     }
@@ -291,9 +312,7 @@ public class CompanionEventLog {
         this.pendingCall = false;
     }
 
-    /** Advances the internal timers. Called from the entity tick, server side only. */
-    public void tick() {
-        // Nothing to advance: the cooldown is a game-time stamp, not a countdown, and the biome
-        // dwell timer lives with its own trigger (Task 5).
-    }
+    // No tick(). There is nothing here to advance every twentieth of a second: the cooldowns are
+    // game-time stamps compared against the clock when they are read, not countdowns, and the biome
+    // dwell timer lives with its own trigger.
 }

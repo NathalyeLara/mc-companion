@@ -1,6 +1,8 @@
 package com.aikostar.companion.ai;
 
 import com.aikostar.companion.Config;
+import com.aikostar.companion.credentials.CompanionCredentials;
+import com.aikostar.companion.credentials.CredentialStore;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
 import com.google.gson.JsonArray;
@@ -18,7 +20,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /** Talks to OpenRouter's chat completions endpoint for the companion's dialogue. */
@@ -43,9 +47,11 @@ public final class OpenRouterClient {
      * the companion announcing every network hiccup in the owner's chat.
      *
      * @param systemPrompt the prompt from {@link MoodPrompt#buildSpeech}
+     * @param ownerId      whose key pays for the call, per {@link #resolve}
      */
-    public static CompletableFuture<String> speak(String systemPrompt, String userMessage) {
-        return request(systemPrompt, userMessage).thenApply(ModelText::spokenLine);
+    public static CompletableFuture<String> speak(String systemPrompt, String userMessage,
+                                                  UUID ownerId) {
+        return request(systemPrompt, userMessage, ownerId).thenApply(ModelText::spokenLine);
     }
 
     /**
@@ -57,9 +63,11 @@ public final class OpenRouterClient {
      * answered a line, they did not ask for a status report on the network.
      *
      * @param systemPrompt the prompt from {@link MoodPrompt#buildReaction}
+     * @param ownerId      whose key pays for the call, per {@link #resolve}
      */
-    public static CompletableFuture<CompanionReply> react(String systemPrompt, String userMessage) {
-        return request(systemPrompt, userMessage).thenApply(CompanionReply::parse);
+    public static CompletableFuture<CompanionReply> react(String systemPrompt, String userMessage,
+                                                          UUID ownerId) {
+        return request(systemPrompt, userMessage, ownerId).thenApply(CompanionReply::parse);
     }
 
     /**
@@ -69,10 +77,11 @@ public final class OpenRouterClient {
      * @param mood     the companion's current mood, injected into the system prompt so the model
      *                 can match its tone to how the companion actually feels
      * @param language the English name of the language to speak in, from {@link SpeechLanguage}
+     * @param ownerId  whose key pays for the call, per {@link #resolve}
      */
     public static CompletableFuture<CompanionReply> chat(String playerMessage, MoodState mood,
-                                                         String language) {
-        return request(MoodPrompt.build(mood, language), playerMessage)
+                                                         String language, UUID ownerId) {
+        return request(MoodPrompt.build(mood, language), playerMessage, ownerId)
                 .thenApply(OpenRouterClient::parseReply)
                 .exceptionally(error -> CompanionReply.speechOnly("(" + reason(error) + ")"));
     }
@@ -83,12 +92,17 @@ public final class OpenRouterClient {
      * same way: the future fails with a {@link ModelException} whose message is short enough to
      * print and specific enough to debug from.
      */
-    private static CompletableFuture<String> request(String systemPrompt, String userMessage) {
-        String apiKey = Config.openrouterApiKey;
-        if (apiKey == null || apiKey.isBlank()) {
+    private static CompletableFuture<String> request(String systemPrompt, String userMessage,
+                                                     UUID ownerId) {
+        CompanionCredentials credentials = resolve(ownerId);
+        if (!credentials.hasKey()) {
             return CompletableFuture.failedFuture(new ModelException(
-                    "no API key configured — set openrouterApiKey in config/companion-common.toml"));
+                    "no API key — set one in Mods > Companion > Config"));
         }
+
+        // Free by design and a no-op once it has landed, so the cheapest place to retry a catalog
+        // fetch that failed at startup is right before the call that would use it.
+        FreeModels.load();
 
         JsonObject systemMessage = new JsonObject();
         systemMessage.addProperty("role", "system");
@@ -103,12 +117,12 @@ public final class OpenRouterClient {
         messages.add(message);
 
         JsonObject body = new JsonObject();
-        body.addProperty("model", Config.openrouterModel);
+        applyModels(body, credentials.model());
         body.add("messages", messages);
 
         HttpRequest request = HttpRequest.newBuilder(ENDPOINT)
                 .timeout(Duration.ofSeconds(30))
-                .header("Authorization", "Bearer " + apiKey)
+                .header("Authorization", "Bearer " + credentials.apiKey())
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
                 .build();
@@ -123,6 +137,44 @@ public final class OpenRouterClient {
                 });
     }
 
+    /**
+     * Names the model, or the list of them, in {@code body}.
+     *
+     * <p>A chain goes in as {@code models} and no {@code model} at all: OpenRouter walks the array
+     * in order, moving on whenever an entry rate-limits, errors or is simply down, and prices the
+     * call as whichever one answered. It is one request either way — the fallback costs no extra
+     * round trip and no extra time beyond what the failing entries took to refuse.
+     *
+     * <p>A single model keeps the plain {@code model} field. Sending a one-entry array would work,
+     * but the request stops saying what it means.
+     */
+    private static void applyModels(JsonObject body, String primary) {
+        List<String> chain = FreeModels.chainFor(primary);
+        if (chain.size() == 1) {
+            body.addProperty("model", chain.get(0));
+            return;
+        }
+
+        JsonArray models = new JsonArray();
+        for (String model : chain) {
+            models.add(model);
+        }
+        body.add("models", models);
+    }
+
+    /**
+     * Whose key and which model this call uses. The one place the question is answered, so there is
+     * a single precedence to explain rather than one per call site.
+     *
+     * <p>There is no precedence left to explain: the player's own credential is the only source
+     * there is. The COMMON config used to stand behind it, back when the screen that fills the
+     * credential in did not exist; now an empty credential is an error path and not an alternative
+     * one, and the player is told so on every login.
+     */
+    private static CompanionCredentials resolve(UUID ownerId) {
+        return CredentialStore.get(ownerId);
+    }
+
     /** What the model actually wrote, or a {@link ModelException} saying why there is nothing. */
     private static String extractContent(HttpResponse<String> response) {
         JsonObject json;
@@ -134,9 +186,11 @@ public final class OpenRouterClient {
         }
 
         if (json.has("error")) {
-            String message = json.getAsJsonObject("error").get("message").getAsString();
-            LOGGER.warn("OpenRouter error: {}", message);
-            throw new ModelException("OpenRouter error: " + message);
+            // The whole object, not just the message: the useful half of an OpenRouter error is
+            // the code and the metadata under it, which name the provider that actually refused.
+            // With a fallback chain in play this is the only record of what the chain ran into.
+            LOGGER.warn("OpenRouter refused the call: {}", json.get("error"));
+            throw new ModelException("OpenRouter error: " + errorMessage(json.get("error")));
         }
 
         String content;
@@ -151,8 +205,35 @@ public final class OpenRouterClient {
             throw new ModelException("unexpected response from OpenRouter");
         }
 
-        LOGGER.debug("OpenRouter raw reply: {}", content);
+        // Which model answered, not which one was asked for: with a chain in the request these are
+        // routinely different, and a reply that reads oddly is worth being able to pin on the
+        // entry that produced it rather than on the one at the top of the list.
+        LOGGER.debug("OpenRouter reply from {}: {}", answeringModel(json), content);
         return content;
+    }
+
+    /** Which model the response says produced it, or {@code "unknown"} when it did not say. */
+    private static String answeringModel(JsonObject json) {
+        JsonElement model = json.get("model");
+        return model == null || !model.isJsonPrimitive() ? "unknown" : model.getAsString();
+    }
+
+    /**
+     * The printable half of an OpenRouter error object. Everything here is defensive on purpose:
+     * this runs on the path where the response already turned out not to be what we expected, and
+     * a second failure while reading the first one would replace a specific reason with a stack
+     * trace from the wrong place.
+     */
+    private static String errorMessage(JsonElement error) {
+        if (error == null || !error.isJsonObject()) {
+            return "no reason given";
+        }
+
+        JsonElement message = error.getAsJsonObject().get("message");
+        if (message == null || !message.isJsonPrimitive()) {
+            return "no reason given";
+        }
+        return message.getAsString();
     }
 
     /**

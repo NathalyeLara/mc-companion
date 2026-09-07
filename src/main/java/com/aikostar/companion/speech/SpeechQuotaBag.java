@@ -58,7 +58,7 @@ public class SpeechQuotaBag {
         this.tokens.addAll(fresh);
     }
 
-    /** The tokens still in the bag, in draw order. Written to NBT as-is (Task 7). */
+    /** The tokens still in the bag, in draw order. Written to NBT as-is. */
     public List<Boolean> remaining() {
         return new ArrayList<>(this.tokens);
     }

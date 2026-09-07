@@ -30,13 +30,12 @@ public class Config {
             .comment("How far the companion may stray from its owner before following again")
             .defineInRange("followRange", 10.0D, 1.0D, 64.0D);
 
-    private static final ForgeConfigSpec.ConfigValue<String> OPENROUTER_API_KEY = BUILDER
-            .comment("API key from https://openrouter.ai/settings/keys. Leave empty to disable chat.")
-            .define("openrouterApiKey", "");
-
-    private static final ForgeConfigSpec.ConfigValue<String> OPENROUTER_MODEL = BUILDER
-            .comment("OpenRouter model slug used for companion chat")
-            .define("openrouterModel", "nvidia/nemotron-3-super-120b-a12b:free");
+    // The key and the model used to live here. They are per-player now — Mods > Companion > Config
+    // writes them to the client's own credentials.json, which the client hands the server on every
+    // login. A shared file is the wrong home for a personal credential: on a server it would mean
+    // one player's key paying for everybody's companion, and it put a secret somewhere every
+    // pack-sharing screenshot could reach. The two keys left behind in an existing
+    // companion-common.toml are ignored by Forge, and are not worth code to delete.
 
     private static final Map<MoodAxis, ForgeConfigSpec.DoubleValue> MOOD_DECAY_PER_MINUTE = new EnumMap<>(MoodAxis.class);
 
@@ -61,6 +60,7 @@ public class Config {
     private static final ForgeConfigSpec.IntValue MEMORY_GIFT_COOLDOWN_SECONDS;
 
     private static final ForgeConfigSpec.IntValue SPEECH_COOLDOWN_SECONDS;
+    private static final ForgeConfigSpec.IntValue SPEECH_RETRY_SECONDS;
     private static final ForgeConfigSpec.IntValue BIOME_DWELL_SECONDS;
     private static final ForgeConfigSpec.IntValue BIOME_REVISIT_MINUTES;
     private static final ForgeConfigSpec.IntValue STRUCTURE_REVISIT_MINUTES;
@@ -205,6 +205,9 @@ public class Config {
         SPEECH_COOLDOWN_SECONDS = BUILDER
                 .comment("Minimum gap between two lines from the same companion, whatever the trigger")
                 .defineInRange("speechCooldownSeconds", 90, 0, 3600);
+        SPEECH_RETRY_SECONDS = BUILDER
+                .comment("Gap after a call that produced no line at all, instead of the full cooldown")
+                .defineInRange("speechRetrySeconds", 10, 0, 3600);
         BIOME_DWELL_SECONDS = BUILDER
                 .comment("Time inside a new biome before it counts as 'entered'")
                 .defineInRange("biomeDwellSeconds", 5, 0, 300);
@@ -402,8 +405,6 @@ public class Config {
     }
 
     public static double followRange;
-    public static String openrouterApiKey;
-    public static String openrouterModel;
 
     public static double fearGoalThreshold = 70.0D;
     public static double happinessGoalThreshold = 70.0D;
@@ -426,6 +427,7 @@ public class Config {
     public static int memoryGiftCooldownTicks = 2 * TICKS_PER_SECOND;
 
     public static int speechCooldownTicks = 90 * TICKS_PER_SECOND;
+    public static int speechRetryTicks = 10 * TICKS_PER_SECOND;
     public static int biomeDwellTicks = 5 * TICKS_PER_SECOND;
     public static int biomeRevisitTicks = 30 * TICKS_PER_MINUTE;
     public static int structureRevisitTicks = 30 * TICKS_PER_MINUTE;
@@ -503,8 +505,6 @@ public class Config {
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event) {
         followRange = FOLLOW_RANGE.get();
-        openrouterApiKey = OPENROUTER_API_KEY.get();
-        openrouterModel = OPENROUTER_MODEL.get();
 
         for (Map.Entry<MoodAxis, ForgeConfigSpec.DoubleValue> entry : MOOD_DECAY_PER_MINUTE.entrySet()) {
             MOOD_DECAY_PER_TICK[entry.getKey().ordinal()] = (float) (entry.getValue().get() / TICKS_PER_MINUTE);
@@ -531,6 +531,7 @@ public class Config {
         memoryGiftCooldownTicks = MEMORY_GIFT_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
 
         speechCooldownTicks = SPEECH_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
+        speechRetryTicks = SPEECH_RETRY_SECONDS.get() * TICKS_PER_SECOND;
         biomeDwellTicks = BIOME_DWELL_SECONDS.get() * TICKS_PER_SECOND;
         biomeRevisitTicks = BIOME_REVISIT_MINUTES.get() * TICKS_PER_MINUTE;
         structureRevisitTicks = STRUCTURE_REVISIT_MINUTES.get() * TICKS_PER_MINUTE;
