@@ -2,6 +2,7 @@ package com.aikostar.companion.client;
 
 import com.aikostar.companion.Companion;
 import com.aikostar.companion.client.config.CredentialsFile;
+import com.aikostar.companion.client.config.SettingsFile;
 import com.aikostar.companion.credentials.CompanionCredentials;
 import com.aikostar.companion.network.CredentialsPacket;
 import com.aikostar.companion.network.ModNetwork;
@@ -40,9 +41,10 @@ public final class ClientForgeEvents {
      * sessions, so the client re-sending on login is the whole reason the player types their key
      * once in their life rather than once per world.
      *
-     * <p>No key means no packet — one carrying nothing would only put an empty entry in the store —
-     * and instead the warning below, which is the whole reason a player ever finds out they have
-     * not configured one.
+     * <p>The packet goes out with or without a key. It carries the language and the AI switch too,
+     * and those matter to a player who never configures a key at all — holding the packet back on an
+     * empty key is what used to leave the server assuming English for everybody. The warning below
+     * still fires when there is no key; it just no longer decides whether the server hears anything.
      *
      * <p>The channel check is for the server that does not have the mod at all: this is a
      * client-side screen writing a client-side file, so joining vanilla servers with it configured
@@ -52,17 +54,13 @@ public final class ClientForgeEvents {
     @SubscribeEvent
     public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
         CompanionCredentials credentials = CredentialsFile.load();
-        if (!credentials.hasKey()) {
-            warnIn = WARN_DELAY_TICKS;
-            return;
-        }
-        warnIn = 0;
+        warnIn = credentials.hasKey() ? 0 : WARN_DELAY_TICKS;
 
         if (event.getConnection() == null
                 || !ModNetwork.CHANNEL.isRemotePresent(event.getConnection())) {
             return;
         }
-        ModNetwork.CHANNEL.sendToServer(new CredentialsPacket(credentials));
+        ModNetwork.CHANNEL.sendToServer(new CredentialsPacket(credentials, SettingsFile.load()));
     }
 
     /** A join that ended before the warning came due takes the warning with it. */

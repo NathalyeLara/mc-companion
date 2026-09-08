@@ -16,12 +16,10 @@ import java.util.Map;
  * anything unrecognised falls back to {@link #DEFAULT} rather than feeding the model a raw locale
  * code it would have to guess at.
  *
- * <p><b>Nothing calls {@link #of} right now, and that is not an oversight.</b> The companion writes
- * in {@code Config.speechLanguage}, fixed at {@link #DEFAULT}, because the written local pools are
- * English only and following the client would make it bilingual — a line in Portuguese, the next one
- * in English, for no reason the player could see. Translate the pools through
- * {@code assets/companion/lang/} and the option can point back here, one line of change. A config
- * option and a class left standing are worth more than the decision being unmakeable.
+ * <p><b>Nothing calls {@link #of} right now, and that is not an oversight.</b> The companion follows
+ * the language the player picked in the mod's own settings, which is not necessarily the one their
+ * Minecraft client runs in — {@link #byCode} is what turns that stored code into a name, and
+ * {@link #of} is left standing for the day following the client is wanted again.
  */
 public final class SpeechLanguage {
     /** What the companion speaks when the owner's language is unknown or unmapped. */

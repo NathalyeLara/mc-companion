@@ -1,11 +1,11 @@
 package com.aikostar.companion.speech;
 
-import com.aikostar.companion.Config;
 import com.aikostar.companion.ai.BodyPrompt;
 import com.aikostar.companion.ai.CompanionReply;
 import com.aikostar.companion.ai.MoodPrompt;
 import com.aikostar.companion.ai.OpenRouterClient;
 import com.aikostar.companion.ai.SpeechContext;
+import com.aikostar.companion.credentials.CredentialStore;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
@@ -27,11 +27,10 @@ import java.util.UUID;
  * same way: a log entry and silence. The chat noise of an automatic system apologising for itself
  * is worse than the companion simply not commenting.
  *
- * <p>Both calls write in {@link Config#speechLanguage} and not in whatever the owner's client is set
- * to. The written pools are English only, so following the client would give a {@code pt_br} player a
- * bilingual companion that switches language between one line and the next for no reason they could
- * see. {@link com.aikostar.companion.ai.SpeechLanguage} is left standing for the day the local lines
- * are translated through {@code assets/companion/lang/} and the option can point back at it.
+ * <p>Both calls write in the language the owner picked in the mod's own settings, which the client
+ * hands over at login and {@link CredentialStore} holds for as long as they are connected — not in
+ * whatever their Minecraft client happens to be set to. The two are separate on purpose: a player
+ * can run the game in one language and want the companion in another.
  *
  * <p>The one thing that must happen on every single path is
  * {@link CompanionEventLog#callFinished()}. An in-flight flag left standing mutes the companion
@@ -89,11 +88,11 @@ public final class CompanionSpeech {
             return;
         }
 
+        UUID ownerId = player.getUUID();
         String prompt = MoodPrompt.buildSpeech(companion.getMood(), BodyPrompt.build(companion),
-                context, Config.speechLanguage);
+                context, CredentialStore.get(ownerId).speechLanguage());
         LOGGER.debug("Companion speech prompt:\n{}", prompt);
 
-        UUID ownerId = player.getUUID();
         // The answer lands on one of the HttpClient's threads, which must never touch entity
         // state — everything below the send goes back through the server thread.
         OpenRouterClient.speak(prompt, CUE, ownerId).whenComplete((fala, error) ->
@@ -136,11 +135,11 @@ public final class CompanionSpeech {
             return;
         }
 
+        UUID ownerId = player.getUUID();
         String prompt = MoodPrompt.buildReaction(companion.getMood(), BodyPrompt.build(companion),
-                context, Config.speechLanguage);
+                context, CredentialStore.get(ownerId).speechLanguage());
         LOGGER.debug("Companion reaction prompt:\n{}", prompt);
 
-        UUID ownerId = player.getUUID();
         companion.getEventLog().callStarted();
         OpenRouterClient.react(prompt, REACT_CUE, ownerId).whenComplete((reply, error) ->
                 server.execute(() -> deliverReaction(companion, ownerId, reply, error)));

@@ -2,6 +2,7 @@ package com.aikostar.companion.command;
 
 import com.aikostar.companion.Companion;
 import com.aikostar.companion.Config;
+import com.aikostar.companion.credentials.CredentialStore;
 import com.aikostar.companion.ai.BodyPrompt;
 import com.aikostar.companion.ai.MoodPrompt;
 import com.aikostar.companion.ai.OpenRouterClient;
@@ -449,10 +450,10 @@ public class CompanionCommand {
         }
 
         String message = StringArgumentType.getString(context, "message");
-        // The fixed language, exactly like a real trigger: a debug call that answered in the
-        // operator's own language would be testing a prompt the mod never actually sends.
+        // The owner's language off the store, exactly like a real trigger: a debug call that picked
+        // its language any other way would be testing a prompt the mod never actually sends.
         String prompt = MoodPrompt.buildSpeech(companion.getMood(), BodyPrompt.build(companion),
-                world, Config.speechLanguage);
+                world, CredentialStore.get(player.getUUID()).speechLanguage());
         LOGGER.debug("Companion debug say prompt:\n{}", prompt);
 
         CommandSourceStack source = context.getSource();
@@ -1282,7 +1283,7 @@ public class CompanionCommand {
         CommandSourceStack source = context.getSource();
         source.sendSuccess(() -> Component.literal("--- System prompt ---").withStyle(ChatFormatting.GOLD), false);
         String prompt = MoodPrompt.buildSpeech(companion.getMood(), BodyPrompt.build(companion),
-                world, Config.speechLanguage);
+                world, CredentialStore.get(player.getUUID()).speechLanguage());
         for (String line : prompt.split("\n")) {
             source.sendSuccess(() -> Component.literal(line.isEmpty() ? " " : line)
                     .withStyle(ChatFormatting.GRAY), false);

@@ -4,6 +4,7 @@ import com.aikostar.companion.client.config.CredentialsFile;
 import com.aikostar.companion.client.config.KeyCheck;
 import com.aikostar.companion.client.config.ModelCatalog;
 import com.aikostar.companion.client.config.ModelCatalog.ModelInfo;
+import com.aikostar.companion.client.config.SettingsFile;
 import com.aikostar.companion.credentials.CompanionCredentials;
 import com.aikostar.companion.network.CredentialsPacket;
 import com.aikostar.companion.network.ModNetwork;
@@ -325,7 +326,7 @@ public class CompanionConfigScreen extends Screen {
         if (this.minecraft != null && this.minecraft.getConnection() != null
                 && ModNetwork.CHANNEL.isRemotePresent(
                         this.minecraft.getConnection().getConnection())) {
-            ModNetwork.CHANNEL.sendToServer(new CredentialsPacket(credentials));
+            ModNetwork.CHANNEL.sendToServer(new CredentialsPacket(credentials, SettingsFile.load()));
         }
         this.onClose();
     }

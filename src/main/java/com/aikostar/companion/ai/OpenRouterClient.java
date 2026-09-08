@@ -172,7 +172,7 @@ public final class OpenRouterClient {
      * one, and the player is told so on every login.
      */
     private static CompanionCredentials resolve(UUID ownerId) {
-        return CredentialStore.get(ownerId);
+        return CredentialStore.get(ownerId).credentials();
     }
 
     /** What the model actually wrote, or a {@link ModelException} saying why there is nothing. */

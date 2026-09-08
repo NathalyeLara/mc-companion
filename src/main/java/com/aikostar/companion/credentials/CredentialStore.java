@@ -10,7 +10,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Whose key the server is holding right now, for as long as they are connected.
+ * Whose key — and which language, and whether they want the AI at all — the server is holding right
+ * now, for as long as they are connected.
  *
  * <p>Memory only, on purpose: a key in the world save would be a third party's secret sitting in
  * every backup and every world download, readable with its owner offline. Nothing needs it with the
@@ -22,22 +23,22 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Mod.EventBusSubscriber(modid = Companion.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class CredentialStore {
-    private static final Map<UUID, CompanionCredentials> BY_PLAYER = new ConcurrentHashMap<>();
+    private static final Map<UUID, PlayerSession> BY_PLAYER = new ConcurrentHashMap<>();
 
     private CredentialStore() {
     }
 
     /** Records what {@code player} sent. Only ever called with the sender's own uuid. */
-    public static void put(UUID player, CompanionCredentials credentials) {
-        BY_PLAYER.put(player, credentials);
+    public static void put(UUID player, PlayerSession session) {
+        BY_PLAYER.put(player, session);
     }
 
-    /** What {@code player} configured, or {@link CompanionCredentials#EMPTY} when they have not. */
-    public static CompanionCredentials get(UUID player) {
+    /** What {@code player} sent, or {@link PlayerSession#NONE} when they have sent nothing. */
+    public static PlayerSession get(UUID player) {
         if (player == null) {
-            return CompanionCredentials.EMPTY;
+            return PlayerSession.NONE;
         }
-        return BY_PLAYER.getOrDefault(player, CompanionCredentials.EMPTY);
+        return BY_PLAYER.getOrDefault(player, PlayerSession.NONE);
     }
 
     /** Forgets {@code player}'s key. */
