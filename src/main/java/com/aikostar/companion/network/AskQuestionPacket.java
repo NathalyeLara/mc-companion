@@ -1,7 +1,9 @@
 package com.aikostar.companion.network;
 
 import com.aikostar.companion.bond.Bond;
+import com.aikostar.companion.bond.BondTier;
 import com.aikostar.companion.entity.CompanionEntity;
+import com.aikostar.companion.qna.QnaEffects;
 import com.aikostar.companion.qna.QnaQuestion;
 import com.aikostar.companion.qna.QnaResponse;
 import com.aikostar.companion.speech.LocalSpeech;
@@ -26,8 +28,13 @@ import java.util.function.Supplier;
  * unknown id has to be dropped in silence rather than thrown on the server thread.
  */
 public class AskQuestionPacket {
-    /** How far the Jester may be and still hear the question — the range the screen greys out at. */
-    private static final double REACH = 16.0D;
+    /**
+     * O maior alcance que alguma pergunta tem, que e ate onde vale procurar um Jester.
+     *
+     * <p>Quem diz se a pergunta que chegou alcanca de fato e o {@link QnaQuestion#getReach()}
+     * dela, checado depois de achar o Jester — so <i>"Come to me"</i> passa dos dezesseis blocos.
+     */
+    private static final double SEARCH_RANGE = QnaQuestion.SHOUT_RANGE;
 
     private final String questionId;
 
@@ -65,7 +72,22 @@ public class AskQuestionPacket {
                 return;
             }
 
-            QnaResponse response = QnaResponse.resolve(companion, player, question, Bond.get(player));
+            // O alcance e da pergunta, nao da tela: conversa pede dezesseis blocos, e a chamada
+            // vai ate um grito de distancia. A tela ja apaga as linhas fora do alcance delas;
+            // isto aqui e a checagem que vale, porque a tela e do cliente.
+            if (!question.isInReachAt(player.distanceTo(companion))) {
+                return;
+            }
+
+            int bond = Bond.get(player);
+
+            // As tres ordens so valem do MID para cima. A tela ja desenha essas linhas apagadas e
+            // nao deixa clicar; isto aqui e a checagem que vale, porque a tela e do cliente.
+            if (!question.isUnlockedAt(BondTier.of(bond))) {
+                return;
+            }
+
+            QnaResponse response = QnaResponse.resolve(companion, player, question, bond);
             if (response == null) {
                 return;
             }
@@ -78,6 +100,10 @@ public class AskQuestionPacket {
                 // Bond.add is what sends the sync packet back; nothing to do here for the screen.
                 Bond.add(player, QnaResponse.QUESTION_GAIN);
             }
+
+            // Depois da fala, e nao no lugar dela: mesmo ponto de engate do comando de debug. Sem
+            // isto o botao da tela — que e o caminho real do jogador — responde e nao faz nada.
+            QnaEffects.apply(companion, player, question.getEffect());
         });
         ctx.setPacketHandled(true);
     }
@@ -86,11 +112,12 @@ public class AskQuestionPacket {
      * The companion that answers: the player's own if one is in range, otherwise the closest one.
      *
      * <p>Same ordering as {@code /companion qna} and the rest of the commands, and the same range
-     * the screen greys out at, so the button and the packet cannot disagree about who is listening.
+     * the screen searches in, so the button and the packet cannot disagree about who is listening.
+     * Se esse Jester esta perto o bastante para a pergunta que chegou, quem decide e o chamador.
      */
     private static CompanionEntity findCompanion(ServerPlayer player) {
         List<CompanionEntity> nearby = player.level().getEntitiesOfClass(
-                CompanionEntity.class, player.getBoundingBox().inflate(REACH));
+                CompanionEntity.class, player.getBoundingBox().inflate(SEARCH_RANGE));
 
         return nearby.stream()
                 .min(Comparator

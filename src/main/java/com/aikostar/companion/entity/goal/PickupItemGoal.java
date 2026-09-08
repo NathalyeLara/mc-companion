@@ -5,7 +5,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -18,13 +20,23 @@ public class PickupItemGoal extends Goal {
     private static final double PICKUP_DISTANCE_SQR = 1.5D * 1.5D;
     /** So um item recem-caido desperta a curiosidade; depois de 10s ele ja faz parte do cenario. */
     private static final int CURIOUS_WINDOW_TICKS = 200;
+    /**
+     * Quantos itens largados por ele mesmo ele continua reconhecendo. Lembrar so do ultimo nao
+     * bastava: com dois itens no chao e um na mao, cada troca larga um item novo — recem-caido,
+     * portanto curioso de novo — e o anterior sai da memoria, entao ele revezava entre os tres
+     * para sempre. Oito cobre qualquer pilha que um jogador largue de uma vez.
+     */
+    private static final int REMEMBERED_DROPS = 8;
+    /** Pausa depois de uma troca, para a curiosidade nao virar uma corrida de um item ao outro. */
+    private static final int SWAP_COOLDOWN_TICKS = 5 * 20;
 
     private final CompanionEntity companion;
     private final double speedModifier;
 
     private ItemEntity target;
-    /** O item largado na ultima troca, ignorado para ele nao pegar de volta o que acabou de soltar. */
-    private ItemEntity ownDrop;
+    /** Os itens que ele mesmo largou, ignorados para ele nao pegar de volta o que acabou de soltar. */
+    private final Deque<ItemEntity> ownDrops = new ArrayDeque<>();
+    private int cooldown;
 
     public PickupItemGoal(CompanionEntity companion, double speedModifier) {
         this.companion = companion;
@@ -36,12 +48,18 @@ public class PickupItemGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (this.cooldown > 0) {
+            --this.cooldown;
+            return false;
+        }
+
+        this.forgetDeadDrops();
         List<ItemEntity> candidates = this.companion.level().getEntitiesOfClass(
                 ItemEntity.class,
                 this.companion.getBoundingBox().inflate(SEARCH_RADIUS),
                 item -> item.isAlive()
                         && !item.hasPickUpDelay()
-                        && item != this.ownDrop
+                        && !this.isOwnDrop(item)
                         && item.getAge() < CURIOUS_WINDOW_TICKS
                         && this.companion.wantsToPickUp(item.getItem()));
         this.target = candidates.stream()
@@ -87,9 +105,30 @@ public class PickupItemGoal extends Goal {
         this.companion.take(pickup, wanted.getCount());
         pickup.discard();
         this.target = null;
+        this.cooldown = SWAP_COOLDOWN_TICKS;
 
         if (!previous.isEmpty()) {
-            this.ownDrop = this.companion.spawnAtLocation(previous);
+            this.remember(this.companion.spawnAtLocation(previous));
         }
+    }
+
+    private boolean isOwnDrop(ItemEntity item) {
+        return this.ownDrops.contains(item);
+    }
+
+    /** Guarda mais um drop proprio, esquecendo o mais antigo quando a fila enche. */
+    private void remember(ItemEntity drop) {
+        if (drop == null) {
+            return;
+        }
+        this.ownDrops.addLast(drop);
+        while (this.ownDrops.size() > REMEMBERED_DROPS) {
+            this.ownDrops.removeFirst();
+        }
+    }
+
+    /** Solta as referencias de drops que ja sumiram, para a goal nao segurar entidades mortas. */
+    private void forgetDeadDrops() {
+        this.ownDrops.removeIf(drop -> !drop.isAlive());
     }
 }

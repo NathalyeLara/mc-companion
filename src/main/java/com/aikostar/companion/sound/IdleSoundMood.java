@@ -22,8 +22,15 @@ import java.util.List;
  * in {@link IdleSounds}, so a deeply sad companion does not sigh every twenty seconds.
  */
 public final class IdleSoundMood {
-    /** The groups drawn between while no axis stands out. */
-    private static final IdleSoundGroup[] NEUTRAL = {IdleSoundGroup.BELL, IdleSoundGroup.BREATHING};
+    /**
+     * The groups drawn between while no axis stands out.
+     *
+     * <p>Breathing used to sit here too and took half of every neutral roll, which is most rolls:
+     * it drowned out the groups that only a mood can reach. Breathing is the voice of fear and
+     * anxiety, so it now only plays when one of those axes actually stands out, and the bell is
+     * what a companion with nothing in particular on its mind sounds like.
+     */
+    private static final IdleSoundGroup[] NEUTRAL = {IdleSoundGroup.BELL};
 
     /** The groups drawn between for the happy axes. */
     private static final IdleSoundGroup[] HAPPY = {IdleSoundGroup.WHISTLING, IdleSoundGroup.HUMMING};

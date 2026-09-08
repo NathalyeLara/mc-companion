@@ -1,5 +1,6 @@
 package com.aikostar.companion.client.screen;
 
+import com.aikostar.companion.bond.BondTier;
 import com.aikostar.companion.qna.QnaQuestion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -19,8 +20,17 @@ import java.util.function.Consumer;
  * <p>Rows are in {@link QnaQuestion} order, which is the order of the specification — grouped by
  * tone, not alphabetically. Do not sort them.
  *
- * <p>When there is no Jester in earshot the whole list is {@code enabled == false}: rows draw grey
- * and swallow clicks. The screen puts the reason in a tooltip.
+ * <p>Uma linha apaga quando o Jester esta longe demais <b>para ela</b>: a distancia entra por
+ * {@link #setDistance} e cada pergunta responde pelo proprio {@link QnaQuestion#getReach()}. Com o
+ * Jester alguns blocos passado do alcance de conversa, sobra <i>"Come to me"</i> acesa — chamar e
+ * o que resolve estar longe, e apagar essa junto era apagar a saida. The screen writes the reason
+ * above the list, in the open — a tooltip would only reach the player who thought to hover over
+ * what already looks dead.
+ *
+ * <p>A row can also be grey on its own, when the bond is below the question's
+ * {@link QnaQuestion#getRequiredTier()} — the three orders below {@link BondTier#MID}. The tier is
+ * read once, when the list is built: the bond cannot change while the screen is open, since the
+ * only thing that raises it here is a question, and asking closes the screen.
  */
 public class QnaList extends ObjectSelectionList<QnaList.Row> {
     /** Every question fits on one line, so a row is a line of text plus breathing room. */
@@ -35,13 +45,19 @@ public class QnaList extends ObjectSelectionList<QnaList.Row> {
 
     private final Consumer<QnaQuestion> onAsk;
 
-    /** Whether rows can be clicked at all — false with no Jester within earshot. */
-    private boolean enabled = true;
+    /**
+     * Distancia do Jester mais proximo, em blocos, ou infinito quando nao ha nenhum por perto.
+     *
+     * <p>Comeca em zero — a lista inteira acesa — porque a tela sempre chama {@link #setDistance}
+     * no {@code init}, e uma lista que piscasse apagada por um frame seria pior que o inverso.
+     */
+    private double distance;
 
     /**
-     * @param onAsk handed the question the player clicks; never called while the list is disabled
+     * @param tier  the player's bond tier, which decides the rows that draw locked
+     * @param onAsk handed the question the player clicks; never called for a disabled or locked row
      */
-    public QnaList(Minecraft minecraft, int left, int top, int width, int height,
+    public QnaList(Minecraft minecraft, int left, int top, int width, int height, BondTier tier,
                    Consumer<QnaQuestion> onAsk) {
         super(minecraft, width, height, top, top + height, ITEM_HEIGHT);
         this.onAsk = onAsk;
@@ -52,7 +68,7 @@ public class QnaList extends ObjectSelectionList<QnaList.Row> {
         this.setRenderTopAndBottom(false);
 
         for (QnaQuestion question : QnaQuestion.values()) {
-            this.addEntry(new Row(question));
+            this.addEntry(new Row(question, !question.isUnlockedAt(tier)));
         }
     }
 
@@ -61,12 +77,17 @@ public class QnaList extends ObjectSelectionList<QnaList.Row> {
         return ITEM_HEIGHT;
     }
 
-    /** Greys the rows out and stops them answering clicks, or lets them back in. */
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-        if (!enabled) {
-            this.setSelected(null);
-        }
+    /**
+     * Diz onde o Jester esta, o que apaga as linhas fora do alcance delas.
+     *
+     * @param distance blocos ate o Jester mais proximo, ou
+     *                 {@link Double#POSITIVE_INFINITY} quando nao ha nenhum
+     */
+    public void setDistance(double distance) {
+        this.distance = distance;
+        // A selecao cai junto: ela so existe por um clique, e o clique de agora pode ter deixado
+        // de valer. Nao ha o que preservar numa lista que responde a um clique fechando a tela.
+        this.setSelected(null);
     }
 
     @Override
@@ -86,13 +107,28 @@ public class QnaList extends ObjectSelectionList<QnaList.Row> {
         graphics.fill(this.x0, this.y0, this.x1, this.y1, BACKGROUND);
     }
 
+    /**
+     * The question under the mouse when it is one the bond has not unlocked yet, or null.
+     *
+     * <p>The screen asks this to know whether to explain the grey — a locked row and an out of
+     * earshot list are the same grey and need different tooltips.
+     */
+    public QnaQuestion lockedQuestionAt(double mouseX, double mouseY) {
+        Row row = this.getEntryAtPosition(mouseX, mouseY);
+        return row != null && row.locked ? row.question : null;
+    }
+
     /** One question. */
     public class Row extends ObjectSelectionList.Entry<Row> {
         private final QnaQuestion question;
         private final Component label;
 
-        Row(QnaQuestion question) {
+        /** Whether the bond is below this question's tier, which greys it out on its own. */
+        private final boolean locked;
+
+        Row(QnaQuestion question, boolean locked) {
             this.question = question;
+            this.locked = locked;
             this.label = Component.translatable(question.getTranslationKey());
         }
 
@@ -101,9 +137,14 @@ public class QnaList extends ObjectSelectionList<QnaList.Row> {
             return this.label;
         }
 
+        /** Whether this row answers a click: bond high enough, and Jester within its own reach. */
+        private boolean isClickable() {
+            return !this.locked && this.question.isInReachAt(QnaList.this.distance);
+        }
+
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (!QnaList.this.enabled || button != 0) {
+            if (!this.isClickable() || button != 0) {
                 return false;
             }
             QnaList.this.setSelected(this);
@@ -117,7 +158,7 @@ public class QnaList extends ObjectSelectionList<QnaList.Row> {
             Font font = QnaList.this.minecraft.font;
             int textY = top + (height - font.lineHeight) / 2;
             graphics.drawString(font, this.label, left, textY,
-                    QnaList.this.enabled ? LABEL_COLOR : DISABLED_COLOR, false);
+                    this.isClickable() ? LABEL_COLOR : DISABLED_COLOR, false);
         }
     }
 }

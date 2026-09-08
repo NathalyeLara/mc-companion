@@ -216,17 +216,8 @@ public class CompanionEventLog {
         this.lastLineTime = this.companion.level().getGameTime();
     }
 
-    /** Game time of the last line spoken by either system, or {@link #NEVER_SPOKE}. */
-    public long getLastLineTime() {
-        return this.lastLineTime;
-    }
-
     public long getLastSpeechTime() {
         return this.lastSpeechTime;
-    }
-
-    public void setLastSpeechTime(long lastSpeechTime) {
-        this.lastSpeechTime = lastSpeechTime;
     }
 
     /** Files {@code event} as the newest entry, dropping the oldest once the buffer is full. */

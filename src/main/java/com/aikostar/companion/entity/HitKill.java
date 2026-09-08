@@ -7,12 +7,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Zombie;
 
 /**
  * O golpe do martelo: o dano que nao deixa nada em pe.
  *
  * <p>Mora fora dos dois lugares que o usam — o {@link Retaliation}, que e o troco no jogador, e o
- * {@link HelpStrike}, que e o pedido de ajuda — porque o "hit kill" e um so. Se o tipo de dano ou a
+ * {@link HelpStrike}, que e o ataque especial — porque o "hit kill" e um so. Se o tipo de dano ou a
  * regra de nao sobreviver a ele mudar, muda nos dois.
  */
 public final class HitKill {
@@ -29,6 +33,25 @@ public final class HitKill {
             Registries.DAMAGE_TYPE, new ResourceLocation(Companion.MOD_ID, "hit_kill"));
 
     private HitKill() {
+    }
+
+    /**
+     * Se o martelo derruba isto de uma vez, em vez de tirar um pedaco.
+     *
+     * <p>Zumbi, esqueleto, creeper e enderman — e as variantes deles junto, que e o motivo de as
+     * quatro serem checadas pela classe base e nao pelo tipo de entidade: {@link Zombie} traz o
+     * afogado, o husk, o aldeao zumbi e o piglin zumbificado, e {@link AbstractSkeleton} traz o
+     * stray e o wither skeleton. Um {@code instanceof Enemy} solto no lugar disto tambem levaria
+     * ravager, warden e todo chefe futuro, que nao e o que se pediu.
+     *
+     * <p>O que fica de fora — aranha, slime, bruxa, phantom — leva o dano comum do golpe. Nao e
+     * esquecimento: e a lista que o dono escolheu.
+     */
+    public static boolean kills(LivingEntity target) {
+        return target instanceof Zombie
+                || target instanceof AbstractSkeleton
+                || target instanceof Creeper
+                || target instanceof EnderMan;
     }
 
     /**

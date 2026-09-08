@@ -68,7 +68,7 @@ public final class CredentialsFile {
     }
 
     /** Where the file is, whether or not it exists yet. */
-    public static Path path() {
+    private static Path path() {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("companion")
                 .resolve("credentials.json");
     }

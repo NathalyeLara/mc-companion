@@ -94,6 +94,20 @@ public final class LocalSpeech {
         return force(companion, pool, Map.of());
     }
 
+    /**
+     * The same, said to a player named outright.
+     *
+     * <p>The two exceptions meeting in one call, and the death of the Jester himself is what needs
+     * it. The player is named because he may be a dimension away — the whole point of the line is
+     * that it arrives when the owner cannot see what happened. And the floor is skipped because
+     * this is the loudest thing that happens in the mod: swallowing the line because he made a joke
+     * two seconds before would leave a minute of silence that reads as "I lost him for good", which
+     * is exactly what the line exists to prevent.
+     */
+    public static boolean force(CompanionEntity companion, String pool, ServerPlayer player) {
+        return deliver(companion, pool, player, Map.of());
+    }
+
     /** The same, with the placeholders of {@link #speak(CompanionEntity, String, Map)}. */
     public static boolean force(CompanionEntity companion, String pool, Map<String, String> placeholders) {
         LivingEntity owner = companion.getOwner();

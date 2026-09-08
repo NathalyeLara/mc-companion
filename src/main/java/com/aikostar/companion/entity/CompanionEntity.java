@@ -5,13 +5,16 @@ import com.aikostar.companion.bond.Bond;
 import com.aikostar.companion.client.ClientHooks;
 import com.aikostar.companion.entity.goal.ApproachOwnerGoal;
 import com.aikostar.companion.entity.goal.AvoidDangerGoal;
+import com.aikostar.companion.entity.goal.ComeGoal;
 import com.aikostar.companion.entity.goal.DefendGoal;
 import com.aikostar.companion.entity.goal.FollowOwnerGoal;
 import com.aikostar.companion.entity.goal.HuntGoal;
 import com.aikostar.companion.entity.goal.InvestigateGoal;
 import com.aikostar.companion.entity.goal.PickupItemGoal;
+import com.aikostar.companion.entity.goal.RecoverGoal;
+import com.aikostar.companion.entity.goal.SitGoal;
 import com.aikostar.companion.entity.goal.StareBackGoal;
-import com.aikostar.companion.entity.goal.SwingAttackGoal;
+import com.aikostar.companion.entity.goal.HeavyAttackGoal;
 import com.aikostar.companion.entity.goal.WanderWhenBoredGoal;
 import com.aikostar.companion.gift.GiftReaction;
 import com.aikostar.companion.gift.GiftTable;
@@ -21,6 +24,7 @@ import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
 import com.aikostar.companion.preference.PreferenceLog;
 import com.aikostar.companion.registry.ModItems;
+import com.aikostar.companion.registry.ModParticles;
 import com.aikostar.companion.satiety.FoodValue;
 import com.aikostar.companion.satiety.SatietyStage;
 import com.aikostar.companion.satiety.SatietyState;
@@ -41,7 +45,6 @@ import com.aikostar.companion.speech.StructureTrigger;
 import com.aikostar.companion.speech.WeaponSpeech;
 import com.aikostar.companion.speech.SpeechEvent;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -88,6 +91,10 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final RawAnimation CROUCH_WALK = RawAnimation.begin().thenLoop("animation.companion.crouchWalk");
     private static final RawAnimation HITKILL = RawAnimation.begin().thenPlay("animation.companion.hitkill");
     private static final RawAnimation SWING = RawAnimation.begin().thenPlay("animation.companion.swing");
+    private static final RawAnimation SITTING = RawAnimation.begin().thenPlay("animation.companion.sitting");
+    private static final RawAnimation IDLE_SITTING = RawAnimation.begin().thenLoop("animation.companion.idleSitting");
+    private static final RawAnimation HEAVY_SWING = RawAnimation.begin().thenPlay("animation.companion.heavySwing");
+    private static final RawAnimation PERFORMANCE = RawAnimation.begin().thenPlay("animation.companion.performance");
 
     /** Nome do controller das animacoes disparadas de fora, e da propria hitkill dentro dele. */
     public static final String ACTION_CONTROLLER = "action";
@@ -100,6 +107,29 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
      */
     public static final String SWING_CONTROLLER = "swing";
     public static final String SWING_TRIGGER = "swing";
+
+    /**
+     * Controller e trigger do sentar e do golpe pesado.
+     *
+     * <p>Cada um no seu porque os dois tocam na velocidade em que foram animados e coreografam o
+     * boneco inteiro. Registrados depois do "main", entao enquanto eles rodam sao eles que mandam
+     * nos bones — o que faz a transicao de sentar aparecer por cima do idle sentado que o main ja
+     * escolheu no mesmo tick.
+     */
+    public static final String SIT_CONTROLLER = "sit";
+    public static final String SIT_TRIGGER = "sit";
+    public static final String HEAVY_SWING_CONTROLLER = "heavySwing";
+    public static final String HEAVY_SWING_TRIGGER = "heavySwing";
+
+    /**
+     * Controller e trigger da performance: os cinco segundos de numero que o Jester faz.
+     *
+     * <p>No mesmo molde do golpe pesado — controller proprio, velocidade animada, corpo inteiro
+     * coreografado — porque ela escreve cabeca, corpo, bracos e pernas. Por enquanto so o comando de
+     * debug a dispara.
+     */
+    public static final String PERFORMANCE_CONTROLLER = "performance";
+    public static final String PERFORMANCE_TRIGGER = "performance";
 
     /**
      * Quanto mais rapido a hitkill toca do que foi animada. Este e o unico botao: a duracao da
@@ -117,24 +147,58 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
      * anda e a cabeca para de seguir o olhar — os dois vem do mesmo contador, entao nao ha como um
      * soltar antes do outro.
      */
-    private static final int HITKILL_TICKS = scaledTicks(HITKILL_SECONDS);
+    private static final int HITKILL_TICKS = scaledTicks(HITKILL_SECONDS, HITKILL_SPEED);
 
     /** Segundos de animacao em ticks de jogo, encurtados pela velocidade e arredondados para cima. */
-    private static int scaledTicks(double seconds) {
-        return net.minecraft.util.Mth.ceil(seconds * 20.0D / HITKILL_SPEED);
+    private static int scaledTicks(double seconds, double speed) {
+        return net.minecraft.util.Mth.ceil(seconds * 20.0D / speed);
     }
 
     /**
-     * Duracao do swing no arquivo, em segundos, e o instante em que o martelo chega no alvo.
+     * Duracao do swing curto no arquivo, em segundos.
      *
      * <p>O swing toca na velocidade em que foi animado, entao aqui nao ha divisao nenhuma: um
-     * segundo de animacao sao vinte ticks de trava. O golpe sai no meio do arco, onde o
-     * {@code math.sin(anim_time * 180)} da animacao esta perto do pico — antes disso o martelo ainda
-     * esta subindo, depois ele ja voltou.
+     * segundo de animacao sao vinte ticks de trava. Nao ha instante de dano guardado junto porque
+     * nada mais tira dano dele — quem ataca e o golpe pesado.
      */
     private static final double SWING_SECONDS = 1.0D;
-    private static final double SWING_HIT_SECONDS = 0.45D;
     private static final int SWING_TICKS = net.minecraft.util.Mth.ceil(SWING_SECONDS * 20.0D);
+
+    /**
+     * Duracao do sentar no arquivo, em segundos. Toca na velocidade animada, como o swing.
+     *
+     * <p>Durante ela o Jester nao anda: a animacao leva o corpo do pe ao chao, e um passo no meio
+     * disso o faria deslizar sentado. O idle sentado assume assim que ela acaba.
+     */
+    private static final double SITTING_SECONDS = 1.4167D;
+    private static final int SITTING_TICKS = net.minecraft.util.Mth.ceil(SITTING_SECONDS * 20.0D);
+
+    /**
+     * Duracao do golpe pesado no arquivo, em segundos, e o instante em que o martelo chega no alvo.
+     *
+     * <p>E a animacao de ataque de verdade, e por ela existir o corpo a corpo com monstros volta a
+     * ser possivel — so que no modo defensivo, que o dono liga de proposito. O dano sai perto do
+     * fim do arco, que e mais tarde que no swing curto porque este comeca com o martelo indo para
+     * tras antes de descer.
+     *
+     * <p>Toca mais rapido do que foi animada, como a hitkill e pelo mesmo botao unico: os dois
+     * segundos do arquivo travavam o Jester parado tempo demais entre um golpe e o proximo, e o que
+     * se via era um boneco plantado no meio da briga. A trava e o instante do dano saem daqui por
+     * divisao, entao mexer na velocidade move os tres juntos e o dano nao sai fora do arco.
+     */
+    private static final double HEAVY_SWING_SPEED = 1.5D;
+    private static final double HEAVY_SWING_SECONDS = 1.9583D;
+    private static final double HEAVY_SWING_HIT_SECONDS = 1.15D;
+    private static final int HEAVY_SWING_TICKS = scaledTicks(HEAVY_SWING_SECONDS, HEAVY_SWING_SPEED);
+
+    /**
+     * Duracao da performance no arquivo, em segundos. Toca na velocidade animada, como o sentar.
+     *
+     * <p>Passa pela mesma trava de acao das outras: enquanto ela roda o Jester nao anda e nao vira,
+     * porque a coreografia foi feita para um boneco parado de frente para quem assiste.
+     */
+    private static final double PERFORMANCE_SECONDS = 5.0833D;
+    private static final int PERFORMANCE_TICKS = net.minecraft.util.Mth.ceil(PERFORMANCE_SECONDS * 20.0D);
 
 
     /** Blend padrao entre animacoes, em ticks. Entrar e sair do crouch e a excecao: 0. */
@@ -155,7 +219,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final int GIFT_PARTICLE_COUNT = 7;
 
     /** Seconds a happy companion leaves between two spontaneous trips back to its owner. */
-    private static final int HAPPY_APPROACH_COOLDOWN = 6 * 20;
+    private static final int HAPPY_APPROACH_COOLDOWN = 15 * 20;
 
     /** The written pool the companion complains out of when its line goes unanswered. */
     private static final String IGNORED_POOL = "ignored";
@@ -174,6 +238,17 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
      * Fora de NBT de proposito — e uma reacao ao que esta acontecendo agora, nao um estado que deva
      * sobreviver ao mundo.
      */
+    /**
+     * Pose de hold presa pelo comando de debug. Sincronizada pelo mesmo motivo da pose de crouch, e
+     * tambem fora de NBT.
+     *
+     * <p>Normalmente o braco so levanta quando ha item na mao. O comando existe para conferir os 20
+     * graus com a mao vazia, sem ter que dar um item ao Jester primeiro — e para poder deixar a pose
+     * ligada enquanto se dispara outra animacao e se verifica que ela sai de cena.
+     */
+    private static final EntityDataAccessor<Boolean> DATA_HOLD_POSE =
+            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+
     private static final EntityDataAccessor<Boolean> DATA_CROUCH_POSE =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -189,15 +264,39 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
 
     /**
-     * Se a acao em curso coreografa o boneco inteiro. Verdadeiro so na hitkill.
+     * Se a acao em curso coreografa o boneco inteiro. Verdadeiro na hitkill, no golpe pesado, na
+     * descida do sentar e na performance; falso no swing.
      *
-     * <p>Existe porque as duas animacoes de acao pedem coisas opostas do renderer. A hitkill escreve
-     * cabeca, corpo e os dois bracos, entao a pose do {@code CompanionModel} tem de sair inteira de
-     * cena enquanto ela roda. O swing escreve so o braco direito: durante ele a cabeca deve continuar
-     * seguindo o olhar, e so a pose de hold sai — o arco do golpe foi animado a partir do repouso e
-     * os 20 graus somados por cima o achatariam.
+     * <p>Existe porque as animacoes de acao pedem coisas opostas do renderer. As coreografadas
+     * escrevem cabeca, corpo e os dois bracos, entao a pose do {@code CompanionModel} tem de sair
+     * inteira de cena enquanto elas rodam. O swing escreve so o braco direito: durante ele a cabeca
+     * deve continuar seguindo o olhar, e so a pose de hold sai — o arco do golpe foi animado a partir
+     * do repouso e os 20 graus somados por cima o achatariam.
      */
     private static final EntityDataAccessor<Boolean> DATA_POSE_CHOREOGRAPHED =
+            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+
+    /**
+     * Se o Jester esta sentado esperando, por ter recebido a pergunta "Sit down".
+     *
+     * <p>Sincronizado porque o cliente e quem escolhe a animacao, e <b>em NBT</b> ao contrario da
+     * pose de crouch: isto e uma ordem que o dono deu, nao uma reacao ao momento. Um Jester que
+     * levantasse sozinho porque o mundo foi salvo desmentiria as proprias falas da corrente de
+     * {@code sit_down} — <i>"Still sitting."</i>, <i>"I haven't moved."</i> — que foram escritas
+     * assumindo que ele fica onde foi deixado.
+     */
+    private static final EntityDataAccessor<Boolean> DATA_SITTING =
+            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+
+    /**
+     * Se o modo defensivo esta ligado, pela pergunta "Save me" — e desligado por "Calm down".
+     *
+     * <p>Em NBT pela mesma razao do sentar: e uma ordem, e o jogador que pediu protecao antes de
+     * dormir espera continuar protegido depois. Sincronizado porque e o unico jeito de o cliente
+     * poder mostrar o estado; hoje nada desenha isso, e o custo de um booleano ja sincronizado e
+     * menor do que descobrir depois que o dado nao chega.
+     */
+    private static final EntityDataAccessor<Boolean> DATA_DEFENDING =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final String TAG_OWNER = "Owner";
@@ -209,6 +308,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final String TAG_SPEECH = "Speech";
     private static final String TAG_HOLDING_HAMMER = "HoldingHammer";
     private static final String TAG_STASHED_ITEM = "StashedItem";
+    private static final String TAG_SITTING = "Sitting";
+    private static final String TAG_DEFENDING = "Defending";
+    private static final String TAG_RECOVERING = "Recovering";
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final MoodState mood = new MoodState();
@@ -232,6 +334,16 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private final Retaliation retaliation = new Retaliation(this);
     private final HelpStrike helpStrike = new HelpStrike(this);
 
+    /**
+     * O goal do chamado, guardado para o efeito {@code COME} poder dispara-lo.
+     *
+     * <p>Sem inicializador de proposito: quem o constroi e {@link #registerGoals()}, que a
+     * superclasse chama de dentro do proprio construtor — antes de qualquer inicializador desta
+     * classe rodar. Um {@code = new ComeGoal(this, ...)} aqui seria sobrescrito por null logo
+     * depois de o goal ja ter sido registrado.
+     */
+    private ComeGoal comeGoal;
+
     /** Se a pose de crouch atual veio do comando de debug, e nao da imitacao. Servidor apenas. */
     private boolean crouchForced;
 
@@ -241,6 +353,15 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
      * ja pronta nos pacotes de movimento.
      */
     private float actionYaw;
+
+    /**
+     * Se a acao em curso e a descida do sentar, e nao um golpe. Servidor apenas.
+     *
+     * <p>Existe para o {@link #setSitting(boolean)} saber o que pode cancelar ao levantar: a
+     * descida, sim — ela ficou sem sentido no instante em que ele deixou de sentar; um swing que
+     * estivesse rodando junto, nao.
+     */
+    private boolean sittingDownAction;
 
     /**
      * O que estava na mao antes de o martelo entrar, e se ele esta la agora. Servidor apenas: quem
@@ -269,6 +390,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     /** UUID of the player who activated this companion; null until it is activated. */
     private UUID ownerUUID;
 
+    /** Se ele esta se recompondo e por isso nao volta para o dono sozinho. Ver {@link #isRecovering()}. */
+    private boolean recovering;
+
     /**
      * The line this companion is currently waiting on an answer to, or null when it is not.
      * Deliberately absent from NBT: a line left hanging across a restart would be waiting on an
@@ -292,8 +416,11 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         super.defineSynchedData();
         this.entityData.define(DATA_SATIETY, SatietyState.MAX);
         this.entityData.define(DATA_CROUCH_POSE, false);
+        this.entityData.define(DATA_HOLD_POSE, false);
         this.entityData.define(DATA_ACTION_TICKS, 0);
         this.entityData.define(DATA_POSE_CHOREOGRAPHED, false);
+        this.entityData.define(DATA_SITTING, false);
+        this.entityData.define(DATA_DEFENDING, false);
     }
 
     @Override
@@ -302,18 +429,37 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         // Acima de tudo: uma caçada que cedesse a vez para o medo ou para o seguir o dono nao seria
         // uma caçada. O FloatGoal divide a prioridade sem conflito — ele so mexe no pulo.
         this.goalSelector.addGoal(0, new HuntGoal(this));
-        // O corpo a corpo com monstros esta desligado, e nao apagado. O Jester nao persegue nem bate
-        // em mob nenhum por conta propria: contra monstro ele so age quando o dono pede, e ai e o
-        // HelpStrike que responde, com o hit kill em area. O DefendGoal e o SwingAttackGoal ficam de
-        // pe porque a perseguicao volta mais para a frente, com animacoes proprias — quando voltar,
-        // e aqui que ela e religada.
-        //
-        // this.goalSelector.addGoal(0, new SwingAttackGoal(this));
+        // O corpo a corpo com monstros voltou, agora que o golpe pesado existe como animacao — mas
+        // so dentro do modo defensivo, que o dono liga com "Save me" e desliga com "Calm down". Fora
+        // dele o Jester continua sem perseguir nem bater em mob nenhum por conta propria; contra
+        // monstro quem responde e o HelpStrike, com o hit kill em area. A porta dos dois goals esta
+        // no canUse de cada um, e nao aqui: um goal registrado condicionalmente ficaria de fora pelo
+        // resto da vida da entidade, e o modo liga e desliga em jogo.
+        this.goalSelector.addGoal(0, new HeavyAttackGoal(this));
         // Fear outranks following and fetching: a scared companion runs first and catches up later.
         this.goalSelector.addGoal(1, new AvoidDangerGoal(this, 8.0F, 1.3D, 1.6D));
+        // Depois do medo e no mesmo nivel, de proposito: em prioridade igual quem foi registrado
+        // primeiro leva, entao um creeper chegando ainda levanta o Jester sentado. Acima de tudo o
+        // resto, que e o que "sentar" quer dizer — ele nao segue, nao busca item, nao vagueia.
+        this.goalSelector.addGoal(1, new SitGoal(this));
+        // No mesmo nivel do sentar e logo depois dele, porque e a mesma coisa: um Jester que nao sai
+        // do lugar. Aqui quem manda ficar nao e o dono, e a morte — ele acabou de renascer no
+        // spawnpoint e ainda esta se recompondo. Abaixo do medo e da caçada de proposito, e acima de
+        // tudo que anda: sem isto o tedio ou a curiosidade o tirariam de la no meio do minuto.
+        this.goalSelector.addGoal(1, new RecoverGoal(this));
+        // O chamado do "Come to me". Acima do follow e do approach porque foi pedido: enquanto ele
+        // esta indo, nao e a distancia nem o humor que decidem para onde.
+        //
+        // Construido aqui e guardado no campo, e nao o contrario: registerGoals roda de dentro do
+        // construtor da superclasse, antes de qualquer inicializador de campo desta classe, entao um
+        // `new ComeGoal(...)` na declaracao ainda seria nulo neste ponto.
+        this.comeGoal = new ComeGoal(this, 1.3D);
+        this.goalSelector.addGoal(2, this.comeGoal);
         // A happy companion closes in before the plain follow goal would ever bother.
-        this.goalSelector.addGoal(2, new ApproachOwnerGoal(this, 1.1D, 2.0F, 5.0F, HAPPY_APPROACH_COOLDOWN));
-        this.goalSelector.addGoal(3, new FollowOwnerGoal(this, 1.2D, 4.0F, 12.0F));
+        // Ele para a uma distancia de conversa, nao encostado: fechar ate 2 blocos a cada 6s punha
+        // o companion dentro do jogador toda vez que a felicidade estava alta.
+        this.goalSelector.addGoal(2, new ApproachOwnerGoal(this, 1.1D, 3.5F, 7.0F, HAPPY_APPROACH_COOLDOWN));
+        this.goalSelector.addGoal(3, new FollowOwnerGoal(this, 1.2D, 5.0F));
         this.goalSelector.addGoal(4, new PickupItemGoal(this, 1.0D));
         // Curiosity outranks both kinds of wandering: it has somewhere in mind, they do not.
         this.goalSelector.addGoal(5, new InvestigateGoal(this, 1.0D, 8, 200, 40));
@@ -326,9 +472,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 
-        // Desligado junto com o SwingAttackGoal: sem golpe comum, apontar alvo so faria o Jester
-        // encarar monstros que ele nao vai atacar.
-        // this.targetSelector.addGoal(0, new DefendGoal(this));
+        // Religado junto com o HeavyAttackGoal, e com a mesma porta: fora do modo defensivo o
+        // threat() devolve nulo e nenhum monstro vira alvo.
+        this.targetSelector.addGoal(0, new DefendGoal(this));
     }
 
     /**
@@ -353,6 +499,31 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     /** Binds this companion to a player. Pass null to unbind it. */
     public void setOwner(UUID ownerUUID) {
         this.ownerUUID = ownerUUID;
+    }
+
+    /**
+     * Se o Jester esta se recompondo — vivo, mas ainda sem condicao de voltar para o dono.
+     *
+     * <p>Enquanto isto esta ligado ele <b>nao segue e nao teleporta</b>: os goals que andam ate o
+     * dono passam a tratar o dono como ausente ({@code MoveToOwnerGoal#availableOwner()}) e o
+     * {@link DimensionRecall} nao o arrasta para a dimensao dele.
+     *
+     * <p>Quem liga e o {@code JesterRevival}, no minuto entre o Jester morrer e voltar para o lado
+     * do dono. Enquanto isso ele tambem nao sai andando do spawnpoint, o que e trabalho do
+     * {@link RecoverGoal} — a flag sozinha so tira o dono de vista, nao segura os pes.
+     *
+     * <p><b>Salva em NBT</b>, ao contrario do resto do que a acao guarda. A espera e contada no
+     * dono e nao morre com o logout dele; se ela sobrevive e a flag nao, um relog no meio do minuto
+     * devolveria um Jester livre para teleportar antes da hora — e a espera, que e a mecanica,
+     * deixaria de existir justamente para quem saiu e voltou.
+     */
+    public boolean isRecovering() {
+        return this.recovering;
+    }
+
+    /** Liga ou desliga o estado "se recompondo". Servidor apenas. */
+    public void setRecovering(boolean recovering) {
+        this.recovering = recovering;
     }
 
     /**
@@ -469,14 +640,6 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
      */
     public RecentLines getRecentLines() {
         return this.recentLines;
-    }
-
-    /**
-     * The idle body sounds this companion makes on its own. Kept per companion because the group
-     * cooldowns are its own; nothing here is persisted.
-     */
-    public IdleSounds getIdleSounds() {
-        return this.idleSounds;
     }
 
     /**
@@ -683,7 +846,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             // Refusing has to look like something. The food line is on a thirty-second cooldown, so
             // a second helping is answered in silence, and without particles the player could not
             // tell a refusal from a line that was simply swallowed.
-            this.showGiftParticles(ParticleTypes.SMOKE);
+            this.showGiftParticles(ModParticles.STAR.get());
             this.foodSpeech.onRefusedFull();
             return false;
         }
@@ -765,8 +928,8 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     /** The only feedback the player gets: particles saying how the gift went down. */
     private void showGiftReaction(GiftReaction reaction) {
         this.showGiftParticles(reaction.isPositive()
-                ? ParticleTypes.HAPPY_VILLAGER
-                : reaction.isNegative() ? ParticleTypes.ANGRY_VILLAGER : ParticleTypes.SMOKE);
+                ? ModParticles.HEART.get()
+                : reaction.isNegative() ? ModParticles.ANGRY.get() : ModParticles.STAR.get());
     }
 
     /** The puff itself, so a refusal with no reaction behind it can still raise one. */
@@ -791,6 +954,11 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             // E o terceiro leitor do mesmo golpe: a memoria move o humor, a fala comenta, e este
             // devolve a pancada. Separados porque cada um tem a sua propria regra de quando cala.
             this.retaliation.onHurt(source);
+            // E o quarto: uma pancada tira ele do chao. A caçada e o medo passam por cima do
+            // SitGoal, entao um Jester que continuasse "sentado" sairia atras de quem bateu nele
+            // deslizando na pose sentada. Levantar aqui e tambem a leitura certa da cena — a ordem
+            // era esperar, e o que interrompeu a espera nao foi ele.
+            setSitting(false);
         }
         return hurt;
     }
@@ -838,6 +1006,15 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             tag.putBoolean(TAG_HOLDING_HAMMER, true);
             tag.put(TAG_STASHED_ITEM, this.stashedItem.save(new CompoundTag()));
         }
+
+        // As duas ordens do menu de perguntas sobrevivem ao save, ao contrario de tudo que a
+        // animacao guarda: elas sao o que o dono pediu, nao o que esta acontecendo agora.
+        tag.putBoolean(TAG_SITTING, isSitting());
+        tag.putBoolean(TAG_DEFENDING, isDefending());
+
+        // A recomposicao e contada no dono, que pode deslogar no meio dela: sem esta tag, o Jester
+        // voltaria do reload livre para teleportar antes da hora.
+        tag.putBoolean(TAG_RECOVERING, this.recovering);
     }
 
     @Override
@@ -869,6 +1046,12 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.stashedItem = this.holdingHammer
                 ? ItemStack.of(tag.getCompound(TAG_STASHED_ITEM))
                 : ItemStack.EMPTY;
+
+        // Um mundo salvo antes destas ordens existirem nao tem as tags, e getBoolean devolve false:
+        // um Jester de pe e fora do modo defensivo, que e onde todo mundo comeca.
+        this.entityData.set(DATA_SITTING, tag.getBoolean(TAG_SITTING));
+        this.entityData.set(DATA_DEFENDING, tag.getBoolean(TAG_DEFENDING));
+        this.recovering = tag.getBoolean(TAG_RECOVERING);
     }
 
     public ItemStack getHeldItem() {
@@ -877,6 +1060,20 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
 
     public void setHeldItem(ItemStack stack) {
         this.setItemSlot(EquipmentSlot.MAINHAND, stack);
+    }
+
+    /**
+     * Ele nao larga no chao o que esta segurando quando morre.
+     *
+     * <p>O padrao do vanilla e 8,5% por slot quando quem matou foi um jogador, e com o renascimento
+     * isso deixaria de ser um drop e passaria a ser <b>duplicacao</b>: o Jester volta do NBT
+     * capturado antes da morte, ou seja, de mao cheia — e o mesmo item ainda estaria no chao onde
+     * ele caiu. Zero aqui e a leitura certa das duas pontas: o que e dele continua sendo dele, e
+     * atras dele nao fica copia de nada.
+     */
+    @Override
+    protected float getEquipmentDropChance(EquipmentSlot slot) {
+        return 0.0F;
     }
 
     /**
@@ -911,6 +1108,25 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         controllers.add(new AnimationController<>(this, SWING_CONTROLLER, 0,
                 state -> PlayState.STOP)
                 .triggerableAnim(SWING_TRIGGER, SWING));
+
+        // A descida ate o chao e o golpe pesado, cada um no seu controller: o sentar na velocidade em
+        // que foi animado, o golpe pesado encurtado pelo HEAVY_SWING_SPEED. Registrados por ultimo de
+        // proposito: os dois coreografam o boneco inteiro, e quem escreve um bone por ultimo e quem
+        // manda nele.
+        controllers.add(new AnimationController<>(this, SIT_CONTROLLER, 0,
+                state -> PlayState.STOP)
+                .triggerableAnim(SIT_TRIGGER, SITTING));
+
+        controllers.add(new AnimationController<>(this, HEAVY_SWING_CONTROLLER, 0,
+                state -> PlayState.STOP)
+                .setAnimationSpeed(HEAVY_SWING_SPEED)
+                .triggerableAnim(HEAVY_SWING_TRIGGER, HEAVY_SWING));
+
+        // A performance, no mesmo molde e depois de todos: ela coreografa o boneco inteiro e tem de
+        // mandar em todos os bones enquanto roda.
+        controllers.add(new AnimationController<>(this, PERFORMANCE_CONTROLLER, 0,
+                state -> PlayState.STOP)
+                .triggerableAnim(PERFORMANCE_TRIGGER, PERFORMANCE));
     }
 
     /**
@@ -924,25 +1140,72 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         triggerAnim(ACTION_CONTROLLER, HITKILL_TRIGGER);
         this.actionYaw = this.getYRot();
         this.entityData.set(DATA_ACTION_TICKS, HITKILL_TICKS);
+        this.sittingDownAction = false;
         this.entityData.set(DATA_POSE_CHOREOGRAPHED, true);
         this.drawHammer();
     }
 
     /**
-     * Dispara o swing: o golpe comum, o que ele da em qualquer coisa que nao seja o dono. Servidor
-     * apenas, como a hitkill — o triggerAnim sincroniza para os clientes.
+     * Dispara o swing curto. Servidor apenas, como a hitkill — o triggerAnim sincroniza para os
+     * clientes.
      *
-     * <p>Passa pela mesma trava de acao da hitkill, e e dali que sai o "um golpe por vez": enquanto
-     * o contador nao zera o {@code isPerformingAction} responde verdadeiro, o goal nao comeca outro
-     * swing e o Jester fica parado no lugar em que golpeou. O martelo entra na mao aqui e volta
-     * sozinho para o inventario dele quando a animacao acaba.
+     * <p>Nenhum comportamento chama isto: quem ataca no modo defensivo e o {@link #playHeavySwing()}.
+     * Sobra como o unico jeito de ver a animacao curta, pelo comando de debug, e por isso ainda
+     * passa pela trava de acao e pelo martelo na mao — quem a olha quer ve-la como ela sairia no
+     * jogo, e nao um braco se mexendo com a mao vazia.
      */
     public void playSwing() {
         triggerAnim(SWING_CONTROLLER, SWING_TRIGGER);
         this.actionYaw = this.getYRot();
         this.entityData.set(DATA_ACTION_TICKS, SWING_TICKS);
+        this.sittingDownAction = false;
         this.entityData.set(DATA_POSE_CHOREOGRAPHED, false);
         this.drawHammer();
+    }
+
+    /**
+     * Dispara o golpe pesado: o ataque do modo defensivo. Servidor apenas.
+     *
+     * <p>Coreografa o boneco inteiro, ao contrario do swing curto — a animacao escreve cabeca,
+     * corpo, bracos e pernas — entao entra com {@code POSE_CHOREOGRAPHED} ligado, como a hitkill,
+     * para o renderer largar a cabeca em vez de brigar com ela pelo mesmo bone.
+     */
+    public void playHeavySwing() {
+        triggerAnim(HEAVY_SWING_CONTROLLER, HEAVY_SWING_TRIGGER);
+        this.actionYaw = this.getYRot();
+        this.entityData.set(DATA_ACTION_TICKS, HEAVY_SWING_TICKS);
+        this.sittingDownAction = false;
+        this.entityData.set(DATA_POSE_CHOREOGRAPHED, true);
+        this.drawHammer();
+    }
+
+    /**
+     * Toca a performance uma vez. Servidor apenas, como as outras.
+     *
+     * <p>Sem martelo na mao: fazer um numero nao e golpear. Coreografada, entao o renderer larga a
+     * cabeca e a pose de hold sai de cena pelos cinco segundos — a animacao ja escreve os dois
+     * bracos e um item levantado por cima dela sairia do lugar.
+     */
+    public void playPerformance() {
+        triggerAnim(PERFORMANCE_CONTROLLER, PERFORMANCE_TRIGGER);
+        this.actionYaw = this.getYRot();
+        this.entityData.set(DATA_ACTION_TICKS, PERFORMANCE_TICKS);
+        this.sittingDownAction = false;
+        this.entityData.set(DATA_POSE_CHOREOGRAPHED, true);
+    }
+
+    /**
+     * Toca a descida ate o chao e trava o passo enquanto ela roda.
+     *
+     * <p>Sem martelo na mao: sentar nao e um golpe. Coreografada, como a hitkill — a animacao leva
+     * o corpo inteiro, cabeca inclusive.
+     */
+    private void playSitDown() {
+        triggerAnim(SIT_CONTROLLER, SIT_TRIGGER);
+        this.actionYaw = this.getYRot();
+        this.entityData.set(DATA_ACTION_TICKS, SITTING_TICKS);
+        this.sittingDownAction = true;
+        this.entityData.set(DATA_POSE_CHOREOGRAPHED, true);
     }
 
     /**
@@ -983,7 +1246,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return this.retaliation;
     }
 
-    /** O pedido de ajuda, para quem estiver segurando o botao que o dispara. */
+    /** O ataque especial, para o efeito do "Save me" que o dispara. */
     public HelpStrike getHelpStrike() {
         return this.helpStrike;
     }
@@ -998,17 +1261,17 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
      * duracao, entao acelerar a animacao adianta o dano na mesma proporcao.
      */
     public static int hitKillHitTicks() {
-        return scaledTicks(HITKILL_HIT_SECONDS);
+        return scaledTicks(HITKILL_HIT_SECONDS, HITKILL_SPEED);
     }
 
-    /** Quanto dura o swing, em ticks. Nenhum outro ataque comeca antes disso acabar. */
-    public static int swingTicks() {
-        return SWING_TICKS;
+    /** Quanto dura o golpe pesado, em ticks. Mesma conta do swing: ele toca na velocidade animada. */
+    public static int heavySwingTicks() {
+        return HEAVY_SWING_TICKS;
     }
 
-    /** Ticks entre o inicio do swing e o frame em que o martelo chega no alvo. */
-    public static int swingHitTicks() {
-        return net.minecraft.util.Mth.ceil(SWING_HIT_SECONDS * 20.0D);
+    /** Ticks entre o inicio do golpe pesado e o frame em que o martelo chega no alvo. */
+    public static int heavySwingHitTicks() {
+        return scaledTicks(HEAVY_SWING_HIT_SECONDS, HEAVY_SWING_SPEED);
     }
 
     public boolean isPerformingAction() {
@@ -1050,6 +1313,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         }
 
         this.entityData.set(DATA_ACTION_TICKS, remaining - 1);
+        if (remaining == 1) {
+            this.sittingDownAction = false;
+        }
         this.getNavigation().stop();
         this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
     }
@@ -1065,6 +1331,17 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     private PlayState mainController(AnimationState<CompanionEntity> state) {
+        // Sentado e parado nao ha o que decidir: nem agachar, nem balancar de pe. O idle sentado e a
+        // unica coisa que toca, e a descida ate ele vem do SIT_CONTROLLER por cima.
+        //
+        // O "e parado" nao e detalhe. O medo e a caçada estao acima do SitGoal e movem o Jester com
+        // a ordem ainda de pe — sem esta condicao ele fugiria de um creeper deslizando sentado. Fora
+        // do lugar, ele anda como qualquer um; parando de novo, volta a sentar sem nada mais fazer.
+        if (isSitting() && !state.isMoving()) {
+            this.wasCrouchPose = isCrouchPose();
+            return state.setAndContinue(IDLE_SITTING);
+        }
+
         boolean crouching = isCrouchPose();
 
         // Agachar e levantar sao secos; trocar de idle para walk ja agachado nao. O transitionLength
@@ -1080,6 +1357,96 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return state.setAndContinue(crouching ? CROUCH_IDLE : BOB);
     }
 
+    /** Se o Jester esta sentado esperando. Lido nos dois lados. */
+    public boolean isSitting() {
+        return this.entityData.get(DATA_SITTING);
+    }
+
+    /**
+     * Manda o Jester sentar ou levantar. Servidor apenas.
+     *
+     * <p>Sentar dispara a animacao de descer, que trava o passo pelo tempo dela; levantar so devolve
+     * o controle e o blend normal leva o boneco de volta ao idle de pe. Chamar com o valor que ja
+     * esta ligado nao faz nada: pedir <i>"Sit down"</i> a um Jester ja sentado tem que soar como a
+     * corrente escrita — <i>"Still sitting."</i> — e nao fazer ele sentar de novo.
+     */
+    public void setSitting(boolean sitting) {
+        if (sitting == isSitting()) {
+            return;
+        }
+
+        this.entityData.set(DATA_SITTING, sitting);
+        if (sitting) {
+            // Sentar contraria o chamado, entao o chamado morre aqui. Guardado, ele ficaria parado
+            // com o prazo congelado (o SitGoal segura o movimento) e dispararia quando levantasse.
+            this.comeGoal.cancelSummon();
+            playSitDown();
+        } else {
+            cancelSitDownAction();
+        }
+        this.getNavigation().stop();
+    }
+
+    /**
+     * Corta a descida do sentar se ela ainda estiver rodando quando ele levanta.
+     *
+     * <p>Sentar e, no tick seguinte, apanhar ou ouvir <i>"Come to me"</i> deixaria o Jester de pe com
+     * a trava da acao ligada pelos ~29 ticks restantes: {@code travel} zerado e as tres rotacoes
+     * presas no {@code actionYaw}. Ele ficaria plantado olhando para o lado errado enquanto o creeper
+     * chega. Nada disso faz sentido depois que ele deixou de sentar, entao o contador, a pose
+     * coreografada e a propria animacao saem juntos.
+     *
+     * <p>So mexe se a acao em curso for mesmo a descida — um golpe que estivesse rodando ao mesmo
+     * tempo continua o seu tempo normal.
+     */
+    private void cancelSitDownAction() {
+        if (!this.sittingDownAction) {
+            return;
+        }
+
+        this.sittingDownAction = false;
+        this.entityData.set(DATA_ACTION_TICKS, 0);
+        this.entityData.set(DATA_POSE_CHOREOGRAPHED, false);
+        stopTriggeredAnimation(SIT_CONTROLLER, SIT_TRIGGER);
+    }
+
+    /**
+     * Manda o Jester vir ate o dono. Servidor apenas.
+     *
+     * <p>Levanta quem estiver sentado: um Jester que respondesse <i>"Coming."</i> e ficasse no chao
+     * seria pior do que nao ter o efeito. E a unica <em>ordem</em> que desfaz o sentar; as outras
+     * saidas nao sao ordens, e sim coisas acontecendo com ele — apanhar, ou ter um alvo para
+     * revidar. Sozinho ele nunca levanta.
+     */
+    public void summonToOwner() {
+        setSitting(false);
+        this.comeGoal.summon();
+    }
+
+    /** Se ha um chamado em curso. Para o comando de debug dizer o que aconteceu. */
+    public boolean isSummoned() {
+        return this.comeGoal.isSummoned();
+    }
+
+    /** Se o modo defensivo esta ligado. Lido nos dois lados. */
+    public boolean isDefending() {
+        return this.entityData.get(DATA_DEFENDING);
+    }
+
+    /**
+     * Liga ou desliga o modo defensivo. Servidor apenas.
+     *
+     * <p>Desligar solta o alvo na hora, em vez de deixar o golpe em curso terminar a briga: quem
+     * pediu <i>"Calm down"</i> quer o Jester parado agora, e um ultimo martelo depois do pedido
+     * leria como o comando ter sido ignorado.
+     */
+    public void setDefending(boolean defending) {
+        this.entityData.set(DATA_DEFENDING, defending);
+        if (!defending) {
+            this.setTarget(null);
+        }
+    }
+
     /** Whether the crouch pose is being held. Lido nos dois lados. */
     public boolean isCrouchPose() {
         return this.entityData.get(DATA_CROUCH_POSE);
@@ -1092,6 +1459,24 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
      */
     public boolean isCrouchForced() {
         return this.crouchForced;
+    }
+
+    /**
+     * Se a pose de hold esta presa pelo comando de debug. Lido nos dois lados.
+     *
+     * <p>Prender aqui so decide se o braco levanta com a mao vazia. Nao passa por cima de nada: as
+     * animacoes que mandam no braco direito continuam tirando a pose de cena, que e o ponto de poder
+     * deixa-la ligada enquanto se dispara uma delas.
+     */
+    public boolean isHoldPoseForced() {
+        return this.entityData.get(DATA_HOLD_POSE);
+    }
+
+    /** Liga/desliga a pose de hold de debug e devolve o estado novo. Servidor apenas. */
+    public boolean toggleHoldPose() {
+        boolean next = !isHoldPoseForced();
+        this.entityData.set(DATA_HOLD_POSE, next);
+        return next;
     }
 
     /** Liga/desliga a pose de crouch de debug e devolve o estado novo. Servidor apenas. */

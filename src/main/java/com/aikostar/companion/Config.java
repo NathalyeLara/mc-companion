@@ -320,19 +320,21 @@ public class Config {
                 .comment("Minimum gap between two hums")
                 .defineInRange("hummingCooldownMinutes", 2, 0, 600);
         BELL_VOLUME = BUILDER
-                .comment("Bell volume; also sets how far it carries, with 1.0 worth about 16 blocks")
+                .comment("Bell volume, 1.0 being the loudest. The files are all normalised to the same loudness,",
+                        "so these five numbers are the whole balance between the groups. Volume below 1.0",
+                        "makes a sound quieter but does not shorten its 16 block range.")
                 .defineInRange("bellVolume", 1.0D, 0.0D, 1.0D);
         SIGH_VOLUME = BUILDER
-                .comment("Sigh volume; about 8 blocks")
-                .defineInRange("sighVolume", 0.5D, 0.0D, 1.0D);
+                .comment("Sigh volume")
+                .defineInRange("sighVolume", 0.26D, 0.0D, 1.0D);
         BREATHING_VOLUME = BUILDER
-                .comment("Breathing volume; about 3 blocks")
-                .defineInRange("breathingVolume", 0.2D, 0.0D, 1.0D);
+                .comment("Breathing volume. Kept low: it is a close, intimate sound and he is often nearby.")
+                .defineInRange("breathingVolume", 0.09D, 0.0D, 1.0D);
         WHISTLING_VOLUME = BUILDER
-                .comment("Whistling volume; about 13 blocks")
+                .comment("Whistling volume")
                 .defineInRange("whistlingVolume", 0.8D, 0.0D, 1.0D);
         HUMMING_VOLUME = BUILDER
-                .comment("Humming volume; about 13 blocks")
+                .comment("Humming volume")
                 .defineInRange("hummingVolume", 0.8D, 0.0D, 1.0D);
         BUILDER.pop();
 
@@ -464,8 +466,8 @@ public class Config {
     public static int whistlingCooldownTicks = 2 * TICKS_PER_MINUTE;
     public static int hummingCooldownTicks = 2 * TICKS_PER_MINUTE;
     public static float bellVolume = 1.0F;
-    public static float sighVolume = 0.5F;
-    public static float breathingVolume = 0.2F;
+    public static float sighVolume = 0.26F;
+    public static float breathingVolume = 0.09F;
     public static float whistlingVolume = 0.8F;
     public static float hummingVolume = 0.8F;
 

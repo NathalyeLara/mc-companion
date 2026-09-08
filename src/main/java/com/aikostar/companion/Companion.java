@@ -5,6 +5,7 @@ import com.aikostar.companion.network.ModNetwork;
 import com.aikostar.companion.registry.ModCreativeTabs;
 import com.aikostar.companion.registry.ModEntities;
 import com.aikostar.companion.registry.ModItems;
+import com.aikostar.companion.registry.ModParticles;
 import com.aikostar.companion.registry.ModSounds;
 import com.aikostar.companion.speech.SpeechPools;
 import com.mojang.logging.LogUtils;
@@ -33,6 +34,7 @@ public class Companion {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
+        ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
         MinecraftForge.EVENT_BUS.register(this);

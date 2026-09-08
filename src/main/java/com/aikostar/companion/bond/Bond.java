@@ -1,6 +1,7 @@
 package com.aikostar.companion.bond;
 
 import com.aikostar.companion.Companion;
+import com.aikostar.companion.bind.JesterBind;
 import com.aikostar.companion.network.BondPacket;
 import com.aikostar.companion.network.ModNetwork;
 import net.minecraft.nbt.CompoundTag;
@@ -134,7 +135,8 @@ public final class Bond {
      * after a relog, which is the kind of bug nobody manages to reproduce.
      */
     public static void sync(ServerPlayer player) {
-        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BondPacket(get(player)));
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new BondPacket(get(player), JesterBind.isBound(player)));
     }
 
     /**

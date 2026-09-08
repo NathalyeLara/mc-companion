@@ -17,6 +17,8 @@ import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
 import com.aikostar.companion.preference.PreferenceLog;
 import com.aikostar.companion.qna.QnaChains;
+import com.aikostar.companion.qna.QnaEffect;
+import com.aikostar.companion.qna.QnaEffects;
 import com.aikostar.companion.qna.QnaQuestion;
 import com.aikostar.companion.qna.QnaResponse;
 import com.aikostar.companion.satiety.SatietyStage;
@@ -105,7 +107,11 @@ public class CompanionCommand {
                         .then(Commands.literal("hitkill")
                                 .executes(CompanionCommand::debugHitKill))
                         .then(Commands.literal("swing")
-                                .executes(CompanionCommand::debugSwing)))
+                                .executes(CompanionCommand::debugSwing))
+                        .then(Commands.literal("performance")
+                                .executes(CompanionCommand::debugPerformance))
+                        .then(Commands.literal("hold")
+                                .executes(CompanionCommand::debugHold)))
                 .then(Commands.literal("say")
                         .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
                         .then(Commands.argument("pool", StringArgumentType.word())
@@ -321,8 +327,20 @@ public class CompanionCommand {
             Bond.add(player, QnaResponse.QUESTION_GAIN);
         }
 
+        // Depois da fala, e nao no lugar dela: o efeito acompanha a resposta, e vale em qualquer
+        // ponto da corrente. Este e o mesmo ponto de engate que a tela vai usar.
+        boolean changed = QnaEffects.apply(companion, player, question.getEffect());
+        if (question.getEffect() != QnaEffect.NONE) {
+            String outcome = changed ? "applied" : "already in that state";
+            context.getSource().sendSuccess(
+                    () -> Component.literal("effect " + question.getEffect().name() + ": " + outcome)
+                            .withStyle(ChatFormatting.DARK_GRAY), false);
+        }
+
+        // Sem o "no bond" a leitura mentiria nas tres ordens, que respondem pelo tier e nao pagam.
+        String gain = response.givesBond() ? " (+" + QnaResponse.QUESTION_GAIN + " bond)" : " (no bond)";
         String source = index == 0
-                ? "tier " + BondTier.of(bond).name() + " (+" + QnaResponse.QUESTION_GAIN + " bond)"
+                ? "tier " + BondTier.of(bond).name() + gain
                 : "chain index " + index;
         context.getSource().sendSuccess(
                 () -> Component.literal("bond " + bond + " - " + source).withStyle(ChatFormatting.DARK_GRAY),
@@ -596,6 +614,61 @@ public class CompanionCommand {
         companion.playSwing();
         context.getSource().sendSuccess(() -> Component.literal("Swing animation triggered")
                 .withStyle(ChatFormatting.GREEN), false);
+        return 1;
+    }
+
+    /**
+     * Toca a performance uma vez. Nao alterna: cada execucao redispara do inicio.
+     *
+     * <p>Por enquanto e o unico jeito de ve-la — nada no comportamento do Jester a dispara ainda.
+     */
+    private static int debugPerformance(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can pose a companion."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        companion.playPerformance();
+        context.getSource().sendSuccess(() -> Component.literal("Performance animation triggered")
+                .withStyle(ChatFormatting.GREEN), false);
+        return 1;
+    }
+
+    /**
+     * Segura a pose de hold com a mao vazia, para conferir os 20 graus do braco sem ter que dar um
+     * item ao Jester primeiro. Alterna, como o crouch.
+     *
+     * <p>Nao passa por cima das animacoes: com a pose presa, disparar swing, hitkill, golpe pesado,
+     * performance ou sentar continua tirando o braco de cena — que e justamente o que este comando
+     * serve para conferir.
+     */
+    private static int debugHold(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        ServerPlayer player;
+        try {
+            player = context.getSource().getPlayerOrException();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            context.getSource().sendFailure(Component.literal("Only players can pose a companion."));
+            return 0;
+        }
+
+        CompanionEntity companion = findCompanion(player);
+        if (companion == null) {
+            context.getSource().sendFailure(Component.literal("No companion nearby."));
+            return 0;
+        }
+
+        boolean on = companion.toggleHoldPose();
+        context.getSource().sendSuccess(() -> Component.literal("Hold pose " + (on ? "on" : "off"))
+                .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
         return 1;
     }
 

@@ -53,7 +53,9 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
         return ANIMATION;
     }
 
-    // A cabeca so acompanha o olhar se rotacionarmos o bone manualmente; as animacoes nao mexem nela.
+    // A cabeca so acompanha o olhar se rotacionarmos o bone manualmente. O olhar entra por cima do
+    // que a animacao tiver escrito nela — em toda pose menos a sentada, que e a unica em que a
+    // cabeca fica sendo so a animacao; o porque esta no applyHeadTracking.
     @Override
     public void setCustomAnimations(CompanionEntity animatable, long instanceId,
                                     AnimationState<CompanionEntity> animationState) {
@@ -68,14 +70,39 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
     }
 
     private void applyPose(CompanionEntity animatable, AnimationState<CompanionEntity> animationState) {
-        // Durante a hitkill a pose inteira sai de cena. Ela e feita de atribuicoes e somas por cima
-        // do que o controller escreveu, e as duas brigam com uma animacao que ja coreografa cabeca e
-        // bracos: a cabeca ficaria presa ao olhar em vez de acompanhar o golpe, e o braco direito
-        // sairia 20 graus fora do lugar so por haver um item na mao.
+        // Durante uma animacao coreografada — hitkill, golpe pesado, a descida do sentar e a
+        // performance — a pose inteira sai de cena. Ela e feita de somas por cima do que o controller
+        // escreveu, e elas brigam com uma animacao que ja coreografa cabeca e bracos: a cabeca
+        // ficaria presa ao olhar em vez de acompanhar o movimento, e o braco direito sairia 20 graus
+        // fora do lugar so por haver um item na mao.
         //
         // O swing nao entra nessa conta. Ele escreve so o braco direito, entao a cabeca continua
         // seguindo o olhar; quem sai de cena e apenas a pose de hold, no isSwinging mais abaixo.
         if (animatable.isPoseChoreographed()) {
+            return;
+        }
+
+        applyHeadTracking(animatable, animationState);
+        applyHoldPose(animatable, animationState);
+    }
+
+    /**
+     * Faz a cabeca acompanhar o olhar, por cima do que a animacao escreveu.
+     *
+     * <p><b>Sentado nao acompanha nada.</b> Ficar parado esperando e a unica pose em que o Jester
+     * nao olha para os lados: quem mandou sentar mandou tambem parar de reagir a quem passa, e uma
+     * cabeca que continuasse girando atras do dono desmentiria a ordem — ele estaria sentado mas
+     * ainda claramente a espera de um motivo para levantar. A cabeca fica sendo so os keyframes do
+     * idle sentado, que ja a movem sozinhos.
+     *
+     * <p>Vale <em>parado</em>, nao "com a ordem dada": o medo e a caçada passam por cima do
+     * SitGoal e movem o Jester com a ordem ainda de pe, e ali quem toca e a walk — mesma condicao
+     * que o controller principal usa para escolher entre uma e outra, e travar a cabeca fugindo de
+     * um creeper seria um bug e nao a ordem sendo obedecida.
+     */
+    private void applyHeadTracking(CompanionEntity animatable,
+                                   AnimationState<CompanionEntity> animationState) {
+        if (animatable.isSitting() && !animationState.isMoving()) {
             return;
         }
 
@@ -91,23 +118,61 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
         float yaw = Mth.clamp(Mth.wrapDegrees(data.netHeadYaw()), -MAX_HEAD_YAW, MAX_HEAD_YAW);
         float pitch = Mth.clamp(Mth.wrapDegrees(data.headPitch()), -MAX_HEAD_PITCH, MAX_HEAD_PITCH);
 
-        // Atribuicao absoluta, nunca soma: nenhuma animacao mexe na rotacao da cabeca, entao somar
-        // dependeria do reset do GeckoLib ter rodado — e clearPoseMarkers() so garante isso para o
-        // frame seguinte. Absoluto e correto em qualquer caso.
+        // Soma, e nao atribuicao. Antes era absoluto, com a justificativa de que nenhuma animacao
+        // mexia na rotacao da cabeca — o que era verdade e deixou de ser: o idle sentado tem quinze
+        // keyframes de rotacao na cabeca, mais do que em qualquer outro bone dele, e um absoluto
+        // aqui jogava os quinze fora todo frame. O Jester sentado ficava com a cabeca morta, presa
+        // ao olhar, enquanto o resto do corpo respirava.
+        //
+        // Somar e seguro pelo mesmo motivo que ja vale para o braco direito logo abaixo: o
+        // AnimationProcessor devolve ao repouso, dentro do proprio tickAnimation, todo bone que a
+        // animacao nao escreveu. Entao o valor de partida aqui e o da animacao quando existe uma, e
+        // zero quando nao existe — nos dois casos a soma da o resultado certo, e clearPoseMarkers()
+        // impede que ela se acumule de um frame para o outro.
         //
         // Nao ha rotacao de pai para descontar aqui. A head pende do waist, e o swing gira o waist —
         // mas so em Y, e yaw de pai com yaw de filho apenas soma: a cabeca acompanha o giro do tronco
         // por cima do olhar, que e o que se espera de um golpe. O caso ruim seria um pai com pitch:
         // o renderer monta cada bone como Rz*Ry*Rx e o pai multiplica antes, entao o yaw da cabeca
         // passaria a girar no plano inclinado do pai e desfazer isso pediria inversao de matriz.
-        head.setRotX(pitch * Mth.DEG_TO_RAD);
-        head.setRotY(yaw * Mth.DEG_TO_RAD);
+        head.setRotX(head.getRotX() + pitch * Mth.DEG_TO_RAD);
+        head.setRotY(head.getRotY() + yaw * Mth.DEG_TO_RAD);
+    }
+
+    /**
+     * Levanta o braco direito enquanto ha um item na mao — ou enquanto o comando de debug segura a
+     * pose, que e a unica forma de ve-la com a mao vazia.
+     *
+     * <p><b>Sentado nao levanta.</b> As duas animacoes de sentar escrevem os dois bracos, e a
+     * descida ate o chao passa por poses em que o braco ja esta perto do corpo: os 20 graus somados
+     * por cima abriam o cotovelo no meio dela e deixavam o braco fora do lugar no idle sentado
+     * inteiro. Mesma condicao que o {@link #applyHeadTracking} e o controller principal usam —
+     * <em>sentado e parado</em> — porque o medo e a caçada movem o Jester com a ordem ainda de pe, e
+     * ali quem toca e a walk, que aceita a pose como qualquer outra animacao de pe.
+     *
+     * <p>A hitkill, o golpe pesado, a performance e a descida do sentar nao entram aqui: as quatro
+     * saem antes, no {@code isPoseChoreographed} do {@link #applyPose}, onde a pose inteira — cabeca
+     * inclusive — larga o controle. O swing sai no {@code isSwinging} logo abaixo.
+     */
+    private void applyHoldPose(CompanionEntity animatable,
+                               AnimationState<CompanionEntity> animationState) {
+        if (animatable.isSitting() && !animationState.isMoving()) {
+            return;
+        }
+
+        if (isSwinging(animatable)) {
+            return;
+        }
+
+        if (animatable.getHeldItem().isEmpty() && !animatable.isHoldPoseForced()) {
+            return;
+        }
 
         CoreGeoBone rightArm = getAnimationProcessor().getBone("right_arm");
 
         // Somar e seguro neste canal: toda animacao do companion escreve a rotacao dos bracos inteira
         // a cada frame, entao o valor de partida ja vem recalculado do zero e a soma nao acumula.
-        if (rightArm != null && !animatable.getHeldItem().isEmpty() && !isSwinging(animatable)) {
+        if (rightArm != null) {
             rightArm.setRotX(rightArm.getRotX() + HOLD_ARM_PITCH * Mth.DEG_TO_RAD);
         }
     }
@@ -120,8 +185,9 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
      * desce menos do que a animacao pede. Durante o golpe o braco direito e so a animacao, do
      * primeiro ao ultimo frame; a pose volta inteira quando o contador zera.
      *
-     * <p>A hitkill nao entra aqui porque ja sai antes, no {@code isPoseChoreographed} do
-     * {@link #applyPose}: la a pose inteira — cabeca inclusive — larga o controle.
+     * <p>As animacoes coreografadas nao entram aqui porque ja saem antes, no
+     * {@code isPoseChoreographed} do {@link #applyPose}: la a pose inteira — cabeca inclusive —
+     * larga o controle.
      */
     private boolean isSwinging(CompanionEntity animatable) {
         return animatable.actionTicksRemaining() > 0 && !animatable.isPoseChoreographed();

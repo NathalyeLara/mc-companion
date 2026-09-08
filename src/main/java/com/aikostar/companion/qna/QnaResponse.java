@@ -19,7 +19,8 @@ import org.slf4j.Logger;
  * written blocks a question answers out of, and what happens when the player keeps asking.
  *
  * @param line       the line to speak, already chosen
- * @param givesBond  true only for the first answer of a chain, which is the {@code +1}
+ * @param givesBond  true only for the first answer of a chain of a question that pays at all —
+ *                   see {@link QnaQuestion#givesBond()}, which leaves the three orders out
  */
 public record QnaResponse(String line, boolean givesBond) {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -73,7 +74,7 @@ public record QnaResponse(String line, boolean givesBond) {
                 LOGGER.warn("Q&A entry '{}' has no lines in tier {} - staying silent", question.getId(), tier);
                 return null;
             }
-            return new QnaResponse(pick(companion, question, answers), true);
+            return new QnaResponse(pick(companion, question, answers), question.givesBond());
         }
 
         // index 1 is the first rung of the chain, hence the shift.

@@ -225,7 +225,7 @@ public class Retaliation {
 
     /**
      * Solta confete em cima de quem vai levar o golpe. O estouro em si mora no {@link Confetti}: o
-     * pedido de ajuda usa o mesmo papel picado nos monstros que derruba, e as cores sao a assinatura
+     * ataque especial usa o mesmo papel picado nos monstros que derruba, e as cores sao a assinatura
      * do Jester e nao o efeito de um golpe em particular.
      */
     private void spillConfetti(Entity around, int count, double spread, double speed) {

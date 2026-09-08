@@ -15,10 +15,11 @@ import java.util.function.Supplier;
  * <p>Which variant inside a group plays is not decided here: every group lists its files in
  * {@code sounds.json} and the engine draws one, so the Java side only ever picks a group.
  *
- * <p>Volume and range are the same decision. The events are registered as variable range, so the
- * volume passed to {@code playSound} sets how far the sound carries — 1.0 is worth about 16 blocks.
- * Sighs and breathing are quiet because they are meant to be intimate, not because they should be
- * hard to hear.
+ * <p>Volume is the only balance between the groups: the sound files themselves are normalised to
+ * one loudness, so a group is as loud relative to the others as its config number says. It does not
+ * shorten the range — the engine only stretches the 16 block default for volumes above 1.0 — so a
+ * quiet group is quiet everywhere rather than only audible up close. Sighs and breathing are quiet
+ * because they are meant to be intimate, not because they should be hard to hear.
  */
 public enum IdleSoundGroup {
     BELL("bell", ModSounds.BELL, () -> Config.bellVolume, () -> Config.bellCooldownTicks),

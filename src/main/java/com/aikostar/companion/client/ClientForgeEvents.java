@@ -2,7 +2,6 @@ package com.aikostar.companion.client;
 
 import com.aikostar.companion.Companion;
 import com.aikostar.companion.client.config.CredentialsFile;
-import com.aikostar.companion.client.screen.CompanionBondScreen;
 import com.aikostar.companion.credentials.CompanionCredentials;
 import com.aikostar.companion.network.CredentialsPacket;
 import com.aikostar.companion.network.ModNetwork;
@@ -97,29 +96,4 @@ public final class ClientForgeEvents {
         }
     }
 
-    /**
-     * Opens the bond screen on the key.
-     *
-     * <p>End of the tick with no screen open, which is the Forge pattern: reading a binding while
-     * a menu is up would fire it from inside the chat box or the inventory.
-     *
-     * <p>It opens with no questions asked — no distance check, no companion lookup, no packet. The
-     * bond it draws is the client's own cache, so there is nothing to wait for.
-     */
-    @SubscribeEvent
-    public static void onClientTickKeys(TickEvent.ClientTickEvent event) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (event.phase != TickEvent.Phase.END || minecraft.screen != null
-                || minecraft.player == null) {
-            return;
-        }
-
-        boolean pressed = false;
-        while (CompanionKeys.BOND_SCREEN.consumeClick()) {
-            pressed = true;
-        }
-        if (pressed) {
-            CompanionBondScreen.open();
-        }
-    }
 }

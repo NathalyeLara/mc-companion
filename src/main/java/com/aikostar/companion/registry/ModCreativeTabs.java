@@ -20,6 +20,8 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.COMPANION_SPAWN_EGG.get());
                         output.accept(ModItems.RUBBER_HAMMER.get());
+                        output.accept(ModItems.JESTER_SPAWNER.get());
+                        output.accept(ModItems.SMALL_BELL.get());
                     })
                     .build());
 

@@ -1,12 +1,15 @@
 package com.aikostar.companion.client.gui;
 
 import com.aikostar.companion.Companion;
+import com.aikostar.companion.client.ClientRecovery;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.aikostar.companion.satiety.SatietyStage;
 import com.aikostar.companion.satiety.SatietyState;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -65,6 +68,9 @@ public final class CompanionHudOverlay implements IGuiOverlay {
     private static final int BACKDROP_RGB = 0x101010;
     private static final int HEALTH_RGB = 0xD8382F;
 
+    /** A cor da contagem: o roxo do Jester, claro o bastante para ler contra o ceu. */
+    private static final int RECOVERY_RGB = 0xFFC9A6F0;
+
     private float alpha;
 
     /** The last companion aimed at, kept so the bars can fade out instead of vanishing. */
@@ -73,6 +79,15 @@ public final class CompanionHudOverlay implements IGuiOverlay {
     @Override
     public void render(ForgeGui gui, GuiGraphics graphics, float partialTick,
                        int screenWidth, int screenHeight) {
+        // A contagem vem primeiro e nao depende de nada disso abaixo: ela e sobre um Jester que o
+        // jogador nao esta olhando — em geral nem pode olhar. Ela empurra as barras para baixo em vez
+        // de dividir o canto com elas, para o caso de o dono estar no proprio spawnpoint vendo ele se
+        // recompor, que e a cena que a mecanica inteira existe para produzir.
+        int top = SCREEN_MARGIN;
+        if (ClientRecovery.isRecovering() && !Minecraft.getInstance().options.hideGui) {
+            top += this.recovery(graphics, screenWidth, top);
+        }
+
         CompanionEntity aimed = aimedAt();
         if (aimed != null) {
             this.fading = aimed;
@@ -87,7 +102,34 @@ public final class CompanionHudOverlay implements IGuiOverlay {
             return;
         }
 
-        this.draw(graphics, this.fading, screenWidth, screenHeight);
+        this.draw(graphics, this.fading, screenWidth, top);
+    }
+
+    /**
+     * A linha de "se recompondo", com o tempo que falta, encostada na direita.
+     *
+     * <p>Sem fade, ao contrario das barras: as barras respondem a onde o jogador esta olhando e
+     * piscariam a cada virada de camera, e isto aqui e um estado que ou vale ou nao vale. Aparece
+     * quando ele morre e sai quando ele volta, e nada entre uma coisa e outra o faz oscilar.
+     *
+     * @return quanta altura ela ocupou, para o que vem abaixo comecar depois dela
+     */
+    private int recovery(GuiGraphics graphics, int screenWidth, int top) {
+        Font font = Minecraft.getInstance().font;
+        int seconds = Mth.ceil(ClientRecovery.ticks() / 20.0F);
+        // Zero segundos nao vira "0:00" na tela: significa que a espera acabou e ele ainda esta a
+        // caminho, e um contador parado em zero pareceria travado. A frase sozinha diz a verdade.
+        Component text = seconds > 0
+                ? Component.translatable("hud.companion.recovering", String.format("%d:%02d", seconds / 60, seconds % 60))
+                : Component.translatable("hud.companion.recovering.waiting");
+
+        int width = font.width(text);
+        int x = screenWidth - SCREEN_MARGIN - width;
+        graphics.fill(x - 3, top - 2, x + width + 3, top + font.lineHeight + 1,
+                FastColor.ARGB32.color(166, 0x10, 0x10, 0x10));
+        graphics.drawString(font, text, x, top, RECOVERY_RGB, true);
+
+        return font.lineHeight + ROW_GAP + 4;
     }
 
     /** The companion under the crosshair and within range, or null. */
@@ -100,10 +142,14 @@ public final class CompanionHudOverlay implements IGuiOverlay {
         return minecraft.player.distanceTo(companion) <= MAX_DISTANCE ? companion : null;
     }
 
-    /** Both rows, stacked in the top right corner, out of the way of the crosshair. */
-    private void draw(GuiGraphics graphics, CompanionEntity companion, int screenWidth, int screenHeight) {
+    /**
+     * Both rows, stacked in the top right corner, out of the way of the crosshair.
+     *
+     * <p>{@code top} is given rather than assumed: a Jester recomposing puts a line above these, and
+     * the two would otherwise be drawn on top of each other.
+     */
+    private void draw(GuiGraphics graphics, CompanionEntity companion, int screenWidth, int top) {
         int rowHeight = ICON_SIZE + ROW_GAP;
-        int top = SCREEN_MARGIN;
         int blockWidth = ICON_SIZE + ICON_GAP + BAR_WIDTH;
         int iconX = screenWidth - SCREEN_MARGIN - blockWidth;
         int barX = iconX + ICON_SIZE + ICON_GAP;

@@ -2,13 +2,16 @@ package com.aikostar.companion.client;
 
 import com.aikostar.companion.Companion;
 import com.aikostar.companion.client.gui.CompanionHudOverlay;
+import com.aikostar.companion.client.particle.MoodParticle;
 import com.aikostar.companion.client.renderer.CompanionRenderer;
 import com.aikostar.companion.client.screen.CompanionConfigScreen;
 import com.aikostar.companion.registry.ModEntities;
+import com.aikostar.companion.registry.ModParticles;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -26,6 +29,18 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.COMPANION.get(), CompanionRenderer::new);
+    }
+
+    /**
+     * Liga cada tipo de particula ao sprite set montado a partir de
+     * {@code assets/companion/particles/<nome>.json}. Sem isto o tipo existe no servidor e o
+     * cliente nao sabe desenhar nada.
+     */
+    @SubscribeEvent
+    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.HEART.get(), MoodParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.ANGRY.get(), MoodParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.STAR.get(), MoodParticle.Provider::new);
     }
 
     @SubscribeEvent

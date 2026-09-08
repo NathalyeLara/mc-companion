@@ -9,7 +9,7 @@ import org.joml.Vector3f;
  * O papel picado do Jester: o estouro colorido que acompanha todo golpe de martelo.
  *
  * <p>Mora fora do {@link Retaliation} porque tem dois donos — o troco estoura confete em cima de
- * quem bateu nele, e o {@link HelpStrike} estoura em cima de cada monstro que morre no pedido de
+ * quem bateu nele, e o {@link HelpStrike} estoura em cima de cada monstro que morre no ataque especial de
  * ajuda. As cores e o tamanho sao os mesmos nos dois: e a assinatura dele, nao o efeito de um golpe.
  *
  * <p>Server thread apenas.

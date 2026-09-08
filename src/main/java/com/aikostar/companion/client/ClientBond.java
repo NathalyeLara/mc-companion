@@ -27,7 +27,20 @@ public final class ClientBond {
     /** Last bond the server sent. Client thread only. */
     private static int bond;
 
+    /** Whether the server last reported this player as already having summoned their Jester. */
+    private static boolean jesterBound;
+
     private ClientBond() {
+    }
+
+    /**
+     * Whether the player has already summoned their Jester, as the server last reported it.
+     *
+     * <p>What the Jester Mask's tooltip reads to know whether it is still worth throwing. The flag
+     * itself lives in the server's copy of the player NBT, which the client cannot see.
+     */
+    public static boolean isJesterBound() {
+        return jesterBound;
     }
 
     /** The player's bond as the server last reported it. */
@@ -41,14 +54,16 @@ public final class ClientBond {
     }
 
     /** Called from the packet handler, on the client thread. */
-    public static void set(int value) {
+    public static void set(int value, boolean bound) {
         bond = value;
-        LOGGER.debug("Client bond cache is now {} ({})", bond, tier());
+        jesterBound = bound;
+        LOGGER.debug("Client bond cache is now {} ({}), jester bound {}", bond, tier(), jesterBound);
     }
 
     /** The bond belongs to the world being left; the next one sends its own. */
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         bond = 0;
+        jesterBound = false;
     }
 }

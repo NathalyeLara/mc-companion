@@ -1,6 +1,7 @@
 package com.aikostar.companion.entity.goal;
 
 import com.aikostar.companion.entity.CompanionEntity;
+import com.aikostar.companion.entity.HitKill;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -8,30 +9,35 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import java.util.EnumSet;
 
 /**
- * O golpe comum: andar ate o alvo que o {@link DefendGoal} apontou e descer o martelo nele.
+ * O ataque do modo defensivo: andar ate o alvo que o {@link DefendGoal} apontou e descer o martelo
+ * nele com o golpe pesado.
  *
- * <p>Um swing e uma coisa so, do inicio ao fim. Ele comeca com a animacao, o dano sai no meio dela e
+ * <p>Um golpe e uma coisa so, do inicio ao fim. Ele comeca com a animacao, o dano sai no meio dela e
  * nenhum outro comeca enquanto a anterior nao terminou — quem garante isso e a trava de acao da
  * propria entidade, a mesma da hitkill: enquanto ela esta ligada o Jester nao anda, nao gira e este
  * goal nao pede outro golpe.
  *
  * <p>O dano nao sai junto com o inicio da animacao. Espera o ponto em que o martelo chega la, que a
- * entidade calcula em {@link CompanionEntity#swingHitTicks()}; e o mesmo desenho da caçada, e pela
+ * entidade calcula em {@link CompanionEntity#heavySwingHitTicks()}; e o mesmo desenho da caçada, e pela
  * mesma razao — bater no frame 0 daria dano com o braco ainda em baixo.
  */
-public class SwingAttackGoal extends Goal {
+public class HeavyAttackGoal extends Goal {
     /**
-     * Dano do golpe, fixo em vez de vir do {@code ATTACK_DAMAGE}.
+     * Dano do golpe no que o martelo <b>nao</b> derruba de uma vez, fixo em vez de vir do
+     * {@code ATTACK_DAMAGE}.
      *
      * <p>Tem que ser fixo: o martelo entra na mao dele junto com a animacao e carrega um modificador
      * proprio de ataque, entao um dano tirado do atributo mudaria sozinho de valor por causa do item
      * que a propria animacao coloca ali.
+     *
+     * <p>Quem esta na lista do {@link HitKill#kills} nao passa por aqui: para esses o golpe e o
+     * mesmo hit kill do troco e do ataque especial, e o numero abaixo nunca chega a ser lido.
      */
     private static final float DAMAGE = 8.0F;
 
     /**
      * De quao perto ele levanta o martelo, e ate onde o golpe pega. O alcance do dano e maior porque
-     * o alvo tem quase um segundo de animacao para se mexer depois que o swing comecou.
+     * o alvo tem mais de um segundo de animacao para se mexer depois que o golpe comecou.
      */
     private static final double STRIKE_RANGE = 1.6D;
     private static final double REACH = 2.5D;
@@ -53,13 +59,19 @@ public class SwingAttackGoal extends Goal {
     /** Ticks que faltam para poder levantar o martelo de novo. */
     private int cooldown;
 
-    public SwingAttackGoal(CompanionEntity companion) {
+    public HeavyAttackGoal(CompanionEntity companion) {
         this.companion = companion;
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     @Override
     public boolean canUse() {
+        // O modo defensivo e a porta. Sem ele o DefendGoal ja nao aponta ninguem, mas um alvo posto
+        // por outro caminho tambem nao deve virar briga: quem desligou o modo pediu para ele parar.
+        if (!this.companion.isDefending() || this.companion.isSitting()) {
+            return false;
+        }
+
         this.target = this.companion.getTarget();
         return this.target != null && this.target.isAlive();
     }
@@ -91,7 +103,7 @@ public class SwingAttackGoal extends Goal {
 
         // Golpe em curso: so a contagem anda. O resto do tick nao existe enquanto o martelo esta no ar.
         if (this.hitCountdown > 0) {
-            this.tickSwing();
+            this.tickAttack();
             return;
         }
 
@@ -106,7 +118,7 @@ public class SwingAttackGoal extends Goal {
             // do alvo e o empurra para fora do alcance enquanto a animacao comeca.
             this.companion.getNavigation().stop();
             if (this.cooldown <= 0) {
-                this.beginSwing();
+                this.beginAttack();
             }
             return;
         }
@@ -119,14 +131,14 @@ public class SwingAttackGoal extends Goal {
     }
 
     /** Toca a animacao e marca a hora do dano. */
-    private void beginSwing() {
-        this.hitCountdown = CompanionEntity.swingHitTicks();
+    private void beginAttack() {
+        this.hitCountdown = CompanionEntity.heavySwingHitTicks();
         this.faceTarget();
-        this.companion.playSwing();
+        this.companion.playHeavySwing();
     }
 
-    /** Corre a contagem do swing e resolve o golpe quando ela zera. */
-    private void tickSwing() {
+    /** Corre a contagem do golpe e resolve o dano quando ela zera. */
+    private void tickAttack() {
         this.hitCountdown--;
         if (this.hitCountdown > 0) {
             return;
@@ -136,12 +148,23 @@ public class SwingAttackGoal extends Goal {
 
         // Contado do fim da animacao, nao daqui: o que sobra dela ainda trava o Jester no lugar, e
         // um descanso que comecasse no dano deixaria o proximo golpe valer antes de ele se mexer.
-        this.cooldown = CompanionEntity.swingTicks() - CompanionEntity.swingHitTicks() + COOLDOWN_TICKS;
+        this.cooldown = CompanionEntity.heavySwingTicks() - CompanionEntity.heavySwingHitTicks() + COOLDOWN_TICKS;
     }
 
-    /** Aplica o dano se o alvo ainda estiver ao alcance. Errar e so isso: o alvo continua marcado. */
+    /**
+     * Aplica o dano se o alvo ainda estiver ao alcance. Errar e so isso: o alvo continua marcado.
+     *
+     * <p>Zumbi, esqueleto, creeper e enderman caem de uma vez — a lista do {@link HitKill#kills} —
+     * e com o tipo de dano do martelo, que passa por armadura e resistencia. O martelo do Jester e
+     * um so: o que ele faz com quem bate no dono e o mesmo que faz com quem bate nele.
+     */
     private void strike() {
         if (this.target == null || !this.target.isAlive() || !this.inRange(REACH)) {
+            return;
+        }
+
+        if (HitKill.kills(this.target)) {
+            this.target.hurt(HitKill.source(this.companion), HitKill.LETHAL_DAMAGE);
             return;
         }
 
@@ -157,7 +180,7 @@ public class SwingAttackGoal extends Goal {
     /**
      * Vira o Jester para o alvo, antes de a animacao comecar.
      *
-     * <p>Precisa ser antes: o {@code playSwing} guarda o yaw do momento e prende as tres rotacoes
+     * <p>Precisa ser antes: o {@code playHeavySwing} guarda o yaw do momento e prende as tres rotacoes
      * nele pelo resto da animacao. Virar depois nao teria efeito nenhum.
      */
     private void faceTarget() {

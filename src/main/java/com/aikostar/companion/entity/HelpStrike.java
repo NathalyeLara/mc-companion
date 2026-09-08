@@ -12,15 +12,21 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * O pedido de ajuda: o Jester levanta o martelo no vazio e os monstros em volta do dono caem.
+ * O ataque especial: o Jester levanta o martelo no vazio e os monstros em volta do dono caem.
  *
  * <p>Nao ha perseguicao, nao ha alvo e nao ha alcance de braco. O golpe e o mesmo hit kill do
  * {@link Retaliation} — a mesma animacao, o mesmo tipo de dano — mas quem morre nao e quem ele
  * alcancou: e quem estava perto do dono na hora em que ele pediu. O martelo aqui e um gesto, e o
  * estouro de confete sai de cada monstro, nao dele.
  *
- * <p>Nunca comeca sozinho. So o {@link #request} liga isto, e ele so e chamado a pedido do jogador —
- * o Jester nao ajuda por conta propria, mesmo com um creeper encostado no dono.
+ * <p>Nunca comeca sozinho. So o {@link #request} liga isto, e quem o chama e o
+ * {@link com.aikostar.companion.qna.QnaEffect#DEFEND_MODE} — o <i>"Save me"</i> do QnA — entao o
+ * Jester nao ajuda por conta propria, mesmo com um creeper encostado no dono.
+ *
+ * <p>E o lado <b>de uma vez</b> daquele pedido: limpa quem ja esta em cima do dono agora, e o resto
+ * fica com o modo defensivo, que dura. Por isso os seis segundos de descanso e os tres corpos por
+ * pedido — o especial nao pode ser o jeito normal de brigar, senao o
+ * {@link com.aikostar.companion.entity.goal.HeavyAttackGoal} nunca sairia do lugar.
  *
  * <p>Sao dois estados: <b>parado</b>, e <b>golpeando</b>, com a lista de condenados ja escolhida e o
  * dano com hora marcada. A lista e fechada no momento do pedido e nao muda depois: um monstro que
@@ -31,20 +37,6 @@ import java.util.List;
  * <p>Server thread apenas.
  */
 public class HelpStrike {
-    /** Por que um pedido de ajuda nao virou golpe — ou que virou. Vira mensagem na tela do jogador. */
-    public enum Result {
-        /** O martelo subiu. */
-        STRUCK,
-        /** Ainda descansando do golpe anterior. */
-        ON_COOLDOWN,
-        /** Ha uma animacao rodando: outro pedido, um swing ou o troco no proprio jogador. */
-        BUSY,
-        /** O Jester esta longe demais para ouvir o pedido. */
-        TOO_FAR,
-        /** Nao ha monstro nenhum perto do jogador. */
-        NO_TARGETS
-    }
-
     /**
      * Descanso entre dois pedidos, contado do pedido e nao do fim da animacao.
      *
@@ -91,27 +83,36 @@ public class HelpStrike {
     }
 
     /**
-     * O jogador pediu ajuda. Escolhe os condenados, toca a animacao e marca a hora da morte.
+     * O dono pediu ajuda. Escolhe os condenados, toca a animacao e marca a hora da morte.
      *
-     * <p>Devolve o motivo de nao ter dado certo em vez de um booleano: cada recusa tem uma frase
-     * propria na tela, e "nao aconteceu nada" e a pior resposta possivel para um botao apertado no
-     * meio de uma briga.
+     * <p>Recusa em silencio, e por isso devolve um booleano e nao o motivo: quem chama e o "Save me"
+     * do QnA, que ja responde com uma fala e ja liga o modo defensivo aconteca o que acontecer aqui.
+     * O pedido que nao vira golpe nao e um botao que nao fez nada — e um Jester que respondeu,
+     * levantou e foi brigar do jeito comum.
+     *
+     * @return true quando o martelo subiu
      */
-    public Result request(Player player) {
+    public boolean request(Player player) {
         if (this.cooldown > 0) {
-            return Result.ON_COOLDOWN;
+            return false;
         }
         if (this.hitCountdown > 0 || this.companion.isPerformingAction()) {
-            return Result.BUSY;
+            return false;
         }
         if (player.level() != this.companion.level()
                 || this.companion.distanceToSqr(player) > HEARING_RANGE * HEARING_RANGE) {
-            return Result.TOO_FAR;
+            return false;
+        }
+        // Sentado ele nao golpeia, como o goal de ataque tambem recusa: sentar e uma ordem de ficar
+        // parado, e um hit kill em area saindo de um Jester sentado seria a ordem sendo ignorada
+        // pelo unico caminho que nao passa pelos goals.
+        if (this.companion.isSitting()) {
+            return false;
         }
 
         List<LivingEntity> found = this.monstersAround(player);
         if (found.isEmpty()) {
-            return Result.NO_TARGETS;
+            return false;
         }
 
         this.victims.clear();
@@ -122,7 +123,7 @@ public class HelpStrike {
         // tres rotacoes nele ate o fim. O golpe sai no vazio, mas olhando para o primeiro da fila.
         this.faceTowards(this.victims.get(0));
         this.companion.playHitKill();
-        return Result.STRUCK;
+        return true;
     }
 
     /** Corre o descanso e a contagem do golpe, e resolve as mortes quando ela zera. */
@@ -144,11 +145,6 @@ public class HelpStrike {
         if (this.hitCountdown <= 0) {
             this.strike();
         }
-    }
-
-    /** Ticks que faltam para poder pedir de novo; 0 quando ja pode. Vira o numero da mensagem. */
-    public int remainingCooldown() {
-        return this.cooldown;
     }
 
     /**

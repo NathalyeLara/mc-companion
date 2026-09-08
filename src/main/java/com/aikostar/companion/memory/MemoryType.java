@@ -78,11 +78,6 @@ public enum MemoryType {
         return this.heals;
     }
 
-    /** Weight points this type loses per in-game minute. */
-    public float getDecayPerMinute() {
-        return this.decayPerMinute;
-    }
-
     /** Weight points lost per tick, i.e. the per-minute rate spread over 1200 ticks. */
     public float getDecayPerTick() {
         return this.decayPerMinute / 1200.0F;

@@ -53,15 +53,6 @@ public class MemoryLog {
         this.entries.clear();
     }
 
-    /** Sum of the remaining weights, i.e. how the past is leaning right now. */
-    public float totalWeight() {
-        float total = 0.0F;
-        for (MemoryEntry entry : this.entries) {
-            total += entry.getWeight();
-        }
-        return total;
-    }
-
     /**
      * Fades every memory one tick and forgets the ones that reached zero.
      *

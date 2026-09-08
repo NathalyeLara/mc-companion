@@ -71,6 +71,19 @@ public class CrouchMimic {
             return;
         }
 
+        // Sentado ele nao imita, e a pose sai junto. Agachar sentado nao aparece na tela — a pose de
+        // sentar leva o corpo inteiro — entao o crouchPose ficaria ligado por baixo, invisivel, e
+        // viraria um agachado no instante em que ele levantasse.
+        if (this.companion.isSitting()) {
+            this.matchedTicks = 0;
+            this.holdTicks = 0;
+            if (this.mimicking) {
+                this.mimicking = false;
+                this.companion.setCrouchPose(false);
+            }
+            return;
+        }
+
         if (this.isOwnerCrouchingInFront()) {
             this.matchedTicks++;
             this.holdTicks = HOLD_TICKS;
