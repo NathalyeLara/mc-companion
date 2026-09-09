@@ -15,6 +15,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -29,6 +30,10 @@ import java.util.Objects;
  * for them alone. The rule is <em>is there a written line for this? then use it</em> — and villages
  * are the only structure that has one. Widening it would go straight past the point of this trigger,
  * which is that a nether fortress or somebody's modded ruin gets a line nobody had to write.
+ *
+ * <p>Unless the owner has the AI off, in which case there is no model to widen it past: every
+ * structure answers out of {@code structure_first}/{@code structure_return}, by the village's own
+ * rules. See {@link #speakLocally}.
  *
  * <p>Unlike the biome trigger there is no dwell timer. Walking into a structure is already a more
  * deliberate act than drifting across a biome border, and the two-second check interval is enough
@@ -53,6 +58,12 @@ public class StructureTrigger {
 
     /** Pool of lines for walking into a village, the one structure that never reaches the AI. */
     private static final String VILLAGE_POOL = "village";
+
+    /** Written pool for a structure nobody has commented on yet, when the AI is off. */
+    private static final String FIRST_POOL = "structure_first";
+
+    /** Written pool for a structure already spoken about, when the AI is off. */
+    private static final String RETURN_POOL = "structure_return";
 
     private final CompanionEntity companion;
 
@@ -93,6 +104,14 @@ public class StructureTrigger {
         // mansion, anything a mod adds — still goes to the model.
         if (isVillage(level, structure)) {
             this.speakVillage(structure);
+            return;
+        }
+
+        // With the AI off, every other structure joins the village: the line is written, so the
+        // readiness gate below — which guards an API call that is never going to be made — has
+        // nothing left to protect.
+        if (!this.companion.isAiEnabled()) {
+            this.speakLocally(structure, null);
             return;
         }
 
@@ -143,6 +162,25 @@ public class StructureTrigger {
      * without the written line and without a token out of the quota bag.
      */
     private void speakVillage(ResourceLocation structure) {
+        this.speakLocally(structure, VILLAGE_POOL);
+    }
+
+    /**
+     * The village path, opened up to every structure for a player who has the AI off.
+     *
+     * <p>Everything the village already did holds for them: the revisit filter is the AI path's
+     * own, the readiness gate is skipped because a written line has no bill to hold down, the
+     * shared silence floor is respected through {@link LocalSpeech}, and a line the floor drops
+     * leaves the visit unspent to be tried again two seconds later rather than lost for half an
+     * hour. The event is recorded rather than offered, so no cooldown is armed and no quota token
+     * is spent — which is what lets a player walk through three ruins in a minute and hear about
+     * all three.
+     *
+     * <p>{@code fixedPool} is the village's own pool, or null to let the visit itself choose
+     * between {@link #FIRST_POOL} and {@link #RETURN_POOL}. The name is handed over either way;
+     * a pool whose lines never mention {@code {name}} simply ignores it.
+     */
+    private void speakLocally(ResourceLocation structure, String fixedPool) {
         long now = this.companion.level().getGameTime();
         if (!this.visited.isDue(structure, now, Config.structureRevisitTicks)) {
             this.offered = true;
@@ -150,13 +188,15 @@ public class StructureTrigger {
         }
 
         boolean firstVisit = this.visited.isFirstVisit(structure);
-        if (!LocalSpeech.speak(this.companion, VILLAGE_POOL)) {
+        String name = readableName(structure);
+        String pool = fixedPool != null ? fixedPool : (firstVisit ? FIRST_POOL : RETURN_POOL);
+        if (!LocalSpeech.speak(this.companion, pool, Map.of("name", name))) {
             return;
         }
 
         this.offered = true;
         this.visited.markCommented(structure, now);
-        this.companion.getEventLog().record(SpeechEvent.structure(readableName(structure), firstVisit, now));
+        this.companion.getEventLog().record(SpeechEvent.structure(name, firstVisit, now));
     }
 
     /**

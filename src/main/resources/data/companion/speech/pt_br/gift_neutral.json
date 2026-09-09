@@ -1,0 +1,13 @@
+{
+  "comment": "Um presente inedível que não mexeu com nada (peso 0), com a IA desligada. {name} é o nome do item.",
+  "lines": [
+    "{name}. Bem. É alguma coisa.",
+    "Você está me dando {name}. Está bem.",
+    "{name}. Eu seguro para você.",
+    "Ah. {name}. Obrigado, eu acho.",
+    "{name}. Não tenho sentimentos fortes. Isso não é um insulto.",
+    "É {name}. Existe. Eu também. E aqui estamos.",
+    "{name}. Tudo bem. Anotado.",
+    "Aceito seu {name} com todo o entusiasmo que ele merece."
+  ]
+}

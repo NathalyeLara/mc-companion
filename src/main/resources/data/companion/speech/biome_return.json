@@ -1,0 +1,15 @@
+{
+  "comment": "Walking back into a biome already spoken about, with the AI off. {name} is the readable biome name.",
+  "lines": [
+    "{name} again. We've done this.",
+    "Back in {name}. Nothing has improved.",
+    "{name}. I recognise the smell.",
+    "We've been here. {name}. You wandered in circles.",
+    "{name} once more. They kept the place tidy, at least.",
+    "Ah, {name}. Old ground.",
+    "{name}. Still here, still the same.",
+    "Returning to {name}. I hope you have a reason.",
+    "{name}. I have notes on this place, and none of them are kind.",
+    "We're back in {name}. Say something new, then."
+  ]
+}

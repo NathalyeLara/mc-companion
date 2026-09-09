@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion took badly, with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "{name}. Take it back.",
+    "You brought me {name}. On purpose.",
+    "{name}. I'll remember this, and not fondly.",
+    "No. Not {name}. Not from you.",
+    "{name}? Is this a joke I'm not in on?",
+    "I don't want {name}. I want you to think about what you've done.",
+    "{name}. Charming. Truly.",
+    "Of all the things. {name}.",
+    "{name}. I'd throw it, but you'd only pick it up again.",
+    "You call {name} a present. I call it a message."
+  ]
+}

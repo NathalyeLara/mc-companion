@@ -1,0 +1,13 @@
+{
+  "comment": "An inedible present that stirred nothing either way (weight 0), with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "{name}. Well. It's something.",
+    "You're giving me {name}. All right.",
+    "{name}. I'll hold it for you.",
+    "Ah. {name}. Thank you, I suppose.",
+    "{name}. I have no strong feelings. That's not an insult.",
+    "It's {name}. It exists. So do I. Here we are.",
+    "{name}. Fine. Noted.",
+    "I accept your {name} with the enthusiasm it deserves."
+  ]
+}

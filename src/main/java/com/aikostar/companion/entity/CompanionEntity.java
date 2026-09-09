@@ -3,6 +3,7 @@ package com.aikostar.companion.entity;
 import com.aikostar.companion.Config;
 import com.aikostar.companion.bond.Bond;
 import com.aikostar.companion.client.ClientHooks;
+import com.aikostar.companion.credentials.CredentialStore;
 import com.aikostar.companion.entity.goal.ApproachOwnerGoal;
 import com.aikostar.companion.entity.goal.AvoidDangerGoal;
 import com.aikostar.companion.entity.goal.ComeGoal;
@@ -229,6 +230,11 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
 
     /** The written pool the companion turns a gift down out of while the gift lockout is running. */
     private static final String GIFT_REFUSED_POOL = "gift_refused";
+
+    /** Written pools an inedible present is answered out of when the owner has the AI off. */
+    private static final String GIFT_LIKED_POOL = "gift_liked";
+    private static final String GIFT_NEUTRAL_POOL = "gift_neutral";
+    private static final String GIFT_DISLIKED_POOL = "gift_disliked";
 
     /**
      * The satiety meter, mirrored to the client for the HUD bar. Only pushed when the rounded
@@ -501,6 +507,21 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
 
     public UUID getOwnerUUID() {
         return this.ownerUUID;
+    }
+
+    /**
+     * Whether this companion's owner wants the model called at all.
+     *
+     * <p>The one question every trigger that would reach {@link CompanionSpeech#fire} has to ask
+     * first: with the AI off, the same occasion is answered out of a written pool instead. The
+     * answer is the owner's own, sent at login and held in {@link CredentialStore} — an owner the
+     * server has heard nothing from counts as wanting it, which is what a fresh install means.
+     *
+     * <p>An ownerless companion answers true and then falls at the next gate anyway: nothing
+     * speaks with nobody to speak to.
+     */
+    public boolean isAiEnabled() {
+        return CredentialStore.get(this.ownerUUID).aiEnabled();
     }
 
     /** Binds this companion to a player. Pass null to unbind it. */
@@ -942,11 +963,22 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
                 this.foodSpeech.onEaten(gift, favourite);
             }
         } else if (speaks) {
-            CompanionSpeech.fire(this, gift);
-            // Only a call that was actually fired opens an exchange. One the log turned away at
-            // another gate has nothing to close later, and would leave the pacing waiting on an
-            // exchange that never began.
-            this.giftPacing.exchangeStarted();
+            if (this.isAiEnabled()) {
+                CompanionSpeech.fire(this, gift);
+                // Only a call that was actually fired opens an exchange. One the log turned away at
+                // another gate has nothing to close later, and would leave the pacing waiting on an
+                // exchange that never began.
+                this.giftPacing.exchangeStarted();
+            } else {
+                // No call went out, so the door the log just held open has to be let go here — a
+                // pending flag with no answer coming would mute him for good. No exchange is
+                // started either: there is nothing in flight for the pacing to wait on.
+                this.eventLog.callFinished();
+                // Skipping the silence floor, like every other answer to a button the player
+                // pressed: handing over an item and getting nothing back reads as a bug.
+                LocalSpeech.force(this, giftPool(reaction),
+                        Map.of("name", stack.getHoverName().getString()));
+            }
         }
 
         if (!edible) {
@@ -956,6 +988,17 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             this.addBond(player, Bond.GIFT_GAIN);
         }
         return true;
+    }
+
+    /**
+     * The written pool a present is answered out of when the AI is off, by the same weight the
+     * memory and the particles already read: liked, disliked, or neither.
+     */
+    private static String giftPool(GiftReaction reaction) {
+        if (reaction.isPositive()) {
+            return GIFT_LIKED_POOL;
+        }
+        return reaction.isNegative() ? GIFT_DISLIKED_POOL : GIFT_NEUTRAL_POOL;
     }
 
     /** Pays bond to a player, when the giver is a real one on the server. */

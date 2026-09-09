@@ -1,0 +1,15 @@
+{
+  "comment": "Um presente inedível que ele gostou de receber, com a IA desligada. {name} é o nome do item, no singular.",
+  "lines": [
+    "{name}. Sim. Essa eu vou guardar.",
+    "Ah, {name}. Você se superou.",
+    "Para mim? {name}. Estou genuinamente satisfeito, o que é raro.",
+    "{name}. Excelente gosto. O seu, claro — eu só me beneficio.",
+    "Eu aceito {name} em qualquer dia que você estiver oferecendo.",
+    "{name}. Agora sim, isso é um presente de verdade.",
+    "Você me trouxe {name}. Eu não vou esquecer.",
+    "{name}. Bom. Muito bom.",
+    "Ah — {name}. Você me conhece mesmo.",
+    "{name}. Eu diria que não precisava, mas estaria mentindo."
+  ]
+}

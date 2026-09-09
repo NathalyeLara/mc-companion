@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion enjoyed, with the AI off. {name} is the item's hover name, singular.",
+  "lines": [
+    "{name}. Yes. This one I'll keep.",
+    "Oh, {name}. You've outdone yourself.",
+    "For me? {name}. I'm genuinely pleased, which is rare.",
+    "{name}. Excellent taste. Yours, obviously — I only benefit.",
+    "I'll take {name} any day you're offering.",
+    "{name}. Now that is a proper present.",
+    "You brought me {name}. I won't forget it.",
+    "{name}. Good. Very good.",
+    "Ah — {name}. You do know me.",
+    "{name}. I'd say you shouldn't have, but I'd be lying."
+  ]
+}

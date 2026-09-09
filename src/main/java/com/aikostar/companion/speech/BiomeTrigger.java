@@ -8,6 +8,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 
+import java.util.Map;
+
 /**
  * Watches the biome under the companion and offers "walked into somewhere new" to the event log.
  *
@@ -25,6 +27,12 @@ public class BiomeTrigger {
 
     /** NBT key of the biome visit log inside the companion's {@code Speech} tag. */
     private static final String TAG_BIOMES = "Biomes";
+
+    /** Written pool for a biome nobody has commented on yet, when the AI is off. */
+    private static final String FIRST_POOL = "biome_first";
+
+    /** Written pool for a biome already spoken about, when the AI is off. */
+    private static final String RETURN_POOL = "biome_return";
 
     private final CompanionEntity companion;
 
@@ -69,6 +77,14 @@ public class BiomeTrigger {
             return;
         }
 
+        // With the AI off there is no call to make: the line comes out of a written pool, and the
+        // readiness gate below guards an API call it is never going to reach. Same trade
+        // {@link StructureTrigger#speakVillage} already makes for villages.
+        if (!this.companion.isAiEnabled()) {
+            this.speakLocally(biome);
+            return;
+        }
+
         // Held back rather than spent while the log cannot take it: no owner around, a call still
         // out, a cooldown running. All three pass on their own, and this same stay is still worth a
         // line when they do — a biome is large enough that its one shot may be the only one for a
@@ -100,6 +116,41 @@ public class BiomeTrigger {
             this.visited.markCommented(biome, now);
             CompanionSpeech.fire(this.companion, event);
         }
+    }
+
+    /**
+     * Says the written biome line and files the visit, with the AI never hearing about it.
+     *
+     * <p>The freshness filter is the AI path's own, unchanged — half an hour before the same biome
+     * is worth mentioning again. What is dropped is everything that only makes sense for a call
+     * being paid for: the ninety-second cooldown and the quota token. A written line costs nothing,
+     * so a player with the AI off can walk through five biomes and hear about all five, which is
+     * the entire point of the mode.
+     *
+     * <p>What it does respect is the shared silence floor, which {@link LocalSpeech} checks — and a
+     * line the floor drops leaves the stay unspent, to be tried again a second later rather than
+     * lost for half an hour.
+     *
+     * <p>The event is recorded, not offered: the log still knows a biome was walked into, without
+     * a cooldown armed or a token out of the bag.
+     */
+    private void speakLocally(ResourceLocation biome) {
+        long now = this.companion.level().getGameTime();
+        if (!this.visited.isDue(biome, now, Config.biomeRevisitTicks)) {
+            this.offered = true;
+            return;
+        }
+
+        boolean firstVisit = this.visited.isFirstVisit(biome);
+        String name = readableName(biome);
+        if (!LocalSpeech.speak(this.companion, firstVisit ? FIRST_POOL : RETURN_POOL,
+                Map.of("name", name))) {
+            return;
+        }
+
+        this.offered = true;
+        this.visited.markCommented(biome, now);
+        this.companion.getEventLog().record(SpeechEvent.biome(name, firstVisit, now));
     }
 
     /** The id of the biome under the companion, or null when it cannot be resolved. */

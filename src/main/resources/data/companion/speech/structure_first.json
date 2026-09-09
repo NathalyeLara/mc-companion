@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a structure for the first time, with the AI off. Villages never reach here — they have their own pool. {name} is the readable structure name (\"Jungle Temple\", \"Ancient City\").",
+  "lines": [
+    "{name}. Somebody built this and left. Charming.",
+    "So that's a {name}. Up close, it's worse.",
+    "{name}. First time. Walk carefully.",
+    "I've never set foot in a {name}. Now I have.",
+    "{name}. Whatever is inside, it was here before us.",
+    "A {name}. Do you know what you're doing? Don't answer.",
+    "{name}. I'd like it noted that I came in anyway.",
+    "New: {name}. Old: everything in it.",
+    "{name}. Touch nothing until I've looked at it.",
+    "There it is. A {name}, in the flesh. Stone. Whatever.",
+    "{name}. This is either treasure or a grave. Often both.",
+    "First {name} of our acquaintance. Let's not make it the last."
+  ]
+}

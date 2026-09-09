@@ -1,0 +1,17 @@
+{
+  "comment": "Entrando numa estrutura pela primeira vez, com a IA desligada. Vilas nunca chegam aqui — elas têm o pool delas. {name} é o nome legível da estrutura (\"Jungle Temple\", \"Ancient City\").",
+  "lines": [
+    "{name}. Alguém construiu isso e foi embora. Encantador.",
+    "Então aquilo é um {name}. De perto, é pior.",
+    "{name}. Primeira vez. Ande com cuidado.",
+    "Eu nunca pisei num {name}. Agora pisei.",
+    "{name}. Seja lá o que tem lá dentro, estava aqui antes de nós.",
+    "Um {name}. Você sabe o que está fazendo? Não responda.",
+    "{name}. Gostaria que ficasse registrado que eu entrei mesmo assim.",
+    "Novo: {name}. Velho: tudo o que tem dentro.",
+    "{name}. Não toque em nada até eu olhar.",
+    "Lá está. Um {name}, em carne e osso. Pedra. Tanto faz.",
+    "{name}. Isso aqui é tesouro ou túmulo. Frequentemente os dois.",
+    "Primeiro {name} da nossa amizade. Que não seja o último."
+  ]
+}

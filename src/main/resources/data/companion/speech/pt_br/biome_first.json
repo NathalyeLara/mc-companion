@@ -1,0 +1,17 @@
+{
+  "comment": "Entrando num bioma pela primeira vez, com a IA desligada. {name} é o nome legível do bioma que o prompt receberia (\"Plains\", \"Snowy Taiga\") — chega em inglês, então as linhas o tratam como nome próprio.",
+  "lines": [
+    "{name}. Eu nunca estive aqui. Você também não, presumo.",
+    "Então isso é {name}. Menor do que nas histórias.",
+    "{name}. Anotado. Arquivado. Levemente impressionado.",
+    "Terreno novo. {name}, se o mapa for honesto.",
+    "Não tenho lembrança nenhuma de {name}. Isso é raro o bastante para eu comentar.",
+    "{name}. Tente não morrer num lugar onde eu nunca estive.",
+    "Primeira vez em {name}. Não me deixe estragar isso falando.",
+    "{name}. Ainda não sei o que vive aqui. Essa é a melhor parte.",
+    "Um lugar novo. {name}. Fique perto.",
+    "{name}, e eu não tenho nada esperto preparado. Me dê um instante.",
+    "Olha só. {name}. Novo de verdade, para variar.",
+    "{name}. Dessa aqui eu vou lembrar. Eu lembro de tudo, mas ainda assim."
+  ]
+}

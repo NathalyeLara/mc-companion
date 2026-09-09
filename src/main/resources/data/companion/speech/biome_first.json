@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a biome for the first time, with the AI off. {name} is the readable biome name the prompt would have received (\"Plains\", \"Snowy Taiga\"), so the lines carry it as a proper noun.",
+  "lines": [
+    "{name}. I've never been here. Neither have you, presumably.",
+    "So this is {name}. It's smaller than the stories.",
+    "{name}. Noted. Filed. Mildly impressed.",
+    "New ground. {name}, if the map is honest.",
+    "I have no memory of {name}. That's rare enough to mention.",
+    "{name}. Try not to die somewhere I've never been.",
+    "First time in {name}. Don't let me spoil it by talking.",
+    "{name}. I don't know what lives here yet. That's the fun part.",
+    "Somewhere new. {name}. Stay close.",
+    "{name}, and I have nothing clever prepared. Give me a moment.",
+    "Look at that. {name}. Actually new, for once.",
+    "{name}. I'll remember this one. I remember everything, but still."
+  ]
+}
