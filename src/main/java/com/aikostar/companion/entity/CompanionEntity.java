@@ -530,6 +530,20 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return CredentialStore.get(this.ownerUUID).aiEnabled();
     }
 
+    /**
+     * The language code this companion's owner picked in the mod's settings, {@code en_us} or
+     * {@code pt_br}, defaulting to English for an owner the server has heard nothing from.
+     *
+     * <p>Sits beside {@link #isAiEnabled} because it answers the same shape of question and out of
+     * the same place: the server can only say what a trigger's line looks like, and the language it
+     * looks like is the owner's, not the server's. What is said in it goes through
+     * {@link com.aikostar.companion.speech.SpeechPools} and
+     * {@link com.aikostar.companion.speech.WorldNames}.
+     */
+    public String getOwnerLanguage() {
+        return CredentialStore.get(this.ownerUUID).language();
+    }
+
     /** Binds this companion to a player. Pass null to unbind it. */
     public void setOwner(UUID ownerUUID) {
         this.ownerUUID = ownerUUID;

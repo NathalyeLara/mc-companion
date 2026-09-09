@@ -67,6 +67,9 @@ public class QnaList extends ObjectSelectionList<QnaList.Row> {
         this.setRenderBackground(false);
         this.setRenderTopAndBottom(false);
 
+        // Os rotulos saem no idioma do mod, nao no do cliente Minecraft — e o mesmo que decide a
+        // lingua da resposta do Jester, e o botao tem de falar a mesma que a resposta. Quem faz
+        // isso e o ModLanguage, na frente da busca de traducao, para o mod inteiro.
         for (QnaQuestion question : QnaQuestion.values()) {
             this.addEntry(new Row(question, !question.isUnlockedAt(tier)));
         }

@@ -3,7 +3,6 @@ package com.aikostar.companion.speech;
 import com.aikostar.companion.Config;
 import com.aikostar.companion.entity.CompanionEntity;
 import net.minecraft.core.Holder;
-import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
@@ -160,16 +159,17 @@ public class BiomeTrigger {
     }
 
     /**
-     * A name for the prompt: the translated biome name when the server has one, otherwise the id
-     * path with its underscores opened up. Either way the model reads {@code "snowy taiga"} and
-     * never {@code "biome.minecraft.snowy_taiga"}.
+     * The biome's name in the owner's own language — {@code "Taiga Nevada"} for a player reading
+     * Portuguese, {@code "Snowy Taiga"} for one reading English.
+     *
+     * <p>It goes into the written line and into the prompt alike. The prompt stays in English
+     * around it: the model is told what happened in English and told to answer in Portuguese, and
+     * a Portuguese place name quoted inside that is the one thing it must not translate for
+     * itself. Handing it the English name instead was what left the Jester saying "Birch Forest"
+     * in the middle of a Portuguese sentence.
      */
-    private static String readableName(ResourceLocation biome) {
-        String key = "biome." + biome.getNamespace() + "." + biome.getPath();
-        if (Language.getInstance().has(key)) {
-            return Language.getInstance().getOrDefault(key);
-        }
-        return biome.getPath().replace('_', ' ');
+    private String readableName(ResourceLocation biome) {
+        return WorldNames.biome(this.companion.getOwnerLanguage(), biome);
     }
 
     /** The biome the companion is currently standing in, or null before the first check. */

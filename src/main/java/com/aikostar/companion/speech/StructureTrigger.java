@@ -5,7 +5,6 @@ import com.aikostar.companion.entity.CompanionEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -246,16 +245,15 @@ public class StructureTrigger {
     }
 
     /**
-     * A name for the prompt: the translated structure name when the server has one, otherwise the
-     * id path with its underscores opened up. Either way the model reads {@code "ancient city"} and
-     * never {@code "minecraft:ancient_city"}.
+     * The structure's name in the owner's own language — {@code "Cidade Antiga"} for a player
+     * reading Portuguese, {@code "ancient city"} for one reading English.
+     *
+     * <p>{@link WorldNames} carries the same warning the biome side does: vanilla has no
+     * translation key for a structure at all, so English falls straight through to the id path
+     * with its underscores opened up, and every other language is whatever we wrote down.
      */
-    private static String readableName(ResourceLocation structure) {
-        String key = "structure." + structure.getNamespace() + "." + structure.getPath();
-        if (Language.getInstance().has(key)) {
-            return Language.getInstance().getOrDefault(key);
-        }
-        return structure.getPath().replace('_', ' ');
+    private String readableName(ResourceLocation structure) {
+        return WorldNames.structure(this.companion.getOwnerLanguage(), structure);
     }
 
     /** The structure the companion is currently inside, or null when it is out in the open. */

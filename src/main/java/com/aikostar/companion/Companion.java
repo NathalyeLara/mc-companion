@@ -62,6 +62,7 @@ public class Companion {
     @SubscribeEvent
     public void addReloadListeners(final AddReloadListenerEvent event) {
         event.addListener(new SpeechPools());
+        event.addListener(new com.aikostar.companion.speech.WorldNames());
         event.addListener(new com.aikostar.companion.qna.QnaPools());
     }
 }

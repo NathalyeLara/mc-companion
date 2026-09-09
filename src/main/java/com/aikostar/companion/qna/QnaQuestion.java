@@ -81,7 +81,16 @@ public enum QnaQuestion {
         return this.id;
     }
 
-    /** Translation key of the button label. */
+    /**
+     * Translation key of the button label — one key per question, like any other line the mod draws.
+     *
+     * <p>It used to carry the language in the key name, {@code gui.companion.qna.hello.pt_br}, with
+     * both lang files holding both suffixes: {@link net.minecraft.network.chat.Component} resolves
+     * against the language the <i>Minecraft client</i> runs in, not the one the player picked for
+     * the Jester, and duplicating the key was the only way the button could speak the answer's
+     * language. {@link com.aikostar.companion.client.ModLanguage} now sits in front of that lookup
+     * and does it for the whole mod, so the plain key is enough.
+     */
     public String getTranslationKey() {
         return "gui.companion.qna." + this.id;
     }

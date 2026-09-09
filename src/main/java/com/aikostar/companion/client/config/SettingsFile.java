@@ -1,5 +1,6 @@
 package com.aikostar.companion.client.config;
 
+import com.aikostar.companion.client.ModLanguage;
 import com.aikostar.companion.credentials.CompanionSettings;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -46,10 +47,16 @@ public final class SettingsFile {
     /**
      * Writes {@code settings} to disk and makes it what {@link #load} answers from here on.
      *
+     * <p>The interface language is re-applied before anything else, and before the write is even
+     * attempted: {@link ModLanguage} reads its choice from {@link #load}, so it has to be told after
+     * the new value is cached, and a save that fails to reach the disk still changed what the
+     * player is looking at for this session.
+     *
      * @return whether it reached the disk; the caller decides what to tell the player
      */
     public static boolean save(CompanionSettings settings) {
         cached = settings;
+        ModLanguage.apply();
 
         JsonObject json = new JsonObject();
         json.addProperty(LANGUAGE_FIELD, settings.language());

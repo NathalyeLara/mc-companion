@@ -1,5 +1,5 @@
 {
-  "comment": "Entrando num bioma pela primeira vez, com a IA desligada. {name} é o nome legível do bioma que o prompt receberia (\"Plains\", \"Snowy Taiga\") — chega em inglês, então as linhas o tratam como nome próprio.",
+  "comment": "Entrando num bioma pela primeira vez, com a IA desligada. {name} é o nome do bioma já no idioma do jogador (\"Planície\", \"Taiga Nevada\"), vindo de data/companion/names/pt_br.json; as linhas o tratam como nome próprio.",
   "lines": [
     "{name}. Eu nunca estive aqui. Você também não, presumo.",
     "Então isso é {name}. Menor do que nas histórias.",
