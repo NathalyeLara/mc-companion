@@ -1303,6 +1303,24 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     }
 
     /**
+     * Trava o passo por {@code ticks}, sem animacao nenhuma por cima.
+     *
+     * <p>A mesma trava das animacoes — {@code travel} zera a entrada de caminhada e o {@code tick}
+     * devolve as rotacoes ao {@code actionYaw} —, so que sem {@code triggerAnim}: o boneco continua
+     * no idle de sempre, de pe e respirando, e apenas nao sai do lugar nem vira a cabeca.
+     *
+     * <p>Existe para a cena da invocacao, que precisa dele plantado entre o nascimento e o inicio do
+     * numero. Nao e coreografada de proposito: com {@code POSE_CHOREOGRAPHED} ligado o renderer
+     * largaria a cabeca e a pose de hold sem ter animacao nenhuma para por no lugar delas.
+     */
+    public void holdStill(int ticks) {
+        this.actionYaw = this.getYRot();
+        this.entityData.set(DATA_ACTION_TICKS, ticks);
+        this.sittingDownAction = false;
+        this.entityData.set(DATA_POSE_CHOREOGRAPHED, false);
+    }
+
+    /**
      * Toca a descida ate o chao e trava o passo enquanto ela roda.
      *
      * <p>Sem martelo na mao: sentar nao e um golpe. Coreografada, como a hitkill — a animacao leva

@@ -1,0 +1,6 @@
+{
+  "comment": "A fala com que o Jester entrega o Sininho, tres segundos depois da abertura. Uma linha so, fixa: ela explica um item que aparece no mesmo tick, entao nao ha o que variar. Nome separado do jester_bell.json, que e o pool do sino de reposicao.",
+  "lines": [
+    "Suponho que devêssemos ter algum jeito de manter contato, não é mesmo? Tome, fique com este sininho. Toque sempre que quiser falar comigo. Eu vou ouvir."
+  ]
+}

@@ -29,6 +29,18 @@ public final class JesterBind {
      */
     private static final String KEY_BOUND = "companion:JesterBound";
 
+    /**
+     * Key of the <b>pending outcome</b> flag: set when the Jester is born, cleared when the little
+     * bell reaches the owner's hands.
+     *
+     * <p>The summoning scene takes eleven seconds, and {@link #bind} happens on the first one. A
+     * logout, a dimension change or a death anywhere in between would leave the player bound to a
+     * Jester forever — the flag is written — but <b>without</b> the two first-meeting lines and
+     * without the bell, which is the item the Q&amp;A screen is reached through. A summon is one per
+     * player for all time, so the ending is owed as a debt until it is actually paid.
+     */
+    private static final String KEY_PENDING = "companion:JesterSummonPending";
+
     private JesterBind() {
     }
 
@@ -51,5 +63,35 @@ public final class JesterBind {
         persisted.putBoolean(KEY_BOUND, true);
         data.put(Player.PERSISTED_NBT_TAG, persisted);
         Bond.sync(player);
+    }
+
+    /**
+     * Whether this player is still owed the ending of their summoning — the two lines and the little
+     * bell.
+     */
+    public static boolean isSummonPending(ServerPlayer player) {
+        return player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getBoolean(KEY_PENDING);
+    }
+
+    /**
+     * Opens the debt, at the Jester's birth and in the same breath as {@link #bind}.
+     *
+     * <p>Not synced to the client: nothing over there reacts to it. The scene and its resumption are
+     * server side from end to end.
+     */
+    public static void markSummonPending(ServerPlayer player) {
+        setPending(player, true);
+    }
+
+    /** Pays the debt, on the tick the bell is handed over. */
+    public static void clearSummonPending(ServerPlayer player) {
+        setPending(player, false);
+    }
+
+    private static void setPending(ServerPlayer player, boolean pending) {
+        CompoundTag data = player.getPersistentData();
+        CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.putBoolean(KEY_PENDING, pending);
+        data.put(Player.PERSISTED_NBT_TAG, persisted);
     }
 }

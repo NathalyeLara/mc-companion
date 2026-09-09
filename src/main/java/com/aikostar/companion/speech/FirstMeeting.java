@@ -51,6 +51,19 @@ public class FirstMeeting {
         }
     }
 
+    /**
+     * Latches the flag without saying anything, so the opening never runs.
+     *
+     * <p>For the summoning scene, whose own lines are unmistakably a first meeting. The owner is
+     * standing right next to the Jester at the moment he is born, so the proximity check would fire
+     * within a tick or two and the player would read <em>two</em> introductions back to back. The
+     * scene's lines are the ones that stay; {@code first_meeting.json} keeps its place in the
+     * datapack, inert.
+     */
+    public void markGreeted() {
+        this.greeted = true;
+    }
+
     /** Whether the owner has already been greeted. For the debug readout. */
     public boolean hasGreeted() {
         return this.greeted;

@@ -9,6 +9,7 @@ import com.aikostar.companion.speech.LocalSpeech;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
@@ -61,6 +62,15 @@ public final class BellReplenish {
      */
     private static final double NEARBY_RADIUS = 24.0D;
 
+    /**
+     * A que distancia do dono um guizo largado no chao ainda conta como "ele tem um".
+     *
+     * <p>Sem isto, o dono de inventario cheio entra num ciclo: a entrega nao cabe e cai no chao, o
+     * inventario continua sem guizo, e a varredura seguinte entrega outro — guizos infinitos aos
+     * pes dele. Um guizo a poucos blocos nao esta perdido, esta esperando espaco.
+     */
+    private static final double DROPPED_RADIUS = 12.0D;
+
     private static final String POOL_BELL = "jester_bell";
 
     private static int ticks;
@@ -105,10 +115,20 @@ public final class BellReplenish {
         if (!JesterBind.isBound(owner)) {
             return;
         }
+        // O primeiro guizo da vida e da invocacao, e ele chega junto com a fala que o explica. O
+        // vinculo e feito dez segundos antes dessa entrega, e a pendencia cobre exatamente essa
+        // janela — incluindo o login de quem deslogou no meio dela, onde esta reposicao correria
+        // primeiro. Sem isto, o dono receberia um guizo mudo aqui e o da cena depois: dois guizos.
+        if (JesterBind.isSummonPending(owner)) {
+            return;
+        }
         if (!(owner.level() instanceof ServerLevel level)) {
             return;
         }
         if (owner.getInventory().contains(new ItemStack(ModItems.SMALL_BELL.get()))) {
+            return;
+        }
+        if (hasDroppedBellNearby(level, owner)) {
             return;
         }
 
@@ -137,6 +157,13 @@ public final class BellReplenish {
                 .stream()
                 .findFirst()
                 .orElse(null);
+    }
+
+    /** Se ha um Small Bell largado no chao perto do dono, so esperando ser recolhido. */
+    private static boolean hasDroppedBellNearby(ServerLevel level, ServerPlayer owner) {
+        AABB area = owner.getBoundingBox().inflate(DROPPED_RADIUS);
+        return !level.getEntitiesOfClass(ItemEntity.class, area,
+                item -> item.isAlive() && item.getItem().is(ModItems.SMALL_BELL.get())).isEmpty();
     }
 
     /** A cena: uma fala dele, o sino, e o guizo indo para o inventario — ou caindo aos pes do dono. */

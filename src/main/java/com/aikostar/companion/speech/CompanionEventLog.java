@@ -44,6 +44,12 @@ public class CompanionEventLog {
     /** Game time of the last line actually spoken, local or AI, for the shared silence floor. */
     private long lastLineTime = NEVER_SPOKE;
 
+    /** Game time the current silence hold started, or {@link #NEVER_SPOKE} when none is running. */
+    private long holdTime = NEVER_SPOKE;
+
+    /** How long the current silence hold lasts. Meaningless while {@link #holdTime} is unset. */
+    private int holdTicks;
+
     /** True between accepting a trigger and the AI call resolving or failing. */
     private boolean pendingCall;
 
@@ -159,8 +165,32 @@ public class CompanionEventLog {
      * and a floor with four seconds left on it are the same event seen from two sides.
      */
     public long silenceRemaining() {
-        return SpeechCooldown.remaining(this.lastLineTime, this.companion.level().getGameTime(),
-                Config.silenceFloorTicks);
+        long now = this.companion.level().getGameTime();
+        return Math.max(
+                SpeechCooldown.remaining(this.lastLineTime, now, Config.silenceFloorTicks),
+                SpeechCooldown.remaining(this.holdTime, now, this.holdTicks));
+    }
+
+    /**
+     * Mutes everything automatic for {@code ticks}, on top of the ordinary floor.
+     *
+     * <p>For a scene that owns the companion's voice for a while and cannot have the ambient side
+     * talking across it. The summoning is the one that needs it: the Jester is born standing still
+     * in a biome, and five seconds later the dwell timer comes due with a line about the swamp —
+     * landing right on top of the two lines the scene exists to deliver.
+     *
+     * <p>It reads as the silence floor because it <em>is</em> the silence floor, only longer: every
+     * automatic path already asks about it, and {@link LocalSpeech#force} already ignores it. So a
+     * scene that holds it keeps its own lines and loses nothing but the chatter — which is the whole
+     * request. Nothing is spent while it runs: a trigger dropped here is offered again a second
+     * later, so the biome he was born in is commented on once the scene is out of the way.
+     *
+     * <p>Not persisted, like the floor itself. A restart in the middle of a ten-second scene at
+     * worst costs one ambient line landing early.
+     */
+    public void holdSilence(int ticks) {
+        this.holdTime = this.companion.level().getGameTime();
+        this.holdTicks = ticks;
     }
 
     /**
