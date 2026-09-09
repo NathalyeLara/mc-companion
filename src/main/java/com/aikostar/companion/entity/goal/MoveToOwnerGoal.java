@@ -36,6 +36,27 @@ public abstract class MoveToOwnerGoal extends Goal {
      */
     private static final int TELEPORT_COOLDOWN = 40;
 
+    /**
+     * A partir de quantos blocos o teleporte deixa de esperar pela navegacao.
+     *
+     * <p>Passando disto o dono ja esta fora do alcance em que uma rota vale alguma coisa — o
+     * pathfinder so enxerga ate o {@code FOLLOW_RANGE} do Jester, e o que ele acha perto do limite e
+     * rota parcial que morre no primeiro paredao. Aqui o teleporte entra mesmo com rota montada.
+     */
+    private static final float LOST_DISTANCE = 40.0F;
+
+    /**
+     * Quanto tempo longe sem chegar mais perto antes de considerar que andar nao vai resolver.
+     *
+     * <p>E o caso da caverna e o da montanha, e o motivo de o teleporte antigo nunca disparar neles:
+     * a navegacao acha rota — ela so nao chega no dono. Sobe meio morro e para na parede, ou vai ate
+     * o fim do tunel que nao liga com a caverna de baixo. Como {@code moveTo} devolveu verdadeiro, o
+     * teste de "nao consegui montar rota" nunca reprova e o Jester passa a vida repetindo o mesmo
+     * trecho. Cinco segundos sem nenhuma aproximacao nova e tempo de sobra para uma rota boa mostrar
+     * servico, e curto o bastante para o dono nao dar pela falta.
+     */
+    private static final int STALL_TICKS = 100;
+
     protected final CompanionEntity companion;
     private final double speedModifier;
     private final float stopDistance;
@@ -52,6 +73,17 @@ public abstract class MoveToOwnerGoal extends Goal {
      * goal basta.
      */
     private int teleportCooldown;
+
+    /**
+     * A menor distancia (ao quadrado) que ele alcancou desde que ficou longe, e ha quantos ticks ela
+     * nao melhora.
+     *
+     * <p>Nao e zerado no {@link #start()} de proposito: o goal para e recomeca toda vez que a
+     * navegacao termina uma rota — varias vezes por segundo justamente quando ele esta preso — e
+     * zerar ali apagaria a unica evidencia de que ele nao esta progredindo.
+     */
+    private double closestApproachSqr = Double.MAX_VALUE;
+    private int stallTicks;
 
     protected MoveToOwnerGoal(CompanionEntity companion, double speedModifier, float stopDistance) {
         this.companion = companion;
@@ -124,6 +156,7 @@ public abstract class MoveToOwnerGoal extends Goal {
         if (this.teleportCooldown > 0) {
             --this.teleportCooldown;
         }
+        this.trackProgress();
         if (--this.repathCooldown > 0) {
             return;
         }
@@ -133,17 +166,57 @@ public abstract class MoveToOwnerGoal extends Goal {
         // conseguiu montar rota nenhuma — dono longe demais para o pathfinder, do outro lado de um
         // portal de agua, no ar, atras de um vao que o Jester nao atravessa. So ai o teleporte
         // entra, e por isso ele nunca aparece numa sala aberta: ali a rota existe e ele anda.
-        if (this.companion.getNavigation().moveTo(this.owner, this.speedModifier)) {
-            return;
-        }
-        if (!this.isFartherThan(this.owner, TELEPORT_DISTANCE) || !this.mayTeleport()) {
+        boolean pathed = this.companion.getNavigation().moveTo(this.owner, this.speedModifier);
+        if (!this.isLost(pathed) || !this.mayTeleport()) {
             return;
         }
 
         // Cooldown na tentativa e nao no sucesso: e a busca que custa, e e a falha que se repetiria.
         this.teleportCooldown = TELEPORT_COOLDOWN;
+        this.forgetProgress();
         if (OwnerTeleport.beside(this.companion, this.owner)) {
             this.companion.getNavigation().moveTo(this.owner, this.speedModifier);
         }
+    }
+
+    /**
+     * Se andar ainda e um plano.
+     *
+     * @param pathed o que a navegacao respondeu nesta repathada; falso quer dizer que nao existe
+     *               rota nenhuma ate o dono.
+     */
+    private boolean isLost(boolean pathed) {
+        if (!this.isFartherThan(this.owner, TELEPORT_DISTANCE)) {
+            return false;
+        }
+        return !pathed
+                || this.stallTicks >= STALL_TICKS
+                || this.isFartherThan(this.owner, LOST_DISTANCE);
+    }
+
+    /**
+     * Conta ha quanto tempo ele esta longe sem encostar mais perto do que ja esteve.
+     *
+     * <p>So corre enquanto ele esta alem da distancia de teleporte: perto do dono, parar de se
+     * aproximar e o que se espera dele, e nao sintoma de estar preso.
+     */
+    private void trackProgress() {
+        if (!this.isFartherThan(this.owner, TELEPORT_DISTANCE)) {
+            this.forgetProgress();
+            return;
+        }
+        double distanceSqr = this.companion.distanceToSqr(this.owner);
+        if (distanceSqr < this.closestApproachSqr) {
+            this.closestApproachSqr = distanceSqr;
+            this.stallTicks = 0;
+        } else {
+            ++this.stallTicks;
+        }
+    }
+
+    /** Recomeca a contagem: ou ele voltou para perto, ou acabou de tentar o teleporte. */
+    private void forgetProgress() {
+        this.closestApproachSqr = Double.MAX_VALUE;
+        this.stallTicks = 0;
     }
 }
