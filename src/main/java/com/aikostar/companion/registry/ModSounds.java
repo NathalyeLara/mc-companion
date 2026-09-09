@@ -25,6 +25,13 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> WHISTLING = register("whistling");
     public static final RegistryObject<SoundEvent> HUMMING = register("humming");
 
+    /**
+     * O baque do martelo, tocado no frame em que o hit kill encosta no alvo. Um evento so, com as
+     * variantes listadas no sounds.json como nos grupos de idle: o Java escolhe a hora, a engine
+     * escolhe qual das sete sai.
+     */
+    public static final RegistryObject<SoundEvent> HIT = register("hit");
+
     private static RegistryObject<SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name,
                 () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Companion.MOD_ID, name)));

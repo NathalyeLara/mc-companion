@@ -1,4 +1,16 @@
 {
+  "hit": {
+    "subtitle": "subtitles.companion.hit",
+    "sounds": [
+      "companion:bonk1",
+      "companion:bonk2",
+      "companion:bonk3",
+      "companion:bonk4",
+      "companion:bonk5",
+      "companion:bonk7",
+      "companion:bonk8"
+    ]
+  },
   "bell": {
     "subtitle": "subtitles.companion.bell",
     "sounds": [

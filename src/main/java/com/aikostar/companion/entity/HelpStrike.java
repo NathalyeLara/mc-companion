@@ -186,8 +186,9 @@ public class HelpStrike {
     /** Mata quem sobrou da lista e a esvazia. Quem morreu no caminho apenas nao recebe nada. */
     private void strike() {
         for (LivingEntity victim : this.victims) {
-            if (victim.isAlive() && victim.level() == this.companion.level()) {
-                victim.hurt(HitKill.source(this.companion), HitKill.LETHAL_DAMAGE);
+            if (victim.isAlive() && victim.level() == this.companion.level()
+                    && victim.hurt(HitKill.source(this.companion), HitKill.LETHAL_DAMAGE)) {
+                HitKill.playHitSound(this.companion, victim);
             }
         }
         this.victims.clear();

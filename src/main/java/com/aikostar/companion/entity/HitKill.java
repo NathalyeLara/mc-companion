@@ -1,9 +1,11 @@
 package com.aikostar.companion.entity;
 
 import com.aikostar.companion.Companion;
+import com.aikostar.companion.registry.ModSounds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,5 +67,19 @@ public final class HitKill {
     public static DamageSource source(LivingEntity striker) {
         return new DamageSource(striker.level().registryAccess()
                 .registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(TYPE), striker);
+    }
+
+    /**
+     * O baque do martelo, no ponto onde ele encosta.
+     *
+     * <p>Mora aqui pelo mesmo motivo que o dano: o golpe e um so. Quem aplica o {@link #LETHAL_DAMAGE}
+     * toca isto no mesmo frame, para o som sair junto do impacto e nao no comeco da animacao.
+     *
+     * <p>Categoria {@code NEUTRAL} — a barra de "Criaturas amigaveis" — como o resto do que o Jester
+     * faz de barulho, e alcance variavel vindo do volume, como os sons de idle.
+     */
+    public static void playHitSound(LivingEntity striker, LivingEntity target) {
+        striker.level().playSound(null, target.getX(), target.getY(), target.getZ(),
+                ModSounds.HIT.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 }

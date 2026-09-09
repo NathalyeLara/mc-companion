@@ -183,7 +183,12 @@ public class Retaliation {
             return false;
         }
 
-        return this.target.hurt(HitKill.source(this.companion), HitKill.LETHAL_DAMAGE);
+        if (!this.target.hurt(HitKill.source(this.companion), HitKill.LETHAL_DAMAGE)) {
+            return false;
+        }
+
+        HitKill.playHitSound(this.companion, this.target);
+        return true;
     }
 
     /**
