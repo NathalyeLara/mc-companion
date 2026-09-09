@@ -119,6 +119,7 @@ public final class OpenRouterClient {
         JsonObject body = new JsonObject();
         applyModels(body, credentials.model());
         body.add("messages", messages);
+        body.add("reasoning", excludeReasoning());
 
         HttpRequest request = HttpRequest.newBuilder(ENDPOINT)
                 .timeout(Duration.ofSeconds(30))
@@ -135,6 +136,25 @@ public final class OpenRouterClient {
                     }
                     return extractContent(response);
                 });
+    }
+
+    /**
+     * The instruction to keep the model's private working out of the answer.
+     *
+     * <p>Every model in the free chain thinks before it speaks, and a provider that has no separate
+     * field for that thinking puts it in {@code content} — which is how a chain-of-thought line, or
+     * a self-check row like {@code player safety: safe}, ends up spoken in the owner's chat. This
+     * is the cheap half of stopping it: OpenRouter drops the reasoning tokens for the providers
+     * that support the flag, and ignores it for the rest.
+     *
+     * <p>The expensive half is {@link ModelText#stripThoughts}, which is what handles the rest.
+     * Neither is enough on its own: this one is only honoured where the provider cooperates, and
+     * the other can only clean up what it recognises.
+     */
+    private static JsonObject excludeReasoning() {
+        JsonObject reasoning = new JsonObject();
+        reasoning.addProperty("exclude", true);
+        return reasoning;
     }
 
     /**
@@ -263,7 +283,8 @@ public final class OpenRouterClient {
      * writes nonsense into {@code deltas} still gets its text through to the player, it just
      * doesn't get to move the mood.
      */
-    static CompanionReply parseReply(String content) {
+    static CompanionReply parseReply(String raw) {
+        String content = ModelText.stripThoughts(raw);
         String body = isolateJsonObject(content);
         if (body == null) {
             LOGGER.warn("Model reply was not JSON, using it as plain speech: {}", content);

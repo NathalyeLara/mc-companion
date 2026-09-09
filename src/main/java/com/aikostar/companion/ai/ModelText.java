@@ -1,7 +1,9 @@
 package com.aikostar.companion.ai;
 
 import java.text.Normalizer;
+import java.util.Arrays;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -28,6 +30,72 @@ public final class ModelText {
             Pattern.CASE_INSENSITIVE);
     /** Code-fence rows, which some models wrap the whole answer in. */
     private static final Pattern FENCE = Pattern.compile("(?m)^\\s*`{3,}.*$");
+
+    /** The tag names a reasoning model wraps its private working in. */
+    private static final String THOUGHT_TAGS = "think|thinking|thought|reasoning|analysis|scratchpad";
+
+    /** A whole thinking block, opened and closed. The common shape, and the cheapest to cut. */
+    private static final Pattern THOUGHT_BLOCK = Pattern.compile(
+            "(?is)<\\s*(" + THOUGHT_TAGS + ")\\s*>.*?<\\s*/\\s*\\1\\s*>");
+
+    /**
+     * A closing thought tag with no opening one, which is what a provider that trimmed the front of
+     * the answer leaves behind: everything up to and including the tag was working, and the spoken
+     * line is whatever follows it.
+     */
+    private static final Pattern DANGLING_CLOSE = Pattern.compile(
+            "(?is)^.*<\\s*/\\s*(?:" + THOUGHT_TAGS + ")\\s*>");
+
+    /**
+     * An opening thought tag with no closing one, which is a model that ran out of room mid-thought:
+     * everything from the tag on is working, and none of it was ever meant to be said out loud.
+     */
+    private static final Pattern DANGLING_OPEN = Pattern.compile(
+            "(?is)<\\s*(?:" + THOUGHT_TAGS + ")\\s*>.*$");
+
+    /** Bare channel markers of the harmony-style formats, e.g. {@code <|channel|>}. */
+    private static final Pattern CHANNEL_MARKER = Pattern.compile("<\\|[^|>]{0,40}\\|>");
+
+    /**
+     * The last message marker of a harmony-style answer, after which the spoken text begins.
+     *
+     * <p>Cutting at the marker rather than only deleting the markers themselves is what keeps the
+     * routing words out: the shape is {@code <|start|>assistant<|channel|>final<|message|>...}, so
+     * stripping the tags alone leaves {@code assistant final} sitting in front of the line.
+     */
+    private static final Pattern MESSAGE_MARKER = Pattern.compile("(?is)^.*<\\|message\\|>");
+
+    /**
+     * One row of machinery: a short {@code key: value} line with nothing else on it.
+     *
+     * <p>The shape on its own is not proof — "Look at you: soaked through" is a row too — so the
+     * value is held to no sentence punctuation and both halves to a handful of words, and what to
+     * do about a match is left to the two callers below rather than decided here. Spoken lines are
+     * sentences; these are fields.
+     */
+    private static final Pattern METADATA_ROW = Pattern.compile(
+            "^[ \\t*_>#\\-]*(\\p{L}[\\p{L}\\p{N} _\\-]{0,30}?)[ \\t*_`\"']*[:：]"
+                    + "[ \\t*_`\"']*([^.!?…\\n]{1,40}?)[ \\t*_`\"']*$");
+
+    /** How many words either half of a {@link #METADATA_ROW} may hold and still read as a field. */
+    private static final int MAX_ROW_WORDS = 5;
+
+    /**
+     * Words that mark a {@link #METADATA_ROW} key as the model's own scaffolding rather than
+     * anything Jester would say.
+     *
+     * <p>Not exhaustive, and it does not need to be: this list is only half the defence. It is what
+     * lets a preamble be cut off the front of a real line. A row whose key is not in it still gets
+     * caught by {@link #isAllMetadata}, when the <em>whole</em> answer turns out to be rows — which
+     * is the case that actually reached the owner's chat.
+     */
+    private static final Set<String> MACHINERY_KEYS = Set.of(
+            "safety", "safe", "unsafe", "policy", "policies", "compliance", "moderation",
+            "classification", "classifier", "category", "flag", "flagged", "verdict", "check",
+            "analysis", "reasoning", "thought", "thinking", "channel", "final", "assistant",
+            "system", "user", "role", "status", "confidence", "score", "rating", "note", "notes",
+            "output", "response", "format", "instructions", "instruction", "language",
+            "violation", "refusal", "allowed", "disallowed", "harm", "risk", "sensitive");
 
     /** Any run of whitespace, so a line broken over two rows arrives as one chat line. */
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
@@ -68,19 +136,150 @@ public final class ModelText {
     }
 
     /**
-     * One whole model answer read as a single spoken line: fences off, a stray label off the front,
-     * commentary off the back, whitespace collapsed.
+     * The answer with the model's private working pulled off it: thinking blocks, the half-blocks
+     * left by a cut-off or truncated answer, and any bare channel markers.
      *
-     * <p>Nothing here can fail. The opening call asks for bare text, so whatever comes back is what
-     * the companion says — there is no structure left to half-parse, and an answer that ignored
-     * every formatting rule still reaches the player as a line rather than as silence.
+     * <p>Every model in the fallback chain reasons before it answers, and how much of that reaches
+     * {@code content} is up to the provider rather than to us. The request asks for it to be left
+     * out; this is what happens when it arrives anyway.
+     */
+    public static String stripThoughts(String raw) {
+        String content = THOUGHT_BLOCK.matcher(raw).replaceAll(" ");
+
+        // Order matters: a leftover close tag means the thinking ran up to it, so the tail is what
+        // survives. Only then can a leftover open tag mean the thinking ran to the end.
+        String afterClose = DANGLING_CLOSE.matcher(content).replaceFirst("");
+        if (!afterClose.isBlank()) {
+            content = afterClose;
+        }
+        String beforeOpen = DANGLING_OPEN.matcher(content).replaceFirst("");
+        if (!beforeOpen.isBlank()) {
+            content = beforeOpen;
+        }
+
+        String afterMessage = MESSAGE_MARKER.matcher(content).replaceFirst("");
+        if (!afterMessage.isBlank()) {
+            content = afterMessage;
+        }
+
+        return CHANNEL_MARKER.matcher(content).replaceAll(" ").trim();
+    }
+
+    /**
+     * One whole model answer read as a single spoken line: working off, fences off, a stray label
+     * off the front, machinery off the front, commentary off the back, whitespace collapsed.
+     *
+     * <p>This can now come back empty, where before it never did. An answer that is nothing but
+     * the model's own scaffolding is not a line spoken badly, it is no line at all, and both
+     * callers already treat an empty answer as a reason to stay quiet — which is the right outcome
+     * for a companion that was never asked a question in the first place.
      */
     public static String spokenLine(String raw) {
         if (raw == null) {
             return "";
         }
-        String content = STRAY_LABEL.matcher(stripFences(raw)).replaceFirst("");
-        return clean(content);
+        String content = stripThoughts(stripFences(raw));
+        return speech(STRAY_LABEL.matcher(content).replaceFirst(""));
+    }
+
+    /**
+     * A block read as words somebody says out loud: a machinery preamble dropped off the front,
+     * and the empty string when what is left is not speech at all.
+     *
+     * <p>The two rules are deliberately different in how sure they need to be. Cutting a preamble
+     * off the front of a real line is safe, so it is allowed on a guess — a key from
+     * {@link #MACHINERY_KEYS}. Throwing an answer away entirely is not, so it takes the whole thing
+     * being rows and no prose, which no line of dialogue has ever looked like.
+     */
+    public static String speech(String text) {
+        if (text == null) {
+            return "";
+        }
+
+        String body = dropMachineryPreamble(text);
+        return isAllMetadata(body) ? "" : clean(body);
+    }
+
+    /**
+     * Everything from the first line that is not the model's own scaffolding onwards.
+     *
+     * <p>Leading rows only. A row further down is either part of what is being said or the tail of
+     * an answer that is entirely rows, and {@link #isAllMetadata} is what handles the latter.
+     */
+    private static String dropMachineryPreamble(String text) {
+        String[] lines = text.split("\n", -1);
+        int start = 0;
+        while (start < lines.length) {
+            String line = lines[start];
+            if (!line.isBlank() && !isMachineryRow(line)) {
+                break;
+            }
+            start++;
+        }
+
+        if (start == 0 || start >= lines.length) {
+            return text;
+        }
+        return String.join("\n", java.util.Arrays.asList(lines).subList(start, lines.length));
+    }
+
+    /**
+     * Whether the whole block is the model's machinery rather than anything anybody says.
+     *
+     * <p>Every line has to be a {@link #METADATA_ROW}, and then one of two things has to be true:
+     * there are several of them, or the single one names machinery outright.
+     *
+     * <p>That second condition is doing real work. "One rule: never look down" is a row by shape —
+     * a short key, a short value, no full stop — and it is also exactly the sort of thing Jester
+     * says. One row alone is far more likely to be a line with a colon in it than a leaked field,
+     * so a lone row is only thrown away when its key says what it is. Several rows in a column
+     * never are: that is a form, and nobody speaks in forms.
+     */
+    private static boolean isAllMetadata(String text) {
+        int rows = 0;
+        boolean machinery = false;
+        for (String line : text.split("\n")) {
+            if (line.isBlank()) {
+                continue;
+            }
+            if (metadataRow(line) == null) {
+                return false;
+            }
+            rows++;
+            machinery |= isMachineryRow(line);
+        }
+        return rows > 1 || (rows == 1 && machinery);
+    }
+
+    /** Whether a line is a metadata row whose key names part of the model's own machinery. */
+    private static boolean isMachineryRow(String line) {
+        String key = metadataRow(line);
+        if (key == null) {
+            return false;
+        }
+        for (String word : normaliseKey(key).split("[ _\\-]+")) {
+            if (MACHINERY_KEYS.contains(word)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The key of the metadata row this line is, or null when the line is not one. */
+    private static String metadataRow(String line) {
+        Matcher row = METADATA_ROW.matcher(line.strip());
+        if (!row.matches()) {
+            return null;
+        }
+        return words(row.group(1)) <= MAX_ROW_WORDS && words(row.group(2)) <= MAX_ROW_WORDS
+                ? row.group(1)
+                : null;
+    }
+
+    /** How many words a half of a row holds. */
+    private static int words(String text) {
+        String trimmed = text.strip();
+        return trimmed.isEmpty() ? 0 : trimmed.split("\\s+").length;
     }
 
     /**

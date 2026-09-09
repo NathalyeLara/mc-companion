@@ -62,7 +62,7 @@ public record CompanionReply(String speech, Map<MoodAxis, Float> deltas) {
             return speechOnly("");
         }
 
-        String content = ModelText.stripFences(raw);
+        String content = ModelText.stripThoughts(ModelText.stripFences(raw));
         Matcher label = LABEL.matcher(content);
 
         String speech = null;
@@ -80,7 +80,7 @@ public record CompanionReply(String speech, Map<MoodAxis, Float> deltas) {
 
         if (falaStart >= 0) {
             int end = deltasStart > falaStart ? lineStartBefore(content, deltasStart) : content.length();
-            speech = ModelText.clean(content.substring(falaStart, end));
+            speech = ModelText.speech(content.substring(falaStart, end));
         }
         if (deltasStart >= 0) {
             deltas = content.substring(deltasStart);
@@ -89,9 +89,16 @@ public record CompanionReply(String speech, Map<MoodAxis, Float> deltas) {
         if (speech == null || speech.isEmpty()) {
             // Everything up to the deltas block, so a missing FALA label never makes the companion
             // read its own mood numbers out loud.
-            String spoken = ModelText.clean(deltasStart < 0
+            String spoken = ModelText.speech(deltasStart < 0
                     ? content
                     : content.substring(0, lineStartBefore(content, deltasStart)));
+            if (spoken.isEmpty()) {
+                // Not a line the format broke — a line that was never there. What comes back on
+                // this path is the model's own machinery, and the caller stays silent on an empty
+                // reply, which is the only honest thing to put in the owner's chat instead.
+                LOGGER.warn("Model reaction had nothing anybody could say, staying silent: {}", raw);
+                return speechOnly("");
+            }
             LOGGER.warn("Model reaction had no usable FALA, speaking it as-is: {}", raw);
             return speechOnly(spoken);
         }

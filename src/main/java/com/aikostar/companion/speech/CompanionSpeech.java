@@ -51,6 +51,11 @@ public final class CompanionSpeech {
             Component.literal("(Jester is too far away to hear you)")
                     .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC);
 
+    /** Said when the model gave nothing anybody could speak. See {@link #deliverReaction}. */
+    private static final Component NO_ANSWER =
+            Component.literal("(Jester doesn't answer)")
+                    .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC);
+
     /**
      * The user turn of the call. Everything the model needs is in the system prompt; this only
      * has to be a turn that hands it the floor, since the API expects one.
@@ -163,10 +168,12 @@ public final class CompanionSpeech {
 
         if (error != null) {
             LOGGER.warn("Companion did not react: {}", OpenRouterClient.reason(error));
+            tellNobodyAnswered(companion, ownerId);
             return;
         }
         if (reply == null || reply.speech().isBlank()) {
             LOGGER.warn("Companion did not react: the model answered with nothing to say");
+            tellNobodyAnswered(companion, ownerId);
             return;
         }
         if (!companion.isAlive() || companion.isRemoved()) {
@@ -188,6 +195,26 @@ public final class CompanionSpeech {
         }
         player.sendSystemMessage(line(reply.speech()));
         companion.getEventLog().armSilenceFloor();
+    }
+
+    /**
+     * Tells the owner their answer went nowhere, for the same reason {@link #TOO_FAR} exists: they
+     * typed, the message was taken out of the chat and echoed back by us, and the dialogue is
+     * already closed. Silence here reads as the mod having eaten what they wrote.
+     *
+     * <p>This is the one place in the class where a failed call reaches the player, and it is
+     * earned: the reaction is the only call somebody actually asked for. Everything the rest of
+     * this class drops was the world talking, not a person.
+     *
+     * <p>It says nothing about why. A network error, a model that answered with its own scaffolding
+     * and a model that answered with nothing at all are the same event from where the player is
+     * standing — they said something and got no reply.
+     */
+    private static void tellNobodyAnswered(CompanionEntity companion, UUID ownerId) {
+        LivingEntity owner = companion.getOwner();
+        if (owner instanceof ServerPlayer player && ownerId.equals(player.getUUID())) {
+            player.sendSystemMessage(NO_ANSWER);
+        }
     }
 
     /** Puts the line in the owner's chat, or works out why it should be dropped in silence. */

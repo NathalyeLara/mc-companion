@@ -204,6 +204,10 @@ public final class MoodPrompt {
                         + " spoken out loud along with it.",
                 "The two-sentence limit and the no-asterisks rule above apply to it.",
                 "Never write a speaker's name in front of the line.",
+                "Never show your working and never check yourself in writing. No thinking out loud"
+                        + " before the line, no rows of your own like \"safety: safe\" or"
+                        + " \"tone: cheeky\", and no summary of what you decided. Anything of that"
+                        + " kind is spoken out loud in the game exactly as you typed it.",
                 "You speak once, and only your own half. Your owner is standing right there and can"
                         + " answer you in their own words, so you may ask them something or bait"
                         + " them into replying — but never write their answer, never guess at it,"
@@ -260,6 +264,15 @@ public final class MoodPrompt {
                         + " the two-sentence limit and the no-asterisks rule above apply to it."
                         + " This is the last word in this exchange, so do not ask a question that"
                         + " expects another answer.",
+                "Answer the words they actually wrote. What they said is the thing you are"
+                        + " reacting to; what set the whole exchange off and your own opening line"
+                        + " are the context it lands in. Pick up on what they chose to say — their"
+                        + " tone, whether they bit back, dodged you, agreed or ignored the"
+                        + " question — rather than starting a new subject of your own.",
+                "Nothing goes outside these two blocks. No thinking out loud before FALA, no rows"
+                        + " of your own alongside the markers, and no note afterwards about what"
+                        + " you decided — everything under FALA is spoken out loud in the game"
+                        + " exactly as you typed it.",
                 "\"DELTAS\" says how much what they said changed each marker, as a change to add to"
                         + " the current value, not a new value.",
                 "Keep all eight rows, one per line, spelled exactly as above, each an integer from"
