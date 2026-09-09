@@ -16,8 +16,6 @@ import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +42,8 @@ public class CompanionConfigScreen extends Screen {
     private static final int TEST_WIDTH = 46;
     private static final int SEARCH_WIDTH = 116;
     private static final int MODEL_LABEL_WIDTH = 44;
+    /** The button that reopens the welcome screen, sitting at the end of the language row. */
+    private static final int TUTORIAL_WIDTH = 68;
     private static final int LANGUAGE_LABEL_WIDTH = 58;
     /** Gap between the two language checkboxes, wider than the columns' so the pair reads as a pair. */
     private static final int LANGUAGE_GAP = 12;
@@ -78,15 +78,6 @@ public class CompanionConfigScreen extends Screen {
     private static final int MAX_MODEL_LENGTH = 128;
     /** A search term longer than this is not narrowing anything down. */
     private static final int MAX_SEARCH_LENGTH = 64;
-
-    /** What stands in for a masked character. */
-    private static final char MASK = '•';
-    /** Enough of the tail to tell two keys apart, not enough to be worth stealing off a stream. */
-    private static final int VISIBLE_TAIL = 4;
-    /** A revealed prefix is only ever a scheme like {@code sk-or-v1-}, so it cannot run long. */
-    private static final int PREFIX_SCAN = 12;
-    /** Below this many hidden characters the masking is decoration, so the whole key goes dark. */
-    private static final int MIN_MASKED = 4;
 
     private final Screen parent;
 
@@ -148,7 +139,8 @@ public class CompanionConfigScreen extends Screen {
         this.keyBox.setMaxLength(MAX_KEY_LENGTH);
         // Masking at render time only: the box still holds the real key, so paste, selection and
         // the cursor all keep working without reimplementing any of them.
-        this.keyBox.setFormatter(this::maskVisible);
+        this.keyBox.setFormatter((visible, offset) ->
+                KeyMask.apply(this.keyBox.getValue(), visible, offset));
         this.keyBox.setValue(this.keyText);
         this.keyBox.setResponder(text -> this.keyText = text);
         this.addRenderableWidget(this.keyBox);
@@ -193,11 +185,13 @@ public class CompanionConfigScreen extends Screen {
         Component english = Component.translatable("gui.companion.config.language.en");
         Component portuguese = Component.translatable("gui.companion.config.language.pt");
         int englishWidth = CHECKBOX_PADDING + this.font.width(english);
-        this.englishBox = new LanguageBox(this, CompanionSettings.DEFAULT_LANGUAGE,
-                contentLeft + LANGUAGE_LABEL_WIDTH, top + LANGUAGE_ROW_Y, englishWidth, english);
-        this.portugueseBox = new LanguageBox(this, PORTUGUESE,
+        this.englishBox = new LanguageBox(CompanionSettings.DEFAULT_LANGUAGE,
+                contentLeft + LANGUAGE_LABEL_WIDTH, top + LANGUAGE_ROW_Y, englishWidth,
+                WIDGET_HEIGHT, english, this::chooseLanguage);
+        this.portugueseBox = new LanguageBox(PORTUGUESE,
                 contentLeft + LANGUAGE_LABEL_WIDTH + englishWidth + LANGUAGE_GAP,
-                top + LANGUAGE_ROW_Y, CHECKBOX_PADDING + this.font.width(portuguese), portuguese);
+                top + LANGUAGE_ROW_Y, CHECKBOX_PADDING + this.font.width(portuguese),
+                WIDGET_HEIGHT, portuguese, this::chooseLanguage);
 
         // A world loaded means a server is already holding this player's language for the session;
         // letting the box move here would show a choice that only takes effect at the next login.
@@ -209,6 +203,17 @@ public class CompanionConfigScreen extends Screen {
         // Puts the ticks where the field says, rather than trusting two independently built widgets
         // to agree: exactly one of the pair is on, always, and this is the one place that decides it.
         this.chooseLanguage(this.language);
+
+        // The welcome screen, on demand. It runs once per install and asks two questions worth
+        // revisiting, so there has to be a way back to it short of deleting settings.json. It opens
+        // with this screen as its parent and never touches welcomeSeen on the way in: choosing to
+        // reopen a screen is not the same as never having seen it.
+        this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.companion.config.tutorial"),
+                        button -> this.minecraft.setScreen(new CompanionWelcomeScreen(this)))
+                .bounds(contentLeft + FIELD_WIDTH - TUTORIAL_WIDTH, top + LANGUAGE_ROW_Y,
+                        TUTORIAL_WIDTH, WIDGET_HEIGHT)
+                .build());
 
         this.addRenderableWidget(Button.builder(
                         Component.translatable("gui.companion.config.save"), button -> this.save())
@@ -253,35 +258,6 @@ public class CompanionConfigScreen extends Screen {
         this.language = PORTUGUESE.equals(code) ? PORTUGUESE : CompanionSettings.DEFAULT_LANGUAGE;
         this.englishBox.setSelected(!PORTUGUESE.equals(this.language));
         this.portugueseBox.setSelected(PORTUGUESE.equals(this.language));
-    }
-
-    /**
-     * One of the two language checkboxes: a {@link Checkbox} that reports the press instead of
-     * settling its own state, since the pair's state is one choice and not two.
-     */
-    private static final class LanguageBox extends Checkbox {
-        private final CompanionConfigScreen screen;
-        private final String code;
-
-        private LanguageBox(CompanionConfigScreen screen, String code, int x, int y, int width,
-                            Component label) {
-            super(x, y, width, WIDGET_HEIGHT, label, false);
-            this.screen = screen;
-            this.code = code;
-        }
-
-        @Override
-        public void onPress() {
-            // Deliberately not calling super: the screen decides what both boxes show.
-            this.screen.chooseLanguage(this.code);
-        }
-
-        /** Ticks or unticks the box, going through the toggle the parent class only exposes there. */
-        private void setSelected(boolean on) {
-            if (this.selected() != on) {
-                super.onPress();
-            }
-        }
     }
 
     /** Rebuilds the rows from the catalog, the checkbox and the search field, in that order. */
@@ -431,42 +407,6 @@ public class CompanionConfigScreen extends Screen {
             ModNetwork.CHANNEL.sendToServer(new CredentialsPacket(credentials, settings));
         }
         this.onClose();
-    }
-
-    /**
-     * Masks the slice of the key the box is about to draw.
-     *
-     * <p>The formatter only sees what is visible plus where it starts, so the decision is made
-     * against the full value at the absolute index — otherwise a scrolled field would mask by the
-     * wrong offsets.
-     */
-    private FormattedCharSequence maskVisible(String visible, int offset) {
-        String full = this.keyBox.getValue();
-        int hideFrom = prefixLength(full);
-        int hideTo = full.length() - VISIBLE_TAIL;
-        if (hideTo - hideFrom < MIN_MASKED) {
-            hideFrom = 0;
-            hideTo = full.length();
-        }
-
-        char[] shown = visible.toCharArray();
-        for (int i = 0; i < shown.length; i++) {
-            int absolute = offset + i;
-            if (absolute >= hideFrom && absolute < hideTo) {
-                shown[i] = MASK;
-            }
-        }
-        return FormattedCharSequence.forward(new String(shown), Style.EMPTY);
-    }
-
-    /** How much of the head stays readable: the key's scheme, up to its last dash near the start. */
-    private static int prefixLength(String key) {
-        int limit = Math.min(key.length(), PREFIX_SCAN);
-        if (limit == 0) {
-            return 0;
-        }
-        int dash = key.lastIndexOf('-', limit - 1);
-        return dash < 0 ? 0 : dash + 1;
     }
 
     @Override
