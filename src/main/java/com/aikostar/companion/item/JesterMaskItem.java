@@ -3,17 +3,13 @@ package com.aikostar.companion.item;
 import com.aikostar.companion.Companion;
 import com.aikostar.companion.bind.JesterBind;
 import com.aikostar.companion.client.ClientHooks;
-import com.aikostar.companion.entity.CompanionEntity;
-import com.aikostar.companion.registry.ModEntities;
-import com.aikostar.companion.registry.ModItems;
-import com.aikostar.companion.registry.ModParticles;
-import com.aikostar.companion.registry.ModSounds;
+import com.aikostar.companion.entity.SummonScene;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,16 +44,25 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = Companion.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class JesterMaskItem extends Item {
     /**
-     * Marks a stack that a player actually threw, and counts the ritual ticks it has served.
+     * Marks a stack that a player actually threw, and counts the ticks it has been falling.
      * Namespaced so it cannot collide with another mod writing into the same stack tag.
      */
     private static final String TAG_TOSSED = "companion:Tossed";
 
-    /** How long the mask hangs in the air before the Jester steps out of it. */
-    private static final int RITUAL_TICKS = 40;
+    /**
+     * How long the mask may fall before it summons where it is, landed or not. Deep water and the
+     * void never set {@code onGround}, and without this cap the summon would simply never happen.
+     */
+    private static final int FALL_LIMIT_TICKS = 100;
 
-    /** Particles per tick of the ritual. */
-    private static final int RITUAL_PARTICLES = 4;
+    /** Gravity per tick, the same value {@code ItemEntity.tick()} applies. */
+    private static final double GRAVITY = 0.04D;
+
+    /** Air drag per tick, the same value {@code ItemEntity.tick()} applies. */
+    private static final double DRAG = 0.98D;
+
+    /** Pick-up delay rewritten every tick so nobody can catch the mask on the way down. */
+    private static final int PICKUP_LOCK = 32767;
 
     public JesterMaskItem() {
         super(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
@@ -76,18 +81,21 @@ public class JesterMaskItem extends Item {
     }
 
     /**
-     * The ritual and the summon, run from the first line of {@code ItemEntity.tick()} every tick the
-     * mask lies in the world.
+     * The fall, and the cue that opens the scene, run from the first line of {@code
+     * ItemEntity.tick()} every tick the mask is in the world.
      *
-     * <p><b>Returning {@code true} freezes the item completely</b> — it skips the rest of
-     * {@code ItemEntity.tick()}, so the mask does not fall, does not burn, does not despawn and
-     * cannot be picked up mid-ritual. That same skip is why the ritual counter lives in the stack
-     * tag rather than in {@code entity.getAge()}: the age is incremented at the bottom of the tick
-     * this return jumps over, so it would sit at its starting value forever and the ritual would
-     * never end.
+     * <p>Landing no longer summons anything by itself: it hands the mask over to
+     * {@link SummonScene}, which spends the next three seconds staging the arrival and discards the
+     * mask when the Jester is born.</p>
+     *
+     * <p><b>Returning {@code true} skips the rest of {@code ItemEntity.tick()}</b> — so the mask
+     * does not burn, does not despawn and cannot be picked up. It also skips the physics, which is
+     * why the fall has to be applied by hand here, with the numbers vanilla would have used. That
+     * same skip is why the counter lives in the stack tag rather than in {@code entity.getAge()}:
+     * the age is incremented at the bottom of the tick this return jumps over.
      *
      * <p>The counter is written straight into the stack's tag rather than through {@code setItem},
-     * which means the synched data is never marked dirty and the forty ticks cost no packets.
+     * which means the synched data is never marked dirty and the fall costs no packets.
      *
      * @return whether to skip the rest of the item's tick
      */
@@ -108,6 +116,15 @@ public class JesterMaskItem extends Item {
             return false;
         }
 
+        // The scene has already opened on this mask: it is the scene's prop now, and the scene is
+        // what discards it, at the moment the Jester is born. Until then the tick stays skipped, so
+        // it lies there whole and untouchable. Answered before the bind gate below, because the
+        // bind is set mid-scene and that gate would otherwise hand the mask back mid-take.
+        if (SummonScene.isRunning(owner)) {
+            protect(entity);
+            return true;
+        }
+
         // Already has a Jester: the mask is inert. The mark is dropped so the stack goes back to
         // being an ordinary item, and the normal tick resumes — it falls, and it can be picked up.
         if (JesterBind.isBound(owner)) {
@@ -115,58 +132,56 @@ public class JesterMaskItem extends Item {
             return false;
         }
 
+        protect(entity);
+
         int ticks = tag.getInt(TAG_TOSSED);
-        if (ticks < RITUAL_TICKS) {
-            tag.putInt(TAG_TOSSED, ticks + 1);
-            hover(level, entity, ticks);
+        if (entity.onGround() || ticks >= FALL_LIMIT_TICKS) {
+            SummonScene.begin(level, entity, owner);
             return true;
         }
 
-        summon(level, entity, owner);
+        tag.putInt(TAG_TOSSED, ticks + 1);
+        fall(level, entity);
         return true;
     }
 
-    /** The mask hanging still in the air, throwing sparks, with one bell at the start. */
-    private static void hover(ServerLevel level, ItemEntity entity, int ticks) {
-        entity.setDeltaMovement(Vec3.ZERO);
-        entity.setNoGravity(true);
+    /**
+     * One tick of the fall vanilla would have run — gravity, the move itself, then drag — so that
+     * the mask drops like any other dropped item even though its own tick never happens.
+     */
+    private static void fall(ServerLevel level, ItemEntity entity) {
+        entity.setDeltaMovement(entity.getDeltaMovement().add(0.0D, -GRAVITY, 0.0D));
+        entity.move(MoverType.SELF, entity.getDeltaMovement());
 
-        if (ticks == 0) {
-            level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                    ModSounds.BELL.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+        double friction = DRAG;
+        if (entity.onGround()) {
+            BlockPos below = BlockPos.containing(entity.getX(), entity.getY() - 1.0D, entity.getZ());
+            friction = level.getBlockState(below).getFriction(level, below, entity) * DRAG;
         }
 
-        level.sendParticles(ModParticles.STAR.get(), entity.getX(), entity.getY() + 0.3D, entity.getZ(),
-                RITUAL_PARTICLES, 0.3D, 0.3D, 0.3D, 0.0D);
+        entity.setDeltaMovement(entity.getDeltaMovement().multiply(friction, DRAG, friction));
+
+        if (entity.onGround()) {
+            Vec3 movement = entity.getDeltaMovement();
+            if (movement.y < 0.0D) {
+                entity.setDeltaMovement(movement.multiply(1.0D, -0.5D, 1.0D));
+            }
+        }
     }
 
-    /** The Jester steps out, the player is bound and handed a bell, and the mask is spent. */
-    private static void summon(ServerLevel level, ItemEntity entity, ServerPlayer owner) {
-        CompanionEntity companion = ModEntities.COMPANION.get().create(level);
-        if (companion == null) {
-            return;
-        }
-
-        companion.moveTo(entity.getX(), entity.getY(), entity.getZ(),
-                owner.getYRot(), 0.0F);
-        companion.setOwner(owner.getUUID());
-        companion.finalizeSpawn(level, level.getCurrentDifficultyAt(entity.blockPosition()),
-                MobSpawnType.TRIGGERED, null, null);
-        level.addFreshEntity(companion);
-
-        JesterBind.bind(owner);
-
-        ItemStack bell = new ItemStack(ModItems.SMALL_BELL.get());
-        if (!owner.getInventory().add(bell)) {
-            owner.drop(bell, false);
-        }
-
-        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                ModSounds.BELL.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
-        level.sendParticles(ModParticles.HEART.get(), entity.getX(), entity.getY() + 0.5D, entity.getZ(),
-                12, 0.4D, 0.4D, 0.4D, 0.0D);
-
-        entity.discard();
+    /**
+     * Keeps the mask untouchable for as long as it is still an actor: no burning, no explosion, no
+     * despawning and no catching it on the way down.
+     *
+     * <p>Re-applied every tick, and for the whole scene and not only for the fall: between the
+     * landing and the birth the mask lies on the ground in plain sight, and a hopper or a passing
+     * creeper taking it there would cost the player their one and only summon.
+     */
+    private static void protect(ItemEntity entity) {
+        entity.setNoGravity(false);
+        entity.setInvulnerable(true);
+        entity.setPickUpDelay(PICKUP_LOCK);
+        entity.clearFire();
     }
 
     /**

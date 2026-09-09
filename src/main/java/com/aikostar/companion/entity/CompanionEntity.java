@@ -202,7 +202,13 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
      * porque a coreografia foi feita para um boneco parado de frente para quem assiste.
      */
     private static final double PERFORMANCE_SECONDS = 5.0833D;
-    private static final int PERFORMANCE_TICKS = net.minecraft.util.Mth.ceil(PERFORMANCE_SECONDS * 20.0D);
+
+    /**
+     * Publico porque a cena de invocacao ({@link SummonScene}) precisa saber exatamente quando o
+     * numero acaba: e esse o instante em que a camera do dono solta. Repetir o valor la deixaria a
+     * trava sobrando ou faltando ticks no dia em que a animacao mudar de duracao.
+     */
+    public static final int PERFORMANCE_TICKS = net.minecraft.util.Mth.ceil(PERFORMANCE_SECONDS * 20.0D);
 
 
     /** Blend padrao entre animacoes, em ticks. Entrar e sair do crouch e a excecao: 0. */

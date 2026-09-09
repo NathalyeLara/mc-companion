@@ -321,9 +321,12 @@ public final class JesterRevival {
      * parede nao seria o que o dono foi ver. O teste e o mesmo do teleporte
      * ({@link OwnerTeleport}): {@link BlockPathTypes#WALKABLE} descarta lava, fogo e ar sem chao, e
      * a caixa de colisao livre descarta ficar preso dentro de um bloco.
+     *
+     * <p>Visivel para o pacote porque a {@link SummonScene} precisa da mesma busca, pelo mesmo
+     * motivo: a mascara tambem para em buraco, em cima de cerca e em vao onde o corpo nao cabe.
      */
     @Nullable
-    private static BlockPos ground(ServerLevel level, BlockPos around) {
+    static BlockPos ground(ServerLevel level, BlockPos around) {
         List<BlockPos> candidates = new ArrayList<>();
         for (int dx = -SPREAD; dx <= SPREAD; dx++) {
             for (int dz = -SPREAD; dz <= SPREAD; dz++) {
