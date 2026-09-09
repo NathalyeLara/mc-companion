@@ -63,7 +63,7 @@ public class CompanionEventLog {
      * @return true when the event was accepted and the AI should be called for it
      */
     public boolean offer(SpeechEvent event) {
-        if (!this.isReady()) {
+        if (!this.isReady(event)) {
             return false;
         }
 
@@ -107,11 +107,34 @@ public class CompanionEventLog {
      * not the API budget.
      */
     public boolean isReady() {
+        return this.isReady(null);
+    }
+
+    /**
+     * The same gates read for one concrete event, because a gift does not wait its turn. Handing
+     * over a diamond is the player asking for an answer now, and making them stand in silence
+     * because a biome line went out fifteen seconds ago reads as the companion ignoring them. Both
+     * gates a gift skips exist for events nobody asked for: the silence floor keeps two systems
+     * from talking over each other on their own schedule, and the cooldown holds down the bill for
+     * calls the player never requested. A gift is rationed instead by its own budget in
+     * {@link GiftPacing}, which is the gate that actually knows what "too many presents" means.
+     *
+     * <p>What a gift does <em>not</em> skip is {@code pendingCall} and the open dialogue: those two
+     * are not about pacing, they are about not talking over an exchange already in progress.
+     *
+     * <p>The gift still arms {@link #lastSpeechTime} on its way through {@link #offer}, so the next
+     * biome comment waits out the full cooldown behind it. The exemption is the gift's own, not a
+     * reset of the cooldown for everything else.
+     *
+     * @param event the event about to be offered, or null to ask about readiness in general
+     */
+    public boolean isReady(SpeechEvent event) {
+        boolean isGift = event != null && event.type() == SpeechEventType.PRESENTE;
         return this.canSpeak()
                 && !this.pendingCall
                 && !this.companion.hasOpenDialogue()
-                && !this.isSilenced()
-                && !this.isOnCooldown();
+                && (isGift || !this.isSilenced())
+                && (isGift || !this.isOnCooldown());
     }
 
     /**
