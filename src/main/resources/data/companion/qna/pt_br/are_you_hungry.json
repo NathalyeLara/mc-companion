@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Talvez.",
+      "Um pouco.",
+      "Por quê?",
+      "Você tem comida?"
+    ],
+    "mid": [
+      "Um pouco.",
+      "Na verdade... estou.",
+      "Talvez. Você tem algo bom aí?",
+      "Você lembrou de perguntar. Que atencioso."
+    ],
+    "high": [
+      "Sempre.",
+      "Um pouco. Você não teria algo bom aí, teria?",
+      "Não. Mas eu poderia ficar com fome.",
+      "Por quê? Está oferecendo?"
+    ],
+    "max": [
+      "Um pouco. Você fica comigo enquanto eu como?",
+      "Não muito. Eu só gosto quando você pergunta.",
+      "Talvez... mas eu preferia dividir algo com você.",
+      "Estou bem. Você se preocupa demais comigo."
+    ]
+  }
+}

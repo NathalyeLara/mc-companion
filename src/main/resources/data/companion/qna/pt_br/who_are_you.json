@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Por que você se importa?",
+      "Alguém que você provavelmente devia deixar em paz.",
+      "Você pode me chamar de Jester.",
+      "Uma pergunta para outra hora."
+    ],
+    "mid": [
+      "Você ainda não sabe?",
+      "Jester. Achei que isso já estivesse resolvido.",
+      "Alguém que decidiu ficar por perto.",
+      "Suponho que eu seja o seu companheiro. Por enquanto."
+    ],
+    "high": [
+      "Você me observa há tanto tempo e ainda não sabe?",
+      "Sou quem te faz companhia. De nada.",
+      "Um amigo, talvez. Um incômodo, com certeza.",
+      "Isso importa? Você já decidiu o que eu sou."
+    ],
+    "max": [
+      "Você quer mesmo saber? ...Sou alguém que está feliz por você ter ficado.",
+      "Jester. Embora eu suponha que você me conheça melhor do que a maioria.",
+      "Ainda estou descobrindo. Mas eu gosto de quem eu sou perto de você.",
+      "Alguém que confia em você. Mais do que provavelmente deveria."
+    ]
+  }
+}

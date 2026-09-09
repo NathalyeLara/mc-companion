@@ -31,6 +31,7 @@ import com.aikostar.companion.speech.AttackSpeech;
 import com.aikostar.companion.speech.BiomeTrigger;
 import com.aikostar.companion.speech.CompanionEventLog;
 import com.aikostar.companion.speech.CompanionSpeech;
+import com.aikostar.companion.speech.GiftPacing;
 import com.aikostar.companion.speech.IdleChatter;
 import com.aikostar.companion.speech.LocalSpeech;
 import com.aikostar.companion.speech.RecentLines;
@@ -1058,6 +1059,19 @@ public class CompanionCommand {
                         silence / 20.0F, Config.silenceFloorTicks / 20.0F);
         source.sendSuccess(() -> Component.literal(floor)
                 .withStyle(silence == 0L ? ChatFormatting.GRAY : ChatFormatting.YELLOW), false);
+
+        // Next to the silence floor because it is a gate of the same shape: what has to be read is
+        // how far it still has to run, not which side of it the companion happens to be on.
+        GiftPacing pacing = companion.getGiftPacing();
+        String giftLine;
+        if (pacing.isLocked()) {
+            giftLine = String.format("gifts: locked, %.1f/%.0f s left",
+                    pacing.lockRemaining() / 20.0F, Config.giftLockoutSeconds * 1.0F);
+        } else {
+            giftLine = "gifts: " + pacing.exchangesLeft() + "/" + Config.giftExchangeBudget + " left";
+        }
+        source.sendSuccess(() -> Component.literal(giftLine)
+                .withStyle(pacing.isLocked() ? ChatFormatting.RED : ChatFormatting.GRAY), false);
 
         sendMoodBlock(source, companion);
 

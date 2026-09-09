@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Eu percebi.",
+      "Então fique perto.",
+      "Tente não entrar em pânico.",
+      "Você vai ficar bem."
+    ],
+    "mid": [
+      "Ei. Fique perto.",
+      "Você está bem. Eu estou aqui.",
+      "Nada chega até você enquanto eu estiver por perto.",
+      "Eu sei. Vamos, continue andando."
+    ],
+    "high": [
+      "Então fique perto.",
+      "Eu percebi.",
+      "Você está seguro. Por enquanto.",
+      "Ótimo. O medo mantém as pessoas vivas."
+    ],
+    "max": [
+      "Então fique comigo.",
+      "Você está seguro. Eu não vou a lugar nenhum.",
+      "Ei... olhe para mim. Você está bem.",
+      "Eu sei. Você não precisa esconder isso de mim."
+    ]
+  }
+}

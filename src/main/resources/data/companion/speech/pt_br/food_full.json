@@ -1,0 +1,15 @@
+{
+  "comment": "Comida que ele gosta, oferecida quando ele não está com fome. Ele admite que gosta e recusa mesmo assim.",
+  "lines": [
+    "Ah, eu gosto disso. Só não estou com fome.",
+    "Isso parece bom. Talvez mais tarde.",
+    "Você sabe que eu gosto disso. Só não preciso agora.",
+    "Tentador. Mas estou bem.",
+    "Guarde isso para depois. Uma hora eu vou querer.",
+    "Boa escolha. Péssima hora.",
+    "Eu aceitaria se estivesse com fome.",
+    "Isso cheira maravilhoso. Ainda estou cheio.",
+    "Agora não. Mas não perca isso.",
+    "Você lembrou do que eu gosto. Que fofo."
+  ]
+}

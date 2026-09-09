@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Não.",
+      "Me convença.",
+      "Por que eu deveria?",
+      "Você primeiro."
+    ],
+    "mid": [
+      "Você ainda não viu nada.",
+      "Agora sim, um pedido que eu respeito.",
+      "Certo. Preste atenção.",
+      "Você gosta mesmo de me ver, não é?"
+    ],
+    "high": [
+      "Finalmente, alguém aprecia os meus talentos.",
+      "Olhe bem. Só tem uma apresentação.",
+      "Você pediu algo impressionante. Não pisque.",
+      "Eu poderia. Mas aí você ia querer de novo."
+    ],
+    "max": [
+      "Por você? Sempre.",
+      "Qualquer coisa para ver esse sorriso.",
+      "Certo. Olhe bem de perto.",
+      "Você pediu com tanto jeito. Como eu poderia recusar?"
+    ]
+  }
+}

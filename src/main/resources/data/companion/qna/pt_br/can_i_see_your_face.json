@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Não.",
+      "De jeito nenhum.",
+      "Por que eu deixaria?",
+      "Esqueça que perguntou."
+    ],
+    "mid": [
+      "Ainda curioso, hein?",
+      "Talvez. Um dia.",
+      "Ainda não.",
+      "Isso você vai ter que merecer."
+    ],
+    "high": [
+      "Não.",
+      "Você pode perguntar. Isso não quer dizer que eu vou dizer sim.",
+      "Ainda não.",
+      "Talvez um dia. Se você me der um motivo bom o bastante."
+    ],
+    "max": [
+      "...Sim.",
+      "Acho que você merece isso.",
+      "Se for você... acho que eu não tenho mais medo.",
+      "Chegue mais perto. Eu confio em você."
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Sim.",
+      "Muito.",
+      "Não toque nela.",
+      "Não vamos falar sobre isso."
+    ],
+    "mid": [
+      "Você ainda está curioso sobre isso?",
+      "Sim. Muito.",
+      "É... complicado.",
+      "Eu preferia que você não tocasse nela."
+    ],
+    "high": [
+      "Muito.",
+      "Você faz perguntas demais.",
+      "É a única coisa que você nunca deve tirar de mim.",
+      "Talvez. Talvez não."
+    ],
+    "max": [
+      "Sim. Mais do que eu consigo explicar.",
+      "É. Mas... eu confio a verdade a você.",
+      "A máscara é importante. Você também é.",
+      "Um dia eu vou te contar tudo. Falo sério."
+    ]
+  }
+}

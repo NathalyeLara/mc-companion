@@ -64,6 +64,7 @@
   "gui.companion.config.cancel": "Cancel",
   "hud.companion.recovering": "Recomposing… %s",
   "hud.companion.recovering.waiting": "Recomposing…",
+  "message.companion.gift_busy": "Jester is busy — try again in a moment.",
   "message.companion.no_api_key": "Companion has no API key — set one in Mods > Companion > Config",
   "message.companion.not_owner": "This companion is not yours.",
   "subtitles.companion.bell": "Jester's bells jingle",

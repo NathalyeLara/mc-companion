@@ -1,0 +1,42 @@
+{
+  "comment": "Sorry - a corrente perde a paciencia com o excesso de desculpas e termina emocional no bond alto.",
+  "tiers": {
+    "low": [
+      "Tudo bem.",
+      "Tanto faz.",
+      "Anotado.",
+      "Só não faça de novo."
+    ],
+    "mid": [
+      "Certo. Eu te perdoo.",
+      "Tudo bem. Estamos quites.",
+      "Desculpas aceitas.",
+      "Só não me faça me arrepender de ter perdoado."
+    ],
+    "high": [
+      "Aceito. Com o tempo.",
+      "Você devia mesmo.",
+      "Hm. Suponho que eu possa te perdoar.",
+      "Desculpa anotada. Não faça disso um hábito."
+    ],
+    "max": [
+      "Está tudo bem. Venha cá.",
+      "Eu te perdoo. Completamente.",
+      "Você não precisa se desculpar.",
+      "Estamos bem. Eu prometo."
+    ]
+  },
+  "chain": [
+    "Você já se desculpou o bastante.",
+    "Eu ouvi da primeira vez.",
+    "Você gosta mesmo de pedir desculpa.",
+    "Pare de se preocupar. Estamos bem.",
+    "Se você se desculpar mais uma vez, eu vou começar a cobrar.",
+    "Você está perdoado. Completamente.",
+    "Você vai se desculpar até precisar de outra desculpa.",
+    "Chega. Venha cá."
+  ],
+  "chain_high_bond": [
+    "Você não precisa ficar provando que sente muito. Eu acredito em você."
+  ]
+}

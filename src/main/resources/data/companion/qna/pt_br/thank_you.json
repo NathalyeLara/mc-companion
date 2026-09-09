@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Hm.",
+      "De nada.",
+      "Claro.",
+      "Não faça disso um acontecimento."
+    ],
+    "mid": [
+      "De nada.",
+      "Quando quiser.",
+      "Não se preocupe com isso.",
+      "Viu? Eu sou útil."
+    ],
+    "high": [
+      "De nada.",
+      "Eu sei.",
+      "Nem precisa mencionar.",
+      "Continue dizendo coisas assim. Estou começando a gostar."
+    ],
+    "max": [
+      "De nada. Sempre.",
+      "Você não precisa me agradecer.",
+      "Eu faria tudo de novo.",
+      "Qualquer coisa por você."
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "comment": "Pool generico de insistencia. Usado quando a corrente da pergunta acaba, ou quando ela nao tem corrente escrita. Trava na ultima fala.",
+  "chain": [
+    "Você faz perguntas demais.",
+    "Que criaturinha curiosa você é.",
+    "Você nunca para de perguntar?",
+    "Você está muito interessado em mim hoje.",
+    "Uma pergunta de cada vez.",
+    "Estou começando a achar que isso é um interrogatório.",
+    "Sabe, você podia simplesmente sentar aqui comigo.",
+    "Cuidado. Você pode acabar sabendo algo que não devia.",
+    "Ainda perguntando?",
+    "Você realmente não sabe a hora de parar.",
+    "Eu disse chega.",
+    "Você está ficando previsível.",
+    "Pergunte de novo e eu posso te dar uma resposta completamente diferente.",
+    "Você é terrivelmente persistente.",
+    "Admiro a dedicação. As perguntas, não."
+  ]
+}

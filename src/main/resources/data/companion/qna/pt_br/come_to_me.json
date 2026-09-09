@@ -1,0 +1,39 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "Por quê?",
+      "Venha você.",
+      "Eu não sou seu bicho de estimação.",
+      "Me dê um motivo."
+    ],
+    "mid": [
+      "Tá bom, tá bom. Estou indo.",
+      "Você podia ter pedido com jeitinho.",
+      "Certo. Vá na frente.",
+      "Você não gosta nada de ficar sozinho, né?"
+    ],
+    "high": [
+      "Finalmente, um convite.",
+      "Bastava pedir.",
+      "Já vou, já vou. Não fique impaciente.",
+      "Abra espaço. Não vou ficar parado atrás de você."
+    ],
+    "max": [
+      "Sempre.",
+      "Basta você pedir.",
+      "Estou indo. Eu não te deixaria esperando.",
+      "Estou bem aqui."
+    ]
+  },
+  "chain": [
+    "Eu já estou aqui.",
+    "Você não precisa ficar me chamando.",
+    "Eu ouvi você.",
+    "Você está ficando bem exigente.",
+    "Se eu chegar mais perto, vou estar pisando no seu pé."
+  ],
+  "chain_high_bond": [
+    "Você sabe que eu venho quando você chama."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "comment": "Com fome, e faz um tempo desde o item preferido dele. Ocupa a vaga da linha de fome. {item} chega no singular e não há pluralização automática, então toda linha é construída em cima do singular.",
+  "lines": [
+    "Hoje não tem {item}?",
+    "Cadê o meu {item}?",
+    "Você esqueceu o {item}.",
+    "Eu queria muito {item} agora.",
+    "Você costumava me trazer {item}.",
+    "Fico pensando em {item}, por algum motivo.",
+    "Você não teria {item} aí com você, teria.",
+    "Faz um tempo que eu não como {item}.",
+    "Qualquer coisa serve. {item} serviria melhor.",
+    "Estou com fome. E sei exatamente de quê."
+  ]
+}

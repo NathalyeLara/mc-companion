@@ -1,0 +1,40 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Tudo bem.",
+      "Por quanto tempo?",
+      "Você é muito exigente.",
+      "Eu fico aqui. Por enquanto."
+    ],
+    "mid": [
+      "Certo. Eu espero aqui.",
+      "Está bem. Mas não demore.",
+      "Você gosta mesmo de me ter por perto, hein?",
+      "Eu fico. Só dessa vez."
+    ],
+    "high": [
+      "Você é mandão.",
+      "Tudo bem. Mas eu fico de olho em você.",
+      "Enfim. Um momento de paz.",
+      "Eu espero aqui. Tente não se matar."
+    ],
+    "max": [
+      "Está bem. Eu espero por você.",
+      "Claro. Leve o tempo que precisar.",
+      "Eu vou estar bem aqui quando você voltar.",
+      "Pode ir. Eu não vou a lugar nenhum."
+    ]
+  },
+  "chain": [
+    "Sim, sim. Estou sentado.",
+    "Eu entendi da primeira vez.",
+    "Você gosta mesmo de dar ordens.",
+    "Eu não vou a lugar nenhum.",
+    "Ainda sentado.",
+    "Você pode parar de conferir.",
+    "Eu não me mexi.",
+    "Você acha que eu vou esquecer?",
+    "Está me testando?"
+  ]
+}

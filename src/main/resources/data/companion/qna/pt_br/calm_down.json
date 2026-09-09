@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Eu estou calmo.",
+      "Eu sei.",
+      "Me dê um instante.",
+      "Tudo bem."
+    ],
+    "mid": [
+      "Estou tentando.",
+      "Tá, tá. Eu paro.",
+      "Certo. Já chega para mim.",
+      "Você tem sorte de eu gostar de você."
+    ],
+    "high": [
+      "Eu estou calmo.",
+      "Eles começaram.",
+      "Tudo bem. Tudo bem. Terminei.",
+      "Você não tem graça nenhuma."
+    ],
+    "max": [
+      "...Está bem. Por você.",
+      "Estou tentando. Me dê um segundo.",
+      "Tudo bem. Eu me acalmo. Você pediu.",
+      "Se é você pedindo para eu parar, eu paro."
+    ]
+  }
+}

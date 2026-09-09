@@ -1,0 +1,38 @@
+{
+  "comment": "Goodbye - o jogador que se despede e nao vai a lugar nenhum.",
+  "tiers": {
+    "low": [
+      "Adeus.",
+      "Até.",
+      "Não se perca.",
+      "Vá logo, então."
+    ],
+    "mid": [
+      "Até mais.",
+      "Não suma por muito tempo.",
+      "Certo. Volte quando terminar de perambular.",
+      "Adeus. Tente não se meter em encrenca."
+    ],
+    "high": [
+      "Já vai?",
+      "Tente não sentir a minha falta.",
+      "Volte logo. Eu fico entediado.",
+      "Adeus, pequeno andarilho."
+    ],
+    "max": [
+      "Adeus. Volte logo, está bem?",
+      "Eu vou estar esperando.",
+      "Cuide-se, por mim.",
+      "Até mais... Não me faça sentir tanta falta."
+    ]
+  },
+  "chain": [
+    "Você não vai embora de verdade, vai?",
+    "Esse foi o terceiro adeus.",
+    "Você fica se despedindo e não vai a lugar nenhum.",
+    "Decida-se."
+  ],
+  "chain_high_bond": [
+    "Você só quer que eu peça para você ficar."
+  ]
+}

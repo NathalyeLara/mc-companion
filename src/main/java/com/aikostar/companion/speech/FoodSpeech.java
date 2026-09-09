@@ -49,6 +49,14 @@ public class FoodSpeech {
     /** Game time of the last time food was answered. Its own stamp, separate from the silence floor. */
     private long lastLine = NEVER_SPOKE;
 
+    /**
+     * Game time of the last helping turned down for being full, so the next one can tell whether
+     * the player is offering or insisting. Its own stamp rather than {@link #lastLine}: that one is
+     * armed by meals too, and a helping swallowed one second before he filled up would make the
+     * first refusal read as the second.
+     */
+    private long lastRefusedFull = NEVER_SPOKE;
+
     public FoodSpeech(CompanionEntity companion) {
         this.companion = companion;
     }
@@ -74,9 +82,12 @@ public class FoodSpeech {
      *
      * <p>The cooldown is armed by the occasion and not by the line reaching the chat, unlike
      * {@link AttackSpeech}. Being fed is something the player can do ten times in three seconds, and
-     * the thirty seconds are there to make that one moment rather than ten — a helping swallowed by
-     * the shared silence floor still happened, and letting it come back the instant the floor lifts
-     * would turn a stack of bread into a monologue.
+     * the thirty seconds are there to make that one moment rather than ten.
+     *
+     * <p>And they are the <em>only</em> thing making it one moment: the line is forced, like the
+     * other two here. See {@link #onRefusedFull} for why — every helping is an act the player asked
+     * for by hand, and once refusals fire past the floor, obeying it here would mean handing over
+     * bread right after being turned down and hearing nothing at all.
      *
      * @param favourite whether this is the item he has grown to prefer, past the threshold; it only
      *                  changes which pool answers, never the cadence
@@ -87,7 +98,7 @@ public class FoodSpeech {
         }
         this.arm();
         this.companion.getEventLog().record(event);
-        LocalSpeech.speak(this.companion, favourite ? POOL_FAVOURITE : POOL_EATEN,
+        LocalSpeech.force(this.companion, favourite ? POOL_FAVOURITE : POOL_EATEN,
                 Map.of("item", event.subject()));
     }
 
@@ -95,6 +106,12 @@ public class FoodSpeech {
      * Food he refuses because he finds it disgusting. Filed like a meal is: something really did
      * happen here — the item left the player's hand and it cost him mood — so the model gets to
      * know about it next time it speaks.
+     *
+     * <p>Forced like a meal too, and this is the branch that most needs it: the item he detests is
+     * the one the player reaches for straight after being turned down, and the refusal that just
+     * fired armed the floor on its way out. Obeying it here would mean rotten flesh answered by an
+     * angry puff and nothing else — the mood dropping in silence, which is the one thing the
+     * written pools exist to prevent.
      */
     public void onRefusedDisgust(SpeechEvent event) {
         if (this.isOnCooldown()) {
@@ -102,7 +119,7 @@ public class FoodSpeech {
         }
         this.arm();
         this.companion.getEventLog().record(event);
-        LocalSpeech.speak(this.companion, POOL_BAD);
+        LocalSpeech.force(this.companion, POOL_BAD);
     }
 
     /**
@@ -112,16 +129,34 @@ public class FoodSpeech {
      * one, and spending one of the eight context entries on "my owner offered me food and I said no"
      * is expensive for what it says.
      *
-     * <p>It shares the one cooldown with the other two on purpose. Separate stamps would let the
-     * player alternate bread and rotten flesh to hear two lines back to back, which is exactly the
-     * ten-lines-in-three-seconds problem the thirty seconds exist to prevent.
+     * <p><b>Every offer is answered, past all three gates.</b> The other two branches here are
+     * things the companion did, and letting a cooldown swallow them costs nothing: the helping was
+     * still eaten, the meter still moved, the player watched it happen. A refusal is the opposite —
+     * the item stays in the hand and the world is left exactly as it was found, so if the line is
+     * swallowed too then pressing the button did nothing whatsoever, which reads as a broken button
+     * rather than as a companion who is full. It is the same trade {@link LocalSpeech#force} is
+     * already made for the gift lockout, one step further: the silence floor, the mid-exchange
+     * check and the thirty seconds all give way, because the player asked for this one by hand.
+     *
+     * <p>The shared cooldown is not armed either, and that is not an oversight. A stamp a refusal
+     * neither reads nor respects has no business being written by one: arming it would mean an
+     * offer he turned away muted the next thirty seconds of everything he actually <em>does</em>
+     * with food — the helping he swallows once he is hungry again, the rotten flesh handed over
+     * one second later. The window that tells an offer from insistence is {@link #lastRefusedFull},
+     * which is this branch's own.
+     *
+     * @return whether the player is insisting, i.e. this is not the first helping turned away
+     *         inside one window. Only the particle changes on it — the caller raises smoke instead
+     *         of the usual puff — because ten identical stars read as nothing happening.
      */
-    public void onRefusedFull() {
-        if (this.isOnCooldown()) {
-            return;
-        }
-        this.arm();
-        LocalSpeech.speak(this.companion, POOL_FULL);
+    public boolean onRefusedFull() {
+        long now = this.companion.level().getGameTime();
+        boolean insisting = SpeechCooldown.remaining(this.lastRefusedFull, now,
+                Config.foodCooldownTicks) > 0L;
+
+        this.lastRefusedFull = now;
+        LocalSpeech.force(this.companion, POOL_FULL);
+        return insisting;
     }
 
     /** Starts the shared cooldown. Armed by the occasion, not by the line reaching the chat. */

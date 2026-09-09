@@ -36,6 +36,7 @@ import com.aikostar.companion.speech.CompanionEventLog;
 import com.aikostar.companion.speech.Dialogue;
 import com.aikostar.companion.speech.FirstMeeting;
 import com.aikostar.companion.speech.FoodSpeech;
+import com.aikostar.companion.speech.GiftPacing;
 import com.aikostar.companion.speech.IdleChatter;
 import com.aikostar.companion.speech.StareSpeech;
 import com.aikostar.companion.speech.LocalSpeech;
@@ -45,7 +46,9 @@ import com.aikostar.companion.speech.StructureTrigger;
 import com.aikostar.companion.speech.WeaponSpeech;
 import com.aikostar.companion.speech.SpeechEvent;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -224,6 +227,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     /** The written pool the companion complains out of when its line goes unanswered. */
     private static final String IGNORED_POOL = "ignored";
 
+    /** The written pool the companion turns a gift down out of while the gift lockout is running. */
+    private static final String GIFT_REFUSED_POOL = "gift_refused";
+
     /**
      * The satiety meter, mirrored to the client for the HUD bar. Only pushed when the rounded
      * value changes: the raw float moves by a fraction of a point per tick, and syncing that
@@ -324,6 +330,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private final RecentLines recentLines = new RecentLines();
     private final IdleSounds idleSounds = new IdleSounds(this);
     private final IdleChatter idleChatter = new IdleChatter(this);
+    private final GiftPacing giftPacing = new GiftPacing(this);
     private final Acquaintance acquaintance = new Acquaintance();
     private final FirstMeeting firstMeeting = new FirstMeeting();
     private final AttackSpeech attackSpeech = new AttackSpeech(this);
@@ -678,6 +685,11 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return this.idleChatter;
     }
 
+    /** The gift exchange budget and the lockout that follows it. Nothing here is persisted. */
+    public GiftPacing getGiftPacing() {
+        return this.giftPacing;
+    }
+
     /** What this companion says about being hit, by its owner or by anything else. */
     public AttackSpeech getAttackSpeech() {
         return this.attackSpeech;
@@ -734,6 +746,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             this.weaponSpeech.tick();
             this.tickDialogue();
             this.idleChatter.tick();
+            this.giftPacing.tick();
             this.tickCompanionship();
         }
     }
@@ -843,12 +856,40 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         // and it costs him the same as it always did.
         boolean edible = FoodSpeech.covers(stack);
         if (edible && this.satiety.isFull() && !GiftTable.lookup(stack).isNegative()) {
-            // Refusing has to look like something. The food line is on a thirty-second cooldown, so
-            // a second helping is answered in silence, and without particles the player could not
-            // tell a refusal from a line that was simply swallowed.
-            this.showGiftParticles(ModParticles.STAR.get());
-            this.foodSpeech.onRefusedFull();
+            // Refusing has to look like something, and the second refusal has to look like
+            // something else: ten identical puffs and ten lines of the same pool are what "the
+            // button is broken" looks like. So insisting raises smoke instead — the one particle
+            // here that reads as a door being shut rather than as a reaction to the item.
+            boolean insisting = this.foodSpeech.onRefusedFull();
+            this.showGiftParticles(insisting ? ParticleTypes.SMOKE : ModParticles.STAR.get());
             return false;
+        }
+
+        // The two gift-pacing gates, and they sit here for the same reason the satiety one does:
+        // above the trigger, so a turned-down present leaves the world exactly as it found it — no
+        // memory, no mood, no bond, and not even the two-second gift cooldown spent. Food never
+        // reaches them. It is the one way to feed him, its own satiety rules already govern it, and
+        // it costs the AI nothing on its way past.
+        if (!edible) {
+            // Out of budget: the refusal is spoken, because the player pressed the give button and
+            // an explicit act deserves an answer. The line skips the silence floor for the same
+            // reason the question menu does.
+            if (this.giftPacing.isLocked()) {
+                this.showGiftParticles(ModParticles.STAR.get());
+                LocalSpeech.force(this, GIFT_REFUSED_POOL);
+                return false;
+            }
+
+            // Mid-exchange: the refusal is mute. Anything in the chat here would be talking over
+            // the very conversation it is interrupting, so it goes to the actionbar instead — the
+            // same shape as the refusal a non-owner already gets.
+            if (this.eventLog.isPendingCall() || this.hasOpenDialogue()) {
+                this.showGiftParticles(ModParticles.STAR.get());
+                if (player instanceof ServerPlayer server) {
+                    server.displayClientMessage(Component.translatable("message.companion.gift_busy"), true);
+                }
+                return false;
+            }
         }
 
         GiftReaction reaction = this.memoryTriggers.onGift(stack);
@@ -902,6 +943,10 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             }
         } else if (speaks) {
             CompanionSpeech.fire(this, gift);
+            // Only a call that was actually fired opens an exchange. One the log turned away at
+            // another gate has nothing to close later, and would leave the pacing waiting on an
+            // exchange that never began.
+            this.giftPacing.exchangeStarted();
         }
 
         if (!edible) {

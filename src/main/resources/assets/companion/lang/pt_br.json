@@ -64,6 +64,7 @@
   "gui.companion.config.cancel": "Cancelar",
   "hud.companion.recovering": "Se recompondo… %s",
   "hud.companion.recovering.waiting": "Se recompondo…",
+  "message.companion.gift_busy": "Jester esta ocupado - tente de novo daqui a pouco.",
   "message.companion.no_api_key": "Companion sem API key — configure em Mods > Companion > Config",
   "message.companion.not_owner": "Este companheiro nao e seu.",
   "subtitles.companion.bell": "Sinos do Jester tilintam",

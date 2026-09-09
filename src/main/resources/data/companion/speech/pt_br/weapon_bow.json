@@ -1,0 +1,9 @@
+{
+  "comment": "O dono saca uma arma de longo alcance. Ver weapon_sword — um pool por tipo de arma, casando com o cooldown por tipo.",
+  "lines": [
+    "Mantenha isso apontado para longe.",
+    "Você tem boa mira?",
+    "Eu não confiaria isso a você.",
+    "Não atire em mim."
+  ]
+}

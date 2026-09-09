@@ -1,0 +1,45 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "Não.",
+      "Você está olhando para uma.",
+      "Não estou a fim de te entreter.",
+      "Talvez mais tarde."
+    ],
+    "mid": [
+      "Certo. Como se chama um esqueleto que conta piadas ruins?",
+      "Tudo bem. Mas não reclame se for terrível.",
+      "Tenho várias. A maioria é sobre você.",
+      "Você veio até aqui só para me ouvir contar uma piada?"
+    ],
+    "high": [
+      "Você.",
+      "Eu poderia contar uma, mas seria uma pena arruinar a sua inocência.",
+      "Por que você me pediu uma piada se você já está aqui?",
+      "Certo. O seu instinto de sobrevivência."
+    ],
+    "max": [
+      "Certo. Mas você tem que rir, mesmo que seja terrível.",
+      "Tenho uma. Você provavelmente vai se arrepender de ter pedido.",
+      "Sabe o que é engraçado? De algum jeito, você virou a minha pessoa favorita.",
+      "Tudo bem. Mas depois você me deve uma."
+    ]
+  },
+  "chain": [
+    "Elas perdem a graça se você ficar pedindo.",
+    "Você já ouviu essa.",
+    "Eu só tenho um tanto de piadas boas.",
+    "Você vai acabar com a minha reputação.",
+    "De novo? Sério?",
+    "Você está esgotando todo o meu repertório.",
+    "Eu vou ficar sem piadas por sua causa.",
+    "Não. Eu me recuso a virar o seu comediante particular."
+  ],
+  "chain_high_bond": [
+    "Você só gosta de me ouvir falar.",
+    "Você nem liga para a piada, liga?",
+    "Você podia simplesmente me pedir para ficar.",
+    "...Você sentiu tanta falta assim?"
+  ]
+}

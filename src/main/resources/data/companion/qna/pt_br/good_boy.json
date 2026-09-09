@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Não me chame assim.",
+      "Eu não sou um cachorro.",
+      "Tente de novo.",
+      "Você está bem confiante."
+    ],
+    "mid": [
+      "Ainda me chamando assim?",
+      "Você está gostando demais disso.",
+      "Cuidado. Eu posso começar a te ignorar.",
+      "...Vou deixar passar dessa vez."
+    ],
+    "high": [
+      "...Você acabou de me chamar de cachorro?",
+      "Diga isso de novo e veja o que acontece.",
+      "Vou fingir que não ouvi.",
+      "Bom garoto? Ah, você é engraçado."
+    ],
+    "max": [
+      "...Você tem sorte de eu te amar.",
+      "Vou permitir. Só dessa vez.",
+      "Você gosta mesmo de me provocar, não é?",
+      "Está bem. Eu serei o seu bom garoto."
+    ]
+  }
+}

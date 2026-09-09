@@ -85,6 +85,8 @@ public class Config {
     private static final ForgeConfigSpec.DoubleValue WEAPON_CHANCE;
     private static final ForgeConfigSpec.IntValue WEAPON_COOLDOWN_MINUTES;
     private static final ForgeConfigSpec.IntValue FOOD_COOLDOWN_SECONDS;
+    private static final ForgeConfigSpec.IntValue GIFT_EXCHANGE_BUDGET;
+    private static final ForgeConfigSpec.IntValue GIFT_LOCKOUT_SECONDS;
     private static final ForgeConfigSpec.BooleanValue SPEECH_SOUND_ENABLED;
 
     private static final ForgeConfigSpec.BooleanValue ENABLE_IDLE_SOUNDS;
@@ -285,6 +287,12 @@ public class Config {
         FOOD_COOLDOWN_SECONDS = BUILDER
                 .comment("Minimum gap between two lines about being given food")
                 .defineInRange("foodCooldownSeconds", 30, 0, 3600);
+        GIFT_EXCHANGE_BUDGET = BUILDER
+                .comment("How many complete non-edible gift exchanges the companion accepts before it needs a pause")
+                .defineInRange("giftExchangeBudget", 2, 1, 20);
+        GIFT_LOCKOUT_SECONDS = BUILDER
+                .comment("How long the companion refuses further non-edible gifts once the budget above is spent")
+                .defineInRange("giftLockoutSeconds", 180, 0, 3600);
         SPEECH_SOUND_ENABLED = BUILDER
                 .comment("Play a sound alongside a line. Off until a sound file exists.")
                 .define("speechSoundEnabled", false);
@@ -454,6 +462,8 @@ public class Config {
     public static float weaponChance = 0.60F;
     public static int weaponCooldownTicks = 5 * TICKS_PER_MINUTE;
     public static int foodCooldownTicks = 30 * TICKS_PER_SECOND;
+    public static int giftExchangeBudget = 2;
+    public static int giftLockoutSeconds = 180;
     public static boolean speechSoundEnabled = false;
 
     public static boolean enableIdleSounds = true;
@@ -561,6 +571,8 @@ public class Config {
         weaponChance = WEAPON_CHANCE.get().floatValue();
         weaponCooldownTicks = WEAPON_COOLDOWN_MINUTES.get() * TICKS_PER_MINUTE;
         foodCooldownTicks = FOOD_COOLDOWN_SECONDS.get() * TICKS_PER_SECOND;
+        giftExchangeBudget = GIFT_EXCHANGE_BUDGET.get();
+        giftLockoutSeconds = GIFT_LOCKOUT_SECONDS.get();
         speechSoundEnabled = SPEECH_SOUND_ENABLED.get();
 
         enableIdleSounds = ENABLE_IDLE_SOUNDS.get();

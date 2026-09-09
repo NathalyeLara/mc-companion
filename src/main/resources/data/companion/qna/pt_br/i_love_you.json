@@ -1,0 +1,47 @@
+{
+  "comment": "A corrente mais longa: quatro estagios do Jester ficando sem graca ate entregar o jogo.",
+  "tiers": {
+    "low": [
+      "Você mal me conhece.",
+      "Isso é um pouco precipitado.",
+      "Você não fala sério.",
+      "...Que coisa estranha de se dizer."
+    ],
+    "mid": [
+      "Ah? Agora a gente fala essas coisas?",
+      "Você está ficando ousado.",
+      "...Você é terrivelmente doce às vezes.",
+      "Vou fingir que não ouvi."
+    ],
+    "high": [
+      "Ah. Que constrangedor.",
+      "Cuidado. Eu posso começar a acreditar em você.",
+      "Que infelicidade a sua.",
+      "...Eu sei."
+    ],
+    "max": [
+      "...Eu também te amo.",
+      "Você não faz ideia de há quanto tempo eu queria ouvir isso.",
+      "Eu sei. E espero que você saiba que eu sinto o mesmo.",
+      "Não me faça dizer duas vezes."
+    ]
+  },
+  "chain": [
+    "Você já disse isso.",
+    "Eu ouvi você.",
+    "Sim, sim. Eu sei.",
+    "Você gosta mesmo de dizer isso, hein?",
+    "Você está fazendo isso de propósito.",
+    "Pare de olhar para mim assim.",
+    "Não vou responder de novo.",
+    "Você está gostando demais disso.",
+    "Eu já disse que também te amo!",
+    "Por que você fica me fazendo dizer isso?!",
+    "Você é impossível...",
+    "Eu não estou sem graça. Pare de me encarar.",
+    "...Você está fazendo isso só para me envergonhar.",
+    "Juro, você vai me fazer ir me esconder.",
+    "Está bem! Eu te amo! Feliz agora?",
+    "Você está adorando me ver assim, não está?"
+  ]
+}

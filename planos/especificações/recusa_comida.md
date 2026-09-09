@@ -1,0 +1,8 @@
+"No, thank you. I'm not in the mood for that."
+"I'll pass. You can keep it."
+"Hm... No. Not this time."
+"I think I'll leave that one alone."
+"No, I'm good. Thanks, though."
+"That doesn't sound particularly appealing."
+"I'll have to decline."
+"No. I'll wait for something else."

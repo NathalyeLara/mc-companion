@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Algo com que você não deveria se preocupar.",
+      "Não é da sua conta.",
+      "Eu sou o Jester. Não basta?",
+      "Adivinhe."
+    ],
+    "mid": [
+      "Ainda perguntando isso?",
+      "Algo a que você ficou bem apegado.",
+      "Eu poderia te contar. Mas onde estaria a graça?",
+      "Eu sou o Jester. O resto é complicado."
+    ],
+    "high": [
+      "Essa é uma pergunta bem melhor.",
+      "Algo que nunca deveria estar aqui.",
+      "Não sei se você ia gostar da resposta.",
+      "O que você acha que eu sou?"
+    ],
+    "max": [
+      "Eu não sei. Parei de procurar um nome para isso.",
+      "Algo estranho que por acaso encontrou você.",
+      "Seja lá o que eu for... eu sou seu para conhecer.",
+      "Eu sou o Jester. Só... Jester. Não basta?"
+    ]
+  }
+}

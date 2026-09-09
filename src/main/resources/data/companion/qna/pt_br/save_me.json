@@ -1,0 +1,36 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Fique perto.",
+      "Atrás de mim.",
+      "Não se afaste.",
+      "Tudo bem. Fique fora do caminho."
+    ],
+    "mid": [
+      "Fique atrás de mim.",
+      "Eu cuido de você.",
+      "Não se preocupe. Eu estou aqui.",
+      "Fique perto. Eu resolvo."
+    ],
+    "high": [
+      "Fique atrás de mim.",
+      "Você escolheu uma ótima hora para pedir.",
+      "Não se preocupe. Eles são meus.",
+      "Atrás de mim. Agora."
+    ],
+    "max": [
+      "Eu cuido de você. Eu prometo.",
+      "Fique perto. Nada vai te tirar de mim.",
+      "Atrás de mim. Não vou deixar que te machuquem.",
+      "Você não precisa ter medo. Eu estou aqui."
+    ]
+  },
+  "chain": [
+    "Estou tentando.",
+    "Você está seguro. Pare de entrar em pânico.",
+    "Eu não posso lutar contra tudo por você.",
+    "Você precisa aprender a hora de correr.",
+    "Você está ficando bem confortável atrás de mim."
+  ]
+}

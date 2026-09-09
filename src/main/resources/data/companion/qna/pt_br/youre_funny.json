@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Eu não estava tentando ser.",
+      "Eu sou?",
+      "Você acha?",
+      "Interessante."
+    ],
+    "mid": [
+      "Eu sei.",
+      "Você finalmente sacou.",
+      "Demorou o bastante.",
+      "Vou considerar isso um elogio."
+    ],
+    "high": [
+      "Eu sei.",
+      "Finalmente, alguém de bom gosto.",
+      "Havia alguma dúvida?",
+      "Só agora você percebeu?"
+    ],
+    "max": [
+      "E você adora isso.",
+      "Fico feliz que você ache.",
+      "Eu me esforço. Principalmente por você.",
+      "Vindo de você, eu vou levar a sério."
+    ]
+  }
+}
