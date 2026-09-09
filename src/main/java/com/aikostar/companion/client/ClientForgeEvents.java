@@ -4,6 +4,7 @@ import com.aikostar.companion.Companion;
 import com.aikostar.companion.client.config.CredentialsFile;
 import com.aikostar.companion.client.config.SettingsFile;
 import com.aikostar.companion.credentials.CompanionCredentials;
+import com.aikostar.companion.credentials.CompanionSettings;
 import com.aikostar.companion.network.CredentialsPacket;
 import com.aikostar.companion.network.ModNetwork;
 import net.minecraft.ChatFormatting;
@@ -44,7 +45,8 @@ public final class ClientForgeEvents {
      * <p>The packet goes out with or without a key. It carries the language and the AI switch too,
      * and those matter to a player who never configures a key at all — holding the packet back on an
      * empty key is what used to leave the server assuming English for everybody. The warning below
-     * still fires when there is no key; it just no longer decides whether the server hears anything.
+     * fires on a missing key only while the AI is switched on; it never decides whether the server
+     * hears anything.
      *
      * <p>The channel check is for the server that does not have the mod at all: this is a
      * client-side screen writing a client-side file, so joining vanilla servers with it configured
@@ -54,13 +56,14 @@ public final class ClientForgeEvents {
     @SubscribeEvent
     public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
         CompanionCredentials credentials = CredentialsFile.load();
-        warnIn = credentials.hasKey() ? 0 : WARN_DELAY_TICKS;
+        CompanionSettings settings = SettingsFile.load();
+        warnIn = credentials.hasKey() || !settings.aiEnabled() ? 0 : WARN_DELAY_TICKS;
 
         if (event.getConnection() == null
                 || !ModNetwork.CHANNEL.isRemotePresent(event.getConnection())) {
             return;
         }
-        ModNetwork.CHANNEL.sendToServer(new CredentialsPacket(credentials, SettingsFile.load()));
+        ModNetwork.CHANNEL.sendToServer(new CredentialsPacket(credentials, settings));
     }
 
     /** A join that ended before the warning came due takes the warning with it. */
@@ -70,8 +73,13 @@ public final class ClientForgeEvents {
     }
 
     /**
-     * Says once, per join, that there is no key — and says nothing at all to the player who has
-     * one.
+     * Says once, per join, that the AI is on and has no key — and says nothing at all to the player
+     * who has a key, or who turned the AI off.
+     *
+     * <p>Whoever ticked "play without AI" chose that on purpose and is not missing anything, so
+     * nagging them every login would be telling them their own decision was a mistake. What is left
+     * is the real accident: the AI is on and the key is not there — never configured, or deleted
+     * from disk after the fact.
      *
      * <p>Every join rather than once per session on purpose: whoever is set up correctly never sees
      * this line in their life, and whoever is not cannot forget about it. It does not ask the

@@ -22,7 +22,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Where the player pastes their own OpenRouter key and picks the model it pays for. Reached by the
+ * Where the player pastes their own OpenRouter key, picks the model it pays for, chooses the
+ * language the Jester speaks and decides whether the AI is running at all. Reached by the
  * <b>Config</b> button in the mod list, which works from the main menu too — the whole point being
  * that this is configurable before a world, and therefore before a companion, exists.
  *
@@ -64,7 +65,8 @@ public class CompanionConfigScreen extends Screen {
      * panel does not change height between the main menu and in-game. */
     private static final int LANGUAGE_HINT_Y = LANGUAGE_ROW_Y + WIDGET_HEIGHT + 3;
     private static final int LANGUAGE_HINT_HEIGHT = 11;
-    private static final int BUTTONS_Y = LANGUAGE_HINT_Y + LANGUAGE_HINT_HEIGHT + BUTTON_GAP;
+    private static final int AI_ROW_Y = LANGUAGE_HINT_Y + LANGUAGE_HINT_HEIGHT + 2;
+    private static final int BUTTONS_Y = AI_ROW_Y + WIDGET_HEIGHT + BUTTON_GAP;
     private static final int PANEL_HEIGHT = BUTTONS_Y + WIDGET_HEIGHT + PADDING;
 
     private static final int TEXT_COLOR = 0xFF404040;
@@ -98,6 +100,12 @@ public class CompanionConfigScreen extends Screen {
      * {@link #selectedModel}: the widgets are rebuilt by every resize, the choice is not.
      */
     private String language;
+    /**
+     * Whether "play without AI" is ticked, held here for the same reason as {@link #language}.
+     * Stored inverted from {@link CompanionSettings#aiEnabled()} because the checkbox is phrased as
+     * the opt-out, exactly as the welcome screen phrases it.
+     */
+    private boolean withoutAi;
     /** Survives the re-{@link #init} a window resize causes. */
     private boolean freeOnly = true;
     /** The last catalog state the list was built for, so {@link #tick} can spot it changing. */
@@ -121,7 +129,9 @@ public class CompanionConfigScreen extends Screen {
         CompanionCredentials saved = CredentialsFile.load();
         this.selectedModel = saved.model();
         this.keyText = saved.apiKey();
-        this.language = SettingsFile.load().language();
+        CompanionSettings settings = SettingsFile.load();
+        this.language = settings.language();
+        this.withoutAi = !settings.aiEnabled();
     }
 
     @Override
@@ -214,6 +224,22 @@ public class CompanionConfigScreen extends Screen {
                 .bounds(contentLeft + FIELD_WIDTH - TUTORIAL_WIDTH, top + LANGUAGE_ROW_Y,
                         TUTORIAL_WIDTH, WIDGET_HEIGHT)
                 .build());
+
+        // The AI switch, on its own row and never greyed out. Unlike the language, this one takes
+        // effect the moment Save sends the packet — the entity asks the store per line — so there
+        // is no reason to hold it back to the main menu. It is deliberately independent of the key
+        // field: turning the AI off is not deleting a key, and the key stays typed and saved for
+        // whenever it comes back on.
+        Component withoutAiLabel = Component.translatable("gui.companion.welcome.without_ai");
+        this.addRenderableWidget(new Checkbox(contentLeft, top + AI_ROW_Y,
+                CHECKBOX_PADDING + this.font.width(withoutAiLabel), WIDGET_HEIGHT, withoutAiLabel,
+                this.withoutAi) {
+            @Override
+            public void onPress() {
+                super.onPress();
+                CompanionConfigScreen.this.withoutAi = this.selected();
+            }
+        });
 
         this.addRenderableWidget(Button.builder(
                         Component.translatable("gui.companion.config.save"), button -> this.save())
@@ -385,12 +411,11 @@ public class CompanionConfigScreen extends Screen {
             return;
         }
 
-        // The other two fields are read back off disk rather than remembered from the constructor:
-        // this screen owns the language and nothing else in that file, and the welcome screen may
-        // well have written aiEnabled since. Saving a stale copy of a field this screen does not
-        // show is how a setting silently reverts.
+        // welcomeSeen is read back off disk rather than remembered from the constructor: this
+        // screen shows the language and the AI switch and nothing else in that file, and saving a
+        // stale copy of a field it does not show is how a setting silently reverts.
         CompanionSettings previous = SettingsFile.load();
-        CompanionSettings settings = new CompanionSettings(this.language, previous.aiEnabled(),
+        CompanionSettings settings = new CompanionSettings(this.language, !this.withoutAi,
                 previous.welcomeSeen());
         if (!SettingsFile.save(settings)) {
             this.testStatus = Component.translatable("gui.companion.config.save.failed_settings");
