@@ -1,6 +1,7 @@
 package com.aikostar.companion.speech;
 
 import com.aikostar.companion.Config;
+import com.aikostar.companion.credentials.CredentialStore;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,6 +44,11 @@ public final class LocalSpeech {
      * announces its own broken configuration in the player's chat is worse than one that says
      * nothing.
      *
+     * <p>Mid-exchange is one of those quiet outcomes: while an AI call is in flight or a dialogue
+     * is waiting on an answer, the automatic side stays out of the way rather than talking over
+     * the exchange the player is already in. Same rule {@link CompanionEventLog#isReady} applies
+     * to the AI side; {@link #force} and {@link #say} skip it, being asked for by hand.
+     *
      * @return true when a line actually reached the chat
      */
     public static boolean speak(CompanionEntity companion, String pool) {
@@ -57,6 +63,10 @@ public final class LocalSpeech {
     public static boolean speak(CompanionEntity companion, String pool, Map<String, String> placeholders) {
         if (companion.getEventLog().isSilenced()) {
             LOGGER.debug("Dropping local line from '{}': the silence floor is still running", pool);
+            return false;
+        }
+        if (companion.getEventLog().isPendingCall() || companion.hasOpenDialogue()) {
+            LOGGER.debug("Dropping local line from '{}': the companion is mid-exchange", pool);
             return false;
         }
         return force(companion, pool, placeholders);
@@ -77,6 +87,10 @@ public final class LocalSpeech {
     public static boolean speak(CompanionEntity companion, String pool, ServerPlayer player) {
         if (companion.getEventLog().isSilenced()) {
             LOGGER.debug("Dropping local line from '{}': the silence floor is still running", pool);
+            return false;
+        }
+        if (companion.getEventLog().isPendingCall() || companion.hasOpenDialogue()) {
+            LOGGER.debug("Dropping local line from '{}': the companion is mid-exchange", pool);
             return false;
         }
         return deliver(companion, pool, player, Map.of());
@@ -162,10 +176,16 @@ public final class LocalSpeech {
      * what {@link RecentLines} is told about. Recording the filled-in line instead would make
      * "No apple today?" and "No bread today?" count as two different lines, and the same mould would
      * come back around twice in a row.
+     *
+     * <p>The language is the recipient's own, taken from the session they sent at login: the line
+     * is going into one player's chat and nobody else's, so there is nothing to average out
+     * between two players who chose differently. A pool with no file in that language answers in
+     * English rather than falling silent — {@link SpeechPools#lines(String, String)} decides that,
+     * and nothing here has to know whether the fallback happened.
      */
     private static boolean deliver(CompanionEntity companion, String pool, ServerPlayer player,
                                    Map<String, String> placeholders) {
-        List<String> lines = SpeechPools.lines(pool);
+        List<String> lines = SpeechPools.lines(CredentialStore.get(player.getUUID()).language(), pool);
         if (lines.isEmpty()) {
             LOGGER.warn("No local speech pool named '{}' — staying silent", pool);
             return false;

@@ -2,6 +2,7 @@ package com.aikostar.companion.qna;
 
 import com.aikostar.companion.Companion;
 import com.aikostar.companion.bond.BondTier;
+import com.aikostar.companion.credentials.CompanionSettings;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -18,6 +19,8 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.slf4j.Logger;
 
@@ -37,6 +40,11 @@ import org.slf4j.Logger;
  * a filename — produces no other symptom at all, and without the warning it is simply a question
  * that silently does nothing.
  *
+ * <p>Translations follow the same convention as the speech pools: {@code qna/hello.json} is the
+ * English answer and {@code qna/pt_br/hello.json} the Portuguese one, a language with no file for a
+ * question answers in English rather than staying silent, and the roll call runs once per language
+ * so a half-finished translation is named in the log instead of hiding behind the fallback.
+ *
  * <p>Server side. The screen never reads this class; it only sends an id.
  */
 public final class QnaPools extends SimpleJsonResourceReloadListener {
@@ -51,7 +59,15 @@ public final class QnaPools extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new Gson();
 
     /**
-     * The loaded entries, keyed by question id plus {@link #GENERIC}.
+     * What separates the language from the entry name in a key. A colon cannot appear in either
+     * half — {@link ResourceLocation} forbids it in a path, and a namespaced key only ever carries
+     * the default language in front of it — so the first one is always the split point.
+     */
+    private static final char SEPARATOR = ':';
+
+    /**
+     * The loaded entries, keyed by {@code language + ':' + id}, the id being a question's plus
+     * {@link #GENERIC}.
      *
      * <p>Replaced wholesale on reload rather than mutated, so a lookup racing a {@code /reload}
      * sees the old map or the new one and never a half-built one. Volatile because the reload
@@ -63,29 +79,52 @@ public final class QnaPools extends SimpleJsonResourceReloadListener {
         super(GSON, DIRECTORY);
     }
 
-    /**
-     * The entry for {@code id}, or {@code null} when nothing is loaded under that name.
-     *
-     * <p>Null is a legitimate answer and not an error to report here: the caller took the id from
-     * a client packet, and the one place that knows which question was asked does the logging.
-     */
+    /** The English entry for {@code id}. The shortcut for a caller with no player to ask. */
     public static QnaEntry entry(String id) {
-        return entries.get(id);
+        return entry(CompanionSettings.DEFAULT_LANGUAGE, id);
     }
 
-    /** The entry for {@code question}, or {@code null} when its file is missing or was rejected. */
+    /**
+     * The entry for {@code id} in {@code language}, falling back to the English one when that
+     * language has no file for it, and {@code null} when neither is loaded.
+     *
+     * <p>Null is a legitimate answer and not an error to report here: the caller took the id from
+     * a client packet, and the one place that knows which question was asked does the logging. The
+     * fallback is silent for the reason the speech pools' is — a question translated tomorrow
+     * should answer in English today, not with nothing.
+     */
+    public static QnaEntry entry(String language, String id) {
+        QnaEntry translated = entries.get(key(language, id));
+        return translated != null ? translated : entries.get(key(CompanionSettings.DEFAULT_LANGUAGE, id));
+    }
+
+    /** The English entry for {@code question}, or {@code null} when its file is missing or was rejected. */
     public static QnaEntry entry(QnaQuestion question) {
         return entry(question.getId());
     }
 
+    /** The entry for {@code question} in {@code language}, English being the fallback. */
+    public static QnaEntry entry(String language, QnaQuestion question) {
+        return entry(language, question.getId());
+    }
+
     /**
-     * The generic insistence pool's lines, or nothing when {@code _generic.json} is missing.
+     * The generic insistence pool's lines in English, or nothing when {@code _generic.json} is
+     * missing.
+     */
+    public static List<String> generic() {
+        return generic(CompanionSettings.DEFAULT_LANGUAGE);
+    }
+
+    /**
+     * The generic insistence pool's lines in {@code language}, or nothing when neither it nor the
+     * English file is loaded.
      *
      * <p>Empty means the fall-through at the end of a chain has nothing to say, which is silence —
      * the same outcome as an unknown question, and for the same reason.
      */
-    public static List<String> generic() {
-        QnaEntry entry = entry(GENERIC);
+    public static List<String> generic(String language) {
+        QnaEntry entry = entry(language, GENERIC);
         return entry == null ? List.of() : entry.chain();
     }
 
@@ -98,7 +137,8 @@ public final class QnaPools extends SimpleJsonResourceReloadListener {
 
         for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet()) {
             ResourceLocation id = file.getKey();
-            String name = name(id);
+            String key = key(id);
+            String name = key.substring(key.indexOf(SEPARATOR) + 1);
             QnaEntry entry;
             try {
                 entry = parse(file.getValue());
@@ -119,13 +159,31 @@ public final class QnaPools extends SimpleJsonResourceReloadListener {
                 continue;
             }
 
-            loaded.put(name, entry);
+            loaded.put(key, entry);
             replaced++;
         }
 
         entries = Map.copyOf(loaded);
         LOGGER.info("Loaded {} Q&A entries ({} of {} files accepted)", entries.size(), replaced, files.size());
-        reportMissing();
+        for (String language : languages()) {
+            reportMissing(language);
+        }
+    }
+
+    /**
+     * Every language something is loaded in, English always among them.
+     *
+     * <p>Only these are rolled call: warning about the Klingon that nobody started translating
+     * would be noise, while a language one single file arrived in is exactly the half-finished
+     * translation worth naming.
+     */
+    private static Set<String> languages() {
+        Set<String> languages = new TreeSet<>();
+        languages.add(CompanionSettings.DEFAULT_LANGUAGE);
+        for (String key : entries.keySet()) {
+            languages.add(key.substring(0, key.indexOf(SEPARATOR)));
+        }
+        return languages;
     }
 
     /**
@@ -134,34 +192,60 @@ public final class QnaPools extends SimpleJsonResourceReloadListener {
      *
      * <p>This is the only symptom a mistyped id produces. Without it the question just answers
      * nothing, and the log says at most "unknown pool" from somewhere far away from the cause.
+     *
+     * <p>Run once per language, because a missing translation has an even quieter symptom than a
+     * missing English file: the fallback answers in English and nothing looks wrong at all. The
+     * wording says which of the two happened.
+     *
+     * @param language the language whose files are being counted
      */
-    private static void reportMissing() {
+    private static void reportMissing(String language) {
+        boolean translation = !CompanionSettings.DEFAULT_LANGUAGE.equals(language);
         List<String> missing = new ArrayList<>();
         for (QnaQuestion question : QnaQuestion.values()) {
-            if (!entries.containsKey(question.getId())) {
+            if (!entries.containsKey(key(language, question.getId()))) {
                 missing.add(question.getId());
             }
         }
         if (!missing.isEmpty()) {
-            LOGGER.warn("No Q&A file loaded for {} question(s): {} - those questions will stay silent",
-                    missing.size(), String.join(", ", missing));
+            LOGGER.warn("No {} Q&A file loaded for {} question(s): {} - those questions will {}",
+                    language, missing.size(), String.join(", ", missing),
+                    translation ? "answer in English" : "stay silent");
         }
-        if (!entries.containsKey(GENERIC)) {
-            LOGGER.warn("No '{}' Q&A file loaded - a chain that runs out will have nothing to fall back on",
-                    GENERIC);
+        if (!entries.containsKey(key(language, GENERIC))) {
+            LOGGER.warn("No {} '{}' Q&A file loaded - a chain that runs out will {}",
+                    language, GENERIC,
+                    translation ? "fall back on the English pool" : "have nothing to fall back on");
         }
     }
 
     /**
-     * The name an entry is asked for by.
+     * The key an entry is stored under: its language and the name it is asked for by.
      *
      * <p>Our own files drop the namespace, so the id in the packet is {@code i_love_you} rather
-     * than {@code companion:i_love_you}. A file from anywhere else keeps its namespace, which costs
-     * nothing and means another mod's {@code qna/hello.json} cannot quietly take over ours -
-     * overriding an entry is a thing datapacks do by filename, in our namespace, on purpose.
+     * than {@code companion:i_love_you}, and a leading {@code pt_br/} is read as the language of an
+     * otherwise identically named entry. A file from anywhere else keeps its namespace and is filed
+     * under English whole, subfolders and all: the language convention is ours, and another mod's
+     * subfolder means whatever that mod decided it means. It also costs nothing and means another
+     * mod's {@code qna/hello.json} cannot quietly take over ours - overriding an entry is a thing
+     * datapacks do by filename, in our namespace, on purpose.
      */
-    private static String name(ResourceLocation id) {
-        return Companion.MOD_ID.equals(id.getNamespace()) ? id.getPath() : id.toString();
+    private static String key(ResourceLocation id) {
+        if (!Companion.MOD_ID.equals(id.getNamespace())) {
+            return key(CompanionSettings.DEFAULT_LANGUAGE, id.toString());
+        }
+
+        String path = id.getPath();
+        int slash = path.indexOf('/');
+        if (slash > 0 && CompanionSettings.LANGUAGES.contains(path.substring(0, slash))) {
+            return key(path.substring(0, slash), path.substring(slash + 1));
+        }
+        return key(CompanionSettings.DEFAULT_LANGUAGE, path);
+    }
+
+    /** The two halves of a key joined, the one place the shape of a key is decided. */
+    private static String key(String language, String name) {
+        return language + SEPARATOR + name;
     }
 
     /**

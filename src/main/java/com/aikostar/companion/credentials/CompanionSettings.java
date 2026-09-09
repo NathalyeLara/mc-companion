@@ -1,5 +1,7 @@
 package com.aikostar.companion.credentials;
 
+import java.util.Set;
+
 /**
  * One player's own preferences for the mod: language, whether the AI is on, and whether the
  * welcome screen has already run.
@@ -21,12 +23,23 @@ package com.aikostar.companion.credentials;
 public record CompanionSettings(String language, boolean aiEnabled, boolean welcomeSeen) {
     public static final String DEFAULT_LANGUAGE = "en_us";
 
+    /**
+     * Every language the mod ships written lines in.
+     *
+     * <p>The one list, so that the settings screen, the packet and the datapack loaders cannot
+     * drift apart: a {@code speech/pt_br/} folder is only read as a translation because
+     * {@code pt_br} is named here, and a code the player somehow sends that is not on this list
+     * falls back to {@link #DEFAULT_LANGUAGE} rather than sending the loaders looking for a folder
+     * nobody wrote.
+     */
+    public static final Set<String> LANGUAGES = Set.of(DEFAULT_LANGUAGE, "pt_br");
+
     /** Nothing configured yet: default language, AI on, welcome screen not seen. */
     public static final CompanionSettings DEFAULT =
             new CompanionSettings(DEFAULT_LANGUAGE, true, false);
 
     public CompanionSettings {
-        if (!DEFAULT_LANGUAGE.equals(language) && !"pt_br".equals(language)) {
+        if (!LANGUAGES.contains(language)) {
             language = DEFAULT_LANGUAGE;
         }
     }

@@ -1,6 +1,7 @@
 package com.aikostar.companion.qna;
 
 import com.aikostar.companion.bond.BondTier;
+import com.aikostar.companion.credentials.CredentialStore;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.aikostar.companion.speech.RecentLines;
 import com.mojang.logging.LogUtils;
@@ -59,7 +60,11 @@ public record QnaResponse(String line, boolean givesBond) {
      * client.
      */
     public static QnaResponse resolve(CompanionEntity companion, ServerPlayer player, QnaQuestion question, int bond) {
-        QnaEntry entry = QnaPools.entry(question);
+        // The asker's own language: the answer goes into their chat alone, and an entry with no
+        // file in that language answers in English rather than staying silent.
+        String language = CredentialStore.get(player.getUUID()).language();
+
+        QnaEntry entry = QnaPools.entry(language, question);
         if (entry == null) {
             LOGGER.warn("No Q&A entry loaded for '{}' - staying silent", question.getId());
             return null;
@@ -84,7 +89,7 @@ public record QnaResponse(String line, boolean givesBond) {
             return new QnaResponse(chain.get(rung), false);
         }
 
-        List<String> generic = QnaPools.generic();
+        List<String> generic = QnaPools.generic(language);
         if (generic.isEmpty()) {
             LOGGER.warn("Chain of '{}' ran out and no generic pool is loaded - staying silent", question.getId());
             return null;

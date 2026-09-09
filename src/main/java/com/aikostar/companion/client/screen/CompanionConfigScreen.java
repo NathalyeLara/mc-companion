@@ -6,6 +6,7 @@ import com.aikostar.companion.client.config.ModelCatalog;
 import com.aikostar.companion.client.config.ModelCatalog.ModelInfo;
 import com.aikostar.companion.client.config.SettingsFile;
 import com.aikostar.companion.credentials.CompanionCredentials;
+import com.aikostar.companion.credentials.CompanionSettings;
 import com.aikostar.companion.network.CredentialsPacket;
 import com.aikostar.companion.network.ModNetwork;
 import net.minecraft.client.Minecraft;
@@ -43,6 +44,14 @@ public class CompanionConfigScreen extends Screen {
     private static final int TEST_WIDTH = 46;
     private static final int SEARCH_WIDTH = 116;
     private static final int MODEL_LABEL_WIDTH = 44;
+    private static final int LANGUAGE_LABEL_WIDTH = 58;
+    /** Gap between the two language checkboxes, wider than the columns' so the pair reads as a pair. */
+    private static final int LANGUAGE_GAP = 12;
+    /** The box itself plus the space before its label: what a {@link Checkbox} needs beyond its text. */
+    private static final int CHECKBOX_PADDING = 24;
+
+    /** The one language code that is not {@link CompanionSettings#DEFAULT_LANGUAGE}. */
+    private static final String PORTUGUESE = "pt_br";
 
     private static final int LABEL_Y = 26;
     private static final int FIELD_Y = 38;
@@ -50,7 +59,12 @@ public class CompanionConfigScreen extends Screen {
     private static final int MODEL_ROW_Y = 74;
     private static final int LIST_Y = 98;
     private static final int LIST_HEIGHT = 96;
-    private static final int BUTTONS_Y = LIST_Y + LIST_HEIGHT + BUTTON_GAP;
+    private static final int LANGUAGE_ROW_Y = LIST_Y + LIST_HEIGHT + BUTTON_GAP;
+    /** The line under the checkboxes, used only when they are locked. Reserved either way so the
+     * panel does not change height between the main menu and in-game. */
+    private static final int LANGUAGE_HINT_Y = LANGUAGE_ROW_Y + WIDGET_HEIGHT + 3;
+    private static final int LANGUAGE_HINT_HEIGHT = 11;
+    private static final int BUTTONS_Y = LANGUAGE_HINT_Y + LANGUAGE_HINT_HEIGHT + BUTTON_GAP;
     private static final int PANEL_HEIGHT = BUTTONS_Y + WIDGET_HEIGHT + PADDING;
 
     private static final int TEXT_COLOR = 0xFF404040;
@@ -88,6 +102,11 @@ public class CompanionConfigScreen extends Screen {
      */
     private String keyText;
     private String searchText = "";
+    /**
+     * The language code the checkboxes stand for, held here for the same reason as
+     * {@link #selectedModel}: the widgets are rebuilt by every resize, the choice is not.
+     */
+    private String language;
     /** Survives the re-{@link #init} a window resize causes. */
     private boolean freeOnly = true;
     /** The last catalog state the list was built for, so {@link #tick} can spot it changing. */
@@ -96,6 +115,8 @@ public class CompanionConfigScreen extends Screen {
     private EditBox keyBox;
     private EditBox searchBox;
     private Checkbox freeOnlyBox;
+    private LanguageBox englishBox;
+    private LanguageBox portugueseBox;
     private Button testButton;
     private ModelList modelList;
 
@@ -109,6 +130,7 @@ public class CompanionConfigScreen extends Screen {
         CompanionCredentials saved = CredentialsFile.load();
         this.selectedModel = saved.model();
         this.keyText = saved.apiKey();
+        this.language = SettingsFile.load().language();
     }
 
     @Override
@@ -141,7 +163,8 @@ public class CompanionConfigScreen extends Screen {
         Component freeLabel = Component.translatable("gui.companion.config.free_only");
         this.freeOnlyBox = this.addRenderableWidget(new Checkbox(
                 contentLeft + MODEL_LABEL_WIDTH, top + MODEL_ROW_Y,
-                24 + this.font.width(freeLabel), WIDGET_HEIGHT, freeLabel, this.freeOnly) {
+                CHECKBOX_PADDING + this.font.width(freeLabel), WIDGET_HEIGHT, freeLabel,
+                this.freeOnly) {
             @Override
             public void onPress() {
                 super.onPress();
@@ -166,6 +189,26 @@ public class CompanionConfigScreen extends Screen {
 
         this.modelList = this.addRenderableWidget(new ModelList(this.minecraft, contentLeft,
                 top + LIST_Y, FIELD_WIDTH, LIST_HEIGHT, id -> this.selectedModel = id));
+
+        Component english = Component.translatable("gui.companion.config.language.en");
+        Component portuguese = Component.translatable("gui.companion.config.language.pt");
+        int englishWidth = CHECKBOX_PADDING + this.font.width(english);
+        this.englishBox = new LanguageBox(this, CompanionSettings.DEFAULT_LANGUAGE,
+                contentLeft + LANGUAGE_LABEL_WIDTH, top + LANGUAGE_ROW_Y, englishWidth, english);
+        this.portugueseBox = new LanguageBox(this, PORTUGUESE,
+                contentLeft + LANGUAGE_LABEL_WIDTH + englishWidth + LANGUAGE_GAP,
+                top + LANGUAGE_ROW_Y, CHECKBOX_PADDING + this.font.width(portuguese), portuguese);
+
+        // A world loaded means a server is already holding this player's language for the session;
+        // letting the box move here would show a choice that only takes effect at the next login.
+        boolean locked = this.minecraft != null && this.minecraft.level != null;
+        this.englishBox.active = !locked;
+        this.portugueseBox.active = !locked;
+        this.addRenderableWidget(this.englishBox);
+        this.addRenderableWidget(this.portugueseBox);
+        // Puts the ticks where the field says, rather than trusting two independently built widgets
+        // to agree: exactly one of the pair is on, always, and this is the one place that decides it.
+        this.chooseLanguage(this.language);
 
         this.addRenderableWidget(Button.builder(
                         Component.translatable("gui.companion.config.save"), button -> this.save())
@@ -192,6 +235,52 @@ public class CompanionConfigScreen extends Screen {
         super.tick();
         if (ModelCatalog.state() != this.builtFor) {
             this.refreshList();
+        }
+    }
+
+    /**
+     * Makes {@code code} the chosen language and the pair of checkboxes say so.
+     *
+     * <p>Two checkboxes are used rather than one, or a cycling button, because the player has to be
+     * able to <em>see</em> which language is on without reading a label that changed — and because
+     * the welcome screen asks the same question in the same shape.
+     *
+     * <p>{@link Checkbox} has no radio group, so exclusivity is this method: whichever box was
+     * pressed, both are then set from the field, which also means clicking the one already ticked
+     * leaves it ticked instead of turning the language off — there is no "no language".
+     */
+    private void chooseLanguage(String code) {
+        this.language = PORTUGUESE.equals(code) ? PORTUGUESE : CompanionSettings.DEFAULT_LANGUAGE;
+        this.englishBox.setSelected(!PORTUGUESE.equals(this.language));
+        this.portugueseBox.setSelected(PORTUGUESE.equals(this.language));
+    }
+
+    /**
+     * One of the two language checkboxes: a {@link Checkbox} that reports the press instead of
+     * settling its own state, since the pair's state is one choice and not two.
+     */
+    private static final class LanguageBox extends Checkbox {
+        private final CompanionConfigScreen screen;
+        private final String code;
+
+        private LanguageBox(CompanionConfigScreen screen, String code, int x, int y, int width,
+                            Component label) {
+            super(x, y, width, WIDGET_HEIGHT, label, false);
+            this.screen = screen;
+            this.code = code;
+        }
+
+        @Override
+        public void onPress() {
+            // Deliberately not calling super: the screen decides what both boxes show.
+            this.screen.chooseLanguage(this.code);
+        }
+
+        /** Ticks or unticks the box, going through the toggle the parent class only exposes there. */
+        private void setSelected(boolean on) {
+            if (this.selected() != on) {
+                super.onPress();
+            }
         }
     }
 
@@ -320,13 +409,26 @@ public class CompanionConfigScreen extends Screen {
             return;
         }
 
+        // The other two fields are read back off disk rather than remembered from the constructor:
+        // this screen owns the language and nothing else in that file, and the welcome screen may
+        // well have written aiEnabled since. Saving a stale copy of a field this screen does not
+        // show is how a setting silently reverts.
+        CompanionSettings previous = SettingsFile.load();
+        CompanionSettings settings = new CompanionSettings(this.language, previous.aiEnabled(),
+                previous.welcomeSeen());
+        if (!SettingsFile.save(settings)) {
+            this.testStatus = Component.translatable("gui.companion.config.save.failed_settings");
+            this.testStatusColor = BAD_COLOR;
+            return;
+        }
+
         // Same packet the client sends at login, and under the same condition: a server that does
         // not have the mod has nothing registered to read this channel, and sending anyway is how a
         // client gets itself kicked for an unknown packet.
         if (this.minecraft != null && this.minecraft.getConnection() != null
                 && ModNetwork.CHANNEL.isRemotePresent(
                         this.minecraft.getConnection().getConnection())) {
-            ModNetwork.CHANNEL.sendToServer(new CredentialsPacket(credentials, SettingsFile.load()));
+            ModNetwork.CHANNEL.sendToServer(new CredentialsPacket(credentials, settings));
         }
         this.onClose();
     }
@@ -388,6 +490,17 @@ public class CompanionConfigScreen extends Screen {
 
         graphics.drawString(this.font, Component.translatable("gui.companion.config.model"),
                 left + PADDING, top + MODEL_ROW_Y + (WIDGET_HEIGHT - 8) / 2, TEXT_COLOR, false);
+
+        graphics.drawString(this.font, Component.translatable("gui.companion.config.language"),
+                left + PADDING, top + LANGUAGE_ROW_Y + (WIDGET_HEIGHT - 8) / 2, TEXT_COLOR, false);
+        // Only when the boxes are grey, and for that exact reason: greyed-out controls with no
+        // explanation read as a bug, and the answer — "not while a world is open" — is not
+        // guessable from anything else on screen.
+        if (this.englishBox != null && !this.englishBox.active) {
+            graphics.drawString(this.font,
+                    Component.translatable("gui.companion.config.language.locked"),
+                    left + PADDING, top + LANGUAGE_HINT_Y, HINT_COLOR, false);
+        }
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
