@@ -23,6 +23,9 @@ import java.util.List;
  * {@link HeavyAttackGoal}. A divisao e a mesma do vanilla, e a mesma que a caçada ja usa entre o
  * {@link com.aikostar.companion.entity.Retaliation} e o {@link HuntGoal}.
  *
+ * <p>O modo defensivo e a porta das duas ultimas fontes, nao da primeira: o troco por uma pancada ja
+ * levada sai com o modo desligado tambem.
+ *
  * <p>Jogador nunca entra aqui. O que o Jester tem com jogador ja e resolvido em outro lugar — quem
  * bate nele ganha a caçada e a hitkill, e nao um golpe comum — e deixar um jogador virar alvo dos
  * dois faria os dois disputarem o mesmo corpo.
@@ -96,21 +99,25 @@ public class DefendGoal extends Goal {
 
     /** O que machucou ele, ou entao o que machucou o dono. Nulo quando nao ha nada para revidar. */
     private LivingEntity threat() {
-        // Fora do modo defensivo ele nao aponta alvo nenhum. Contra monstro o Jester so age quando o
-        // dono pede — hoje por "Save me", e antes disso nao agia de jeito nenhum.
-        if (!this.companion.isDefending()) {
-            return null;
-        }
-
         // A caçada tem a frente: enquanto ela roda, o unico corpo que interessa e o do jogador que
         // bateu nele, e um mob no meio dela so tiraria o Jester do caminho.
         if (this.companion.getRetaliation().getTarget() != null) {
             return null;
         }
 
+        // O troco vale sempre, com o modo defensivo ligado ou nao. Revidar uma pancada ja levada nao
+        // e perseguir monstro por conta propria: o mob veio ate ele e mordeu, e para responder a isso
+        // ninguem precisa pedir. O vanilla apaga o lastHurtByMob sozinho cem tiques depois da ultima
+        // pancada, entao o troco se fecha junto com a briga em vez de virar uma perseguicao.
         LivingEntity own = this.companion.getLastHurtByMob();
         if (this.isValid(own)) {
             return own;
+        }
+
+        // Daqui para baixo e iniciativa dele, e ai sim o modo defensivo e a porta: defender o dono e
+        // varrer monstro que ainda nao machucou ninguem so acontecem quando o dono pede por "Save me".
+        if (!this.companion.isDefending()) {
+            return null;
         }
 
         LivingEntity owner = this.companion.getOwner();

@@ -448,12 +448,13 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         // Acima de tudo: uma caçada que cedesse a vez para o medo ou para o seguir o dono nao seria
         // uma caçada. O FloatGoal divide a prioridade sem conflito — ele so mexe no pulo.
         this.goalSelector.addGoal(0, new HuntGoal(this));
-        // O corpo a corpo com monstros voltou, agora que o golpe pesado existe como animacao — mas
-        // so dentro do modo defensivo, que o dono liga com "Save me" e desliga com "Calm down". Fora
-        // dele o Jester continua sem perseguir nem bater em mob nenhum por conta propria; contra
-        // monstro quem responde e o HelpStrike, com o hit kill em area. A porta dos dois goals esta
-        // no canUse de cada um, e nao aqui: um goal registrado condicionalmente ficaria de fora pelo
-        // resto da vida da entidade, e o modo liga e desliga em jogo.
+        // O corpo a corpo com monstros voltou, agora que o golpe pesado existe como animacao. Ir
+        // atras de monstro por iniciativa continua sendo do modo defensivo, que o dono liga com
+        // "Save me" e desliga com "Calm down"; o troco em quem bateu nele sai sempre, modo ligado ou
+        // nao. Contra monstro quem responde alem disso e o HelpStrike, com o hit kill em area. A
+        // porta dos dois goals esta no canUse de cada um, e nao aqui: um goal registrado
+        // condicionalmente ficaria de fora pelo resto da vida da entidade, e o modo liga e desliga
+        // em jogo.
         this.goalSelector.addGoal(0, new HeavyAttackGoal(this));
         // Fear outranks following and fetching: a scared companion runs first and catches up later.
         this.goalSelector.addGoal(1, new AvoidDangerGoal(this, 8.0F, 1.3D, 1.6D));

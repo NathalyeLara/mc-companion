@@ -9,8 +9,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import java.util.EnumSet;
 
 /**
- * O ataque do modo defensivo: andar ate o alvo que o {@link DefendGoal} apontou e descer o martelo
- * nele com o golpe pesado.
+ * Andar ate o alvo que o {@link DefendGoal} apontou e descer o martelo nele com o golpe pesado: o
+ * ataque do modo defensivo, e tambem o troco de quem apanhou de um mob com o modo desligado.
  *
  * <p>Um golpe e uma coisa so, do inicio ao fim. Ele comeca com a animacao, o dano sai no meio dela e
  * nenhum outro comeca enquanto a anterior nao terminou — quem garante isso e a trava de acao da
@@ -66,14 +66,20 @@ public class HeavyAttackGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        // O modo defensivo e a porta. Sem ele o DefendGoal ja nao aponta ninguem, mas um alvo posto
-        // por outro caminho tambem nao deve virar briga: quem desligou o modo pediu para ele parar.
-        if (!this.companion.isDefending() || this.companion.isSitting()) {
+        if (this.companion.isSitting()) {
             return false;
         }
 
         this.target = this.companion.getTarget();
-        return this.target != null && this.target.isAlive();
+        if (this.target == null || !this.target.isAlive()) {
+            return false;
+        }
+
+        // Com o modo defensivo desligado ele so levanta o martelo contra quem levantou primeiro. A
+        // mesma linha do DefendGoal, repetida aqui pela mesma razao de antes: um alvo posto por outro
+        // caminho nao deve virar briga sozinho — quem desligou o modo pediu para ele parar —, e o
+        // troco por uma pancada ja levada nao depende de o dono ter pedido nada.
+        return this.companion.isDefending() || this.target == this.companion.getLastHurtByMob();
     }
 
     @Override
