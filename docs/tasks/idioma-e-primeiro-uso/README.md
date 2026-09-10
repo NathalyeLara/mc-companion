@@ -49,10 +49,14 @@ hoje só falam via IA, ~72 falas por idioma.
 - **Modo sem IA cobre os três gatilhos que hoje ficam mudos sem key**: comentário de
   bioma, de estrutura (a vila já tem pool escrito) e de presente não comestível. Precisa
   de 7 pools novos (~144 falas nos dois idiomas, ver task 06) — o resto do mod já é local.
-- **Os 19 botões do Q&A seguem o idioma escolhido no mod**, não o idioma do cliente
-  Minecraft — o botão é a fala do próprio jogador dentro da mesma conversa, então pergunta
-  e resposta têm que estar na mesma língua. Nome de item, título de tela e nome de tecla
-  continuam seguindo o idioma do Minecraft, como qualquer mod.
+- **Toda a interface do mod segue o idioma escolhido no mod**, não o idioma do cliente
+  Minecraft. A regra nasceu dos 19 botões do Q&A — o botão é a fala do próprio jogador
+  dentro da mesma conversa, então pergunta e resposta têm que estar na mesma língua — e
+  acabou valendo para o mod inteiro: nome de item, tooltip, tela de vínculo, HUD.
+  `ModLanguage` sobrepõe o `Language` do cliente com as chaves do nosso próprio
+  `assets/companion/lang/<idioma do mod>.json` e passa todo o resto adiante, então nada de
+  vanilla nem de outro mod muda de língua. Ver "Fora de escopo" para o que ficou de fora
+  de propósito.
 - **Tela de boas-vindas no menu principal, na primeira execução.** Aparece também para
   quem já tinha o mod instalado — pré-preenchida com a key do disco (se houver) e o
   idioma pré-marcado pelo idioma do Minecraft — porque ninguém, novo ou antigo, jamais
@@ -70,9 +74,12 @@ hoje só falam via IA, ~72 falas por idioma.
 
 - Português de Portugal (`pt_pt`). `SpeechLanguage` já distingue os dois códigos; um dia
   dá para somar um terceiro conjunto de falas, mas não faz parte deste trabalho.
-- Traduzir nome de item, título de tela, tooltip — toda a UI fora do Q&A continua seguindo
-  o idioma do cliente Minecraft (`en_us.json` / `pt_br.json` de `assets/companion/lang/`),
-  como já é hoje.
-- Detectar e migrar automaticamente instalações com `Config.speechLanguage` setado à mão
-  no `companion-common.toml`. Esse campo já está morto (nada além do prompt o lê e o
-  prompt passa a ler o novo settings.json); fica como está, ignorado.
+- Três textos continuam seguindo o idioma do cliente Minecraft, por serem dele e não
+  nossos: as legendas de som, a mensagem de morte, e as duas linhas de chat que o
+  **servidor** monta (`message.companion.gift_busy` e `message.companion.not_owner`) — um
+  servidor dedicado não tem assets para ler tradução nenhuma, então essas viajam como
+  chave e quem resolve é o cliente que recebe.
+- Migrar instalações com `speechLanguage` setado à mão no `companion-common.toml`. A opção
+  foi **removida** do Config: nada lia o campo desde que o idioma passou para o
+  `settings.json`, e o comentário dela no toml ainda prometia que as falas locais eram só
+  em inglês. Um toml antigo mantém a linha órfã, que o Forge ignora sozinho.

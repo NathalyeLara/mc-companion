@@ -58,8 +58,8 @@ e `:1285`). Os dois pontos passam a ler o idioma do dono a partir de
 `CredentialStore.get(ownerId)` — o texto inteiro em inglês que `SpeechLanguage.byCode`
 devolveria (`"English"`, `"Brazilian Portuguese"`, ...), convertido do código curto
 `en_us`/`pt_br` guardado no store. `Config.speechLanguage` e a entrada `speechLanguage`
-do toml ficam mortos — não apagar a config (ver README, "fora de escopo"), só parar de
-lê-la.
+do toml ficam mortos — esta task só para de lê-los. (Depois desta série os dois foram
+apagados do `Config`; ver README, "fora de escopo".)
 
 ## Critério de aceite (QA)
 

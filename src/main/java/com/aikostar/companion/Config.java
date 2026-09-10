@@ -1,6 +1,5 @@
 package com.aikostar.companion;
 
-import com.aikostar.companion.ai.SpeechLanguage;
 import com.aikostar.companion.mood.MoodAxis;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -14,15 +13,6 @@ import java.util.Map;
 public class Config {
     private static final int TICKS_PER_SECOND = 20;
     private static final int TICKS_PER_MINUTE = 1200;
-
-    /**
-     * What {@code speechLanguage} falls back to, and what it ships as.
-     *
-     * <p>Read off {@link SpeechLanguage#DEFAULT} rather than spelled out again: that class is what
-     * would name the language if this option ever went back to following the owner's client, and two
-     * copies of "English" is one more than the number of places that answer should live in.
-     */
-    private static final String DEFAULT_SPEECH_LANGUAGE = SpeechLanguage.DEFAULT;
 
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
@@ -67,7 +57,6 @@ public class Config {
     private static final ForgeConfigSpec.IntValue SPEECH_QUOTA_SIZE;
     private static final ForgeConfigSpec.IntValue SPEECH_QUOTA_HITS;
     private static final ForgeConfigSpec.IntValue DIALOGUE_TIMEOUT_SECONDS;
-    private static final ForgeConfigSpec.ConfigValue<String> SPEECH_LANGUAGE;
 
     private static final ForgeConfigSpec.IntValue SILENCE_FLOOR_SECONDS;
     private static final ForgeConfigSpec.IntValue IDLE_CHECK_SECONDS;
@@ -229,12 +218,6 @@ public class Config {
                 .comment("How long the companion waits for the player to type an answer before"
                         + " giving up on its line")
                 .defineInRange("dialogueTimeoutSeconds", 60, 5, 600);
-        SPEECH_LANGUAGE = BUILDER
-                .comment("Language the AI writes its lines in, by name ('English', 'Brazilian Portuguese', ...).",
-                        "Fixed rather than read off the owner's client because the written local lines are",
-                        "English only: following the client would make the companion bilingual, switching",
-                        "language between one line and the next. Blank falls back to English.")
-                .define("speechLanguage", DEFAULT_SPEECH_LANGUAGE);
         BUILDER.pop();
 
         BUILDER.comment("Local speech: written lines picked in game, with no API call and no cost attached")
@@ -444,7 +427,6 @@ public class Config {
     public static int speechQuotaSize = 5;
     public static int speechQuotaHits = 2;
     public static int dialogueTimeoutTicks = 60 * TICKS_PER_SECOND;
-    public static String speechLanguage = DEFAULT_SPEECH_LANGUAGE;
 
     public static int silenceFloorTicks = 20 * TICKS_PER_SECOND;
     public static int idleCheckTicks = 20 * TICKS_PER_SECOND;
@@ -550,10 +532,6 @@ public class Config {
         speechQuotaSize = SPEECH_QUOTA_SIZE.get();
         speechQuotaHits = Math.min(SPEECH_QUOTA_HITS.get(), speechQuotaSize);
         dialogueTimeoutTicks = DIALOGUE_TIMEOUT_SECONDS.get() * TICKS_PER_SECOND;
-        // A blank value is a config someone emptied rather than an instruction to write in no
-        // language at all: the prompt needs a name to put in the sentence, so it gets the default.
-        String language = SPEECH_LANGUAGE.get().trim();
-        speechLanguage = language.isEmpty() ? DEFAULT_SPEECH_LANGUAGE : language;
 
         silenceFloorTicks = SILENCE_FLOOR_SECONDS.get() * TICKS_PER_SECOND;
         idleCheckTicks = IDLE_CHECK_SECONDS.get() * TICKS_PER_SECOND;

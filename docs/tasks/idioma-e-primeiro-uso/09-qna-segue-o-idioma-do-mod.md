@@ -2,6 +2,13 @@
 
 **Depende de:** 01 (settings.json do cliente).
 
+> **Superada.** O esquema de sufixo descrito aqui (`gui.companion.qna.hello.pt_br`, as 19
+> chaves duplicadas nos dois arquivos de lang) foi implementado e depois desfeito:
+> `ModLanguage` passou a escolher o arquivo de lang pelo idioma do mod para a interface
+> inteira, e com isso a chave simples voltou a bastar. As chaves são de novo
+> `gui.companion.qna.<id>`, e `getTranslationKey()` não recebe idioma. O objetivo abaixo
+> continua valendo — só o meio mudou.
+
 ## Objetivo
 
 Os 19 botões do menu de Q&A mostram o texto no idioma escolhido no mod

@@ -65,17 +65,6 @@ public class GiftPacing {
     }
 
     /**
-     * Whether a new gift may be taken up at all.
-     *
-     * <p>Only the lockout is asked here. An exchange already being open is a different refusal with
-     * different manners — silent, so it does not talk over the conversation it would interrupt — and
-     * belongs to the caller, not to the budget.
-     */
-    public boolean canAccept() {
-        return !this.isLocked();
-    }
-
-    /**
      * Opens an exchange, called once the gift line has actually been fired at the model.
      *
      * <p>The budget is untouched: opening is not spending. {@link #tick} charges it when the

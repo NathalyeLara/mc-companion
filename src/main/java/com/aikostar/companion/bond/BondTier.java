@@ -30,11 +30,6 @@ public enum BondTier {
         this.min = min;
     }
 
-    /** Lowest bond value in this tier — {@code LOW} starts at 0, {@code MAX} at 850. */
-    public int getMin() {
-        return this.min;
-    }
-
     /** Datapack key of this tier: the lowercase name, i.e. {@code low}/{@code mid}/{@code high}/{@code max}. */
     public String getKey() {
         return name().toLowerCase(java.util.Locale.ROOT);
@@ -55,7 +50,7 @@ public enum BondTier {
         return this == HIGH || this == MAX;
     }
 
-    /** The highest tier whose {@link #getMin() min} the given bond reaches. */
+    /** The highest tier whose {@link #min} the given bond reaches. */
     public static BondTier of(int bond) {
         BondTier tier = LOW;
         for (BondTier candidate : values()) {
