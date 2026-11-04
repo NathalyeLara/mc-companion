@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * button the player presses there has to reach the server to mean anything.
  */
 public final class ModNetwork {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(Companion.MOD_ID, "main"))
@@ -38,5 +38,7 @@ public final class ModNetwork {
                 AskQuestionPacket::encode, AskQuestionPacket::decode, AskQuestionPacket::handle);
         CHANNEL.registerMessage(id++, RecoveryPacket.class,
                 RecoveryPacket::encode, RecoveryPacket::decode, RecoveryPacket::handle);
+        CHANNEL.registerMessage(id++, SetSkinPacket.class,
+                SetSkinPacket::encode, SetSkinPacket::decode, SetSkinPacket::handle);
     }
 }

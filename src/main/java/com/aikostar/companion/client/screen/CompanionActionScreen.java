@@ -37,7 +37,7 @@ public class CompanionActionScreen extends Screen {
 
     @Override
     protected void init() {
-        int buttons = 1;
+        int buttons = 2;
         this.panelHeight = HEADER + buttons * BUTTON_HEIGHT + (buttons - 1) * BUTTON_GAP + PADDING;
         this.left = (this.width - PANEL_WIDTH) / 2;
         this.top = (this.height - this.panelHeight) / 2;
@@ -53,6 +53,20 @@ public class CompanionActionScreen extends Screen {
             gift.setTooltip(Tooltip.create(Component.translatable("gui.companion.menu.gift.empty_hand")));
         }
         this.addRenderableWidget(gift);
+
+        y += BUTTON_HEIGHT + BUTTON_GAP;
+        Button customize = Button.builder(
+                        Component.translatable("gui.companion.menu.customize"),
+                        button -> this.minecraft.setScreen(new CompanionSkinScreen(this.companion)))
+                .bounds(this.left + PADDING, y, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build();
+        // Only the owner dresses the Jester. The server checks again when the skin is applied.
+        customize.active = this.minecraft != null && this.companion.canCustomize(this.minecraft.player);
+        if (!customize.active) {
+            customize.setTooltip(Tooltip.create(
+                    Component.translatable("gui.companion.menu.customize.not_owner")));
+        }
+        this.addRenderableWidget(customize);
     }
 
     /**

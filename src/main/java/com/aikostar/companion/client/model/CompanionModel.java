@@ -16,8 +16,9 @@ import software.bernie.geckolib.model.data.EntityModelData;
 public class CompanionModel extends GeoModel<CompanionEntity> {
     private static final ResourceLocation MODEL =
             new ResourceLocation(Companion.MOD_ID, "geo/companion.geo.json");
-    private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Companion.MOD_ID, "textures/entity/companion.png");
+    /** Same bones as {@link #MODEL}, arms 3 px wide for skins in the slim ("Alex") layout. */
+    private static final ResourceLocation MODEL_SLIM =
+            new ResourceLocation(Companion.MOD_ID, "geo/companion_slim.geo.json");
     private static final ResourceLocation ANIMATION =
             new ResourceLocation(Companion.MOD_ID, "animations/companion.animation.json");
 
@@ -40,12 +41,12 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
 
     @Override
     public ResourceLocation getModelResource(CompanionEntity animatable) {
-        return MODEL;
+        return SkinPreview.slimFor(animatable) ? MODEL_SLIM : MODEL;
     }
 
     @Override
     public ResourceLocation getTextureResource(CompanionEntity animatable) {
-        return TEXTURE;
+        return SkinPreview.skinFor(animatable).texture();
     }
 
     @Override

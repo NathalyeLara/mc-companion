@@ -30,6 +30,7 @@ import com.aikostar.companion.satiety.FoodValue;
 import com.aikostar.companion.satiety.SatietyStage;
 import com.aikostar.companion.satiety.SatietyState;
 import com.aikostar.companion.sound.IdleSounds;
+import com.aikostar.companion.skin.JesterSkins;
 import com.aikostar.companion.speech.Acquaintance;
 import com.aikostar.companion.speech.AttackSpeech;
 import com.aikostar.companion.speech.BiomeTrigger;
@@ -86,6 +87,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public class CompanionEntity extends PathfinderMob implements GeoEntity {
@@ -317,7 +319,28 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Boolean> DATA_DEFENDING =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
 
+    /**
+     * The skin the Jester wears, as a {@link JesterSkins} id ({@code "preset:<name>"}). Synced so
+     * every client renders the same one, and in NBT so it survives saves and the revival.
+     */
+    private static final EntityDataAccessor<String> DATA_SKIN =
+            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.STRING);
+
+    /** Whether {@link #DATA_SKIN} is drawn on the slim (3 px arm) model. Decided by the server. */
+    private static final EntityDataAccessor<Boolean> DATA_SKIN_SLIM =
+            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+
+    /**
+     * Mirror of {@link #ownerUUID} for the client. The action menu has to know whether the local
+     * player owns this Jester to enable "Customize"; the server still checks on its own when the
+     * packet arrives. Not saved separately — it is rebuilt from the Owner tag.
+     */
+    private static final EntityDataAccessor<Optional<UUID>> DATA_OWNER =
+            SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+
     private static final String TAG_OWNER = "Owner";
+    private static final String TAG_SKIN = "Skin";
+    private static final String TAG_SKIN_SLIM = "SkinSlim";
     private static final String TAG_MOOD = "Mood";
     private static final String TAG_SATIETY = "Satiety";
     private static final String TAG_PREFERENCES = "Preferences";
@@ -440,6 +463,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.entityData.define(DATA_POSE_CHOREOGRAPHED, false);
         this.entityData.define(DATA_SITTING, false);
         this.entityData.define(DATA_DEFENDING, false);
+        this.entityData.define(DATA_SKIN, JesterSkins.DEFAULT_ID);
+        this.entityData.define(DATA_SKIN_SLIM, JesterSkins.DEFAULT.slim());
+        this.entityData.define(DATA_OWNER, Optional.empty());
     }
 
     @Override
@@ -548,6 +574,35 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     /** Binds this companion to a player. Pass null to unbind it. */
     public void setOwner(UUID ownerUUID) {
         this.ownerUUID = ownerUUID;
+        this.entityData.set(DATA_OWNER, Optional.ofNullable(ownerUUID));
+    }
+
+    /**
+     * Whether {@code player} may change this Jester's skin. Works on both sides: the client reads
+     * the synced owner to decide if the button is active, the server re-checks with its own field.
+     * An ownerless Jester (spawn egg, unbound by command) is open to anyone, like gifts are.
+     */
+    public boolean canCustomize(Player player) {
+        UUID owner = this.level().isClientSide
+                ? this.entityData.get(DATA_OWNER).orElse(null)
+                : this.ownerUUID;
+        return owner == null || owner.equals(player.getUUID());
+    }
+
+    /** The {@link JesterSkins} id of the skin being worn. */
+    public String getSkinId() {
+        return this.entityData.get(DATA_SKIN);
+    }
+
+    /** Whether the worn skin uses the slim arm model. */
+    public boolean isSkinSlim() {
+        return this.entityData.get(DATA_SKIN_SLIM);
+    }
+
+    /** Puts on a skin. Server only; the caller has already validated {@code id}. */
+    public void setSkin(String id, boolean slim) {
+        this.entityData.set(DATA_SKIN, id);
+        this.entityData.set(DATA_SKIN_SLIM, slim);
     }
 
     /**
@@ -1124,12 +1179,15 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         // A recomposicao e contada no dono, que pode deslogar no meio dela: sem esta tag, o Jester
         // voltaria do reload livre para teleportar antes da hora.
         tag.putBoolean(TAG_RECOVERING, this.recovering);
+
+        tag.putString(TAG_SKIN, getSkinId());
+        tag.putBoolean(TAG_SKIN_SLIM, isSkinSlim());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.ownerUUID = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
+        setOwner(tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null);
         this.mood.load(tag.getCompound(TAG_MOOD));
         // A world saved before hunger existed has no Satiety tag, and loads back full.
         this.satiety.load(tag.getCompound(TAG_SATIETY));
@@ -1161,6 +1219,12 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.entityData.set(DATA_SITTING, tag.getBoolean(TAG_SITTING));
         this.entityData.set(DATA_DEFENDING, tag.getBoolean(TAG_DEFENDING));
         this.recovering = tag.getBoolean(TAG_RECOVERING);
+
+        // Sem tag (mundo de antes das skins) ou com um preset que saiu do jar numa versao nova: volta
+        // para o padrao. O slim sai do registro, nao do NBT, para um preset nunca ficar no modelo
+        // errado se a classificacao dele mudar.
+        JesterSkins.Preset skin = JesterSkins.resolve(tag.getString(TAG_SKIN));
+        setSkin(skin.id(), skin.slim());
     }
 
     public ItemStack getHeldItem() {
