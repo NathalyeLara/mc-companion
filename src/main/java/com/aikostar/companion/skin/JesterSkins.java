@@ -22,6 +22,8 @@ import java.util.Optional;
  */
 public final class JesterSkins {
     public static final String PRESET_PREFIX = "preset:";
+    /** Skins the owner uploaded; see {@link SkinCollection}. */
+    public static final String CUSTOM_PREFIX = "custom:";
 
     /** One skin shipped in the jar. */
     public record Preset(String name, ResourceLocation texture, boolean slim) {
@@ -74,5 +76,36 @@ public final class JesterSkins {
     /** The preset behind {@code id}, falling back to the default for anything unknown. */
     public static Preset resolve(String id) {
         return find(id).orElse(DEFAULT);
+    }
+
+    /** The id of an uploaded skin: {@code "custom:<sha1>"}. */
+    public static String customId(String hash) {
+        return CUSTOM_PREFIX + hash;
+    }
+
+    /** The hash behind a {@code "custom:"} id, if {@code id} is one and the hash is well formed. */
+    public static Optional<String> customHash(String id) {
+        if (id == null || !id.startsWith(CUSTOM_PREFIX)) {
+            return Optional.empty();
+        }
+        String hash = id.substring(CUSTOM_PREFIX.length());
+        return isValidHash(hash) ? Optional.of(hash) : Optional.empty();
+    }
+
+    /**
+     * Forty lower-case hex digits. Every hash that reaches a file path is checked here first, which
+     * is what keeps a forged packet from naming {@code ../../something}.
+     */
+    public static boolean isValidHash(String hash) {
+        if (hash == null || hash.length() != 40) {
+            return false;
+        }
+        for (int i = 0; i < hash.length(); i++) {
+            char c = hash.charAt(i);
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+                return false;
+            }
+        }
+        return true;
     }
 }

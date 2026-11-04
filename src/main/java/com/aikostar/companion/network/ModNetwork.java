@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * button the player presses there has to reach the server to mean anything.
  */
 public final class ModNetwork {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(Companion.MOD_ID, "main"))
@@ -40,5 +40,15 @@ public final class ModNetwork {
                 RecoveryPacket::encode, RecoveryPacket::decode, RecoveryPacket::handle);
         CHANNEL.registerMessage(id++, SetSkinPacket.class,
                 SetSkinPacket::encode, SetSkinPacket::decode, SetSkinPacket::handle);
+        CHANNEL.registerMessage(id++, UploadSkinPacket.class,
+                UploadSkinPacket::encode, UploadSkinPacket::decode, UploadSkinPacket::handle);
+        CHANNEL.registerMessage(id++, DeleteSkinPacket.class,
+                DeleteSkinPacket::encode, DeleteSkinPacket::decode, DeleteSkinPacket::handle);
+        CHANNEL.registerMessage(id++, RequestSkinPacket.class,
+                RequestSkinPacket::encode, RequestSkinPacket::decode, RequestSkinPacket::handle);
+        CHANNEL.registerMessage(id++, SkinDataPacket.class,
+                SkinDataPacket::encode, SkinDataPacket::decode, SkinDataPacket::handle);
+        CHANNEL.registerMessage(id++, SkinCollectionPacket.class,
+                SkinCollectionPacket::encode, SkinCollectionPacket::decode, SkinCollectionPacket::handle);
     }
 }

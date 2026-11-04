@@ -1,48 +1,81 @@
 package com.aikostar.companion.client.model;
 
+import com.aikostar.companion.client.skin.ClientSkins;
 import com.aikostar.companion.entity.CompanionEntity;
+import com.aikostar.companion.network.RequestSkinPacket;
 import com.aikostar.companion.skin.JesterSkins;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.Optional;
 
 /**
- * A skin shown on one Jester for the length of a single render call, without touching its data.
+ * Decides what a Jester is drawn with, and lets the customize screen show a skin on one Jester for
+ * the length of a single render call without touching its data.
  *
  * <p>The customize screen draws the same entity that stands in the world behind it. Writing the
  * selected skin into the client's {@code DATA_SKIN} would show it there too, and leave it there if
  * the screen closed some unexpected way. Instead the screen wraps its own draw in
  * {@link #render}, and {@link CompanionModel} asks here first.
+ *
+ * <p>An uploaded skin whose image has not arrived yet — or which the world's config turned off —
+ * is drawn as the default, on the default's (classic) arms.
  */
 public final class SkinPreview {
+    /** A skin ready to draw. */
+    public record Resolved(ResourceLocation texture, boolean slim) {
+    }
+
+    private static final Resolved DEFAULT =
+            new Resolved(JesterSkins.DEFAULT.texture(), JesterSkins.DEFAULT.slim());
+
     private static CompanionEntity target;
-    private static JesterSkins.Preset skin;
+    private static String skinId;
+    private static boolean skinSlim;
 
     private SkinPreview() {
     }
 
-    /** Runs {@code draw} with {@code preview} standing in for {@code companion}'s skin. */
-    public static void render(CompanionEntity companion, JesterSkins.Preset preview, Runnable draw) {
+    /** Runs {@code draw} with the skin {@code id} standing in for {@code companion}'s own. */
+    public static void render(CompanionEntity companion, String id, boolean slim, Runnable draw) {
         target = companion;
-        skin = preview;
+        skinId = id;
+        skinSlim = slim;
         try {
             draw.run();
         } finally {
             target = null;
-            skin = null;
+            skinId = null;
         }
     }
 
-    /** The skin to draw {@code companion} with: the preview while one is active for it, else its own. */
-    static JesterSkins.Preset skinFor(CompanionEntity companion) {
-        if (companion == target && skin != null) {
-            return skin;
+    /** What {@code companion} is drawn with right now: the preview while one is active for it. */
+    static Resolved resolve(CompanionEntity companion) {
+        if (companion == target && skinId != null) {
+            // A skin picked on the screen is one of the player's own uploads; the one the Jester
+            // already wears is fetched through the Jester, which works even if it is someone else's.
+            int via = ClientSkins.inCollection(JesterSkins.customHash(skinId).orElse("")).isPresent()
+                    ? RequestSkinPacket.OWN_COLLECTION
+                    : companion.getId();
+            return resolve(skinId, skinSlim, via);
         }
-        return JesterSkins.resolve(companion.getSkinId());
+        return resolve(companion.getSkinId(), companion.isSkinSlim(), companion.getId());
     }
 
-    /** Same as {@link #skinFor} for the arm width. */
-    static boolean slimFor(CompanionEntity companion) {
-        if (companion == target && skin != null) {
-            return skin.slim();
+    /**
+     * Resolves any skin id to a texture. {@code slim} is used for uploaded skins (the server's
+     * verdict); presets take theirs from the registry. {@code requestVia} is where to fetch a missing
+     * image from — see {@link ClientSkins#get}.
+     */
+    public static Resolved resolve(String id, boolean slim, int requestVia) {
+        Optional<String> hash = JesterSkins.customHash(id);
+        if (hash.isEmpty()) {
+            JesterSkins.Preset preset = JesterSkins.resolve(id);
+            return new Resolved(preset.texture(), preset.slim());
         }
-        return companion.isSkinSlim();
+        if (!ClientSkins.customAllowed()) {
+            return DEFAULT;
+        }
+        ClientSkins.Loaded loaded = ClientSkins.get(hash.get(), requestVia);
+        return loaded == null ? DEFAULT : new Resolved(loaded.texture(), slim);
     }
 }

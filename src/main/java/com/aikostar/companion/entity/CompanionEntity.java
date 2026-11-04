@@ -1223,8 +1223,16 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         // Sem tag (mundo de antes das skins) ou com um preset que saiu do jar numa versao nova: volta
         // para o padrao. O slim sai do registro, nao do NBT, para um preset nunca ficar no modelo
         // errado se a classificacao dele mudar.
-        JesterSkins.Preset skin = JesterSkins.resolve(tag.getString(TAG_SKIN));
-        setSkin(skin.id(), skin.slim());
+        // Uma skin enviada fica como esta, com o slim salvo: o arquivo vive no servidor e, se tiver
+        // sumido, quem descobre e o primeiro pedido da imagem (RequestSkinPacket), que devolve o
+        // Jester ao padrao.
+        String savedSkin = tag.getString(TAG_SKIN);
+        if (JesterSkins.customHash(savedSkin).isPresent()) {
+            setSkin(savedSkin, tag.getBoolean(TAG_SKIN_SLIM));
+        } else {
+            JesterSkins.Preset skin = JesterSkins.resolve(savedSkin);
+            setSkin(skin.id(), skin.slim());
+        }
     }
 
     public ItemStack getHeldItem() {

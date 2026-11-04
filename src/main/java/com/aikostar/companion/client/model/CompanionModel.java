@@ -41,12 +41,12 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
 
     @Override
     public ResourceLocation getModelResource(CompanionEntity animatable) {
-        return SkinPreview.slimFor(animatable) ? MODEL_SLIM : MODEL;
+        return SkinPreview.resolve(animatable).slim() ? MODEL_SLIM : MODEL;
     }
 
     @Override
     public ResourceLocation getTextureResource(CompanionEntity animatable) {
-        return SkinPreview.skinFor(animatable).texture();
+        return SkinPreview.resolve(animatable).texture();
     }
 
     @Override
