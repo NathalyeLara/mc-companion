@@ -1,9 +1,9 @@
 {
-  "comment": "Com fome, e faz um tempo desde o item preferido dele. Ocupa a vaga da linha de fome. {item} chega no singular e não há pluralização automática, então toda linha é construída em cima do singular.",
+  "comment": "Com fome, e faz um tempo desde o item preferido dele. Ocupa a vaga da linha de fome. {item} chega no singular e não há pluralização automática, então toda linha é construída em cima do singular. Em português o item pode ser feminino (\"Maçã\"), então nenhuma linha põe \"o\" ou \"meu\" na frente dele.",
   "lines": [
     "Hoje não tem {item}?",
-    "Cadê o meu {item}?",
-    "Você esqueceu o {item}.",
+    "E {item}? Nada hoje?",
+    "Você esqueceu de trazer {item}.",
     "Eu queria muito {item} agora.",
     "Você costumava me trazer {item}.",
     "Fico pensando em {item}, por algum motivo.",

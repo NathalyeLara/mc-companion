@@ -1,5 +1,5 @@
 {
-  "comment": "Entering a village. Local, and the AI is suppressed for it — every other structure still goes to the model.",
+  "comment": "Entering a village. Local, and the AI is suppressed for it — every other structure goes to the model with the AI on, and to structure_first/structure_return with it off.",
   "lines": [
     "Are they still here?",
     "I don't like them near you.",

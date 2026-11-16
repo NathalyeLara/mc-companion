@@ -1,17 +1,17 @@
 {
-  "comment": "Entrando numa estrutura pela primeira vez, com a IA desligada. Vilas nunca chegam aqui — elas têm o pool delas. {name} é o nome da estrutura já em português (\"Templo da Selva\", \"Cidade Antiga\").",
+  "comment": "Entrando numa estrutura pela primeira vez, com a IA desligada. Vilas nunca chegam aqui — elas têm o pool delas. {name} é o nome da estrutura já em português (\"Templo da Selva\", \"Cidade Antiga\"). O nome pode ser feminino ou plural (\"Cidade Antiga\", \"Ruínas Oceânicas\"), então nenhuma linha põe artigo, \"um\" ou \"num\" na frente dele.",
   "lines": [
     "{name}. Alguém construiu isso e foi embora. Encantador.",
-    "Então aquilo é um {name}. De perto, é pior.",
+    "Então isso é {name}. De perto, é pior.",
     "{name}. Primeira vez. Ande com cuidado.",
-    "Eu nunca pisei num {name}. Agora pisei.",
+    "Nunca tinha pisado em {name}. Agora pisei.",
     "{name}. Seja lá o que tem lá dentro, estava aqui antes de nós.",
-    "Um {name}. Você sabe o que está fazendo? Não responda.",
+    "{name}. Você sabe o que está fazendo? Não responda.",
     "{name}. Gostaria que ficasse registrado que eu entrei mesmo assim.",
     "Novo: {name}. Velho: tudo o que tem dentro.",
     "{name}. Não toque em nada até eu olhar.",
-    "Lá está. Um {name}, em carne e osso. Pedra. Tanto faz.",
+    "Lá está: {name}, em carne e osso. Pedra. Tanto faz.",
     "{name}. Isso aqui é tesouro ou túmulo. Frequentemente os dois.",
-    "Primeiro {name} da nossa amizade. Que não seja o último."
+    "{name}, pela primeira vez na nossa amizade. Que não seja a última."
   ]
 }
