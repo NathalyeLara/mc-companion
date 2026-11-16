@@ -446,9 +446,21 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         super(type, level);
     }
 
+    /**
+     * Vida e couraca do Jester. 500 de vida e a mesma do Warden, o mob com mais vida do jogo; a
+     * armadura fica perto de um peitoral + calca de ferro (6 + 5 = 11), e a toughness — que o ferro
+     * nao tem; e a de duas pecas de diamante — segura um pouco os golpes pesados, que furam armadura
+     * comum.
+     */
+    private static final double MAX_HEALTH = 500.0D;
+    private static final double ARMOR = 10.0D;
+    private static final double ARMOR_TOUGHNESS = 4.0D;
+
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 40.0D)
+                .add(Attributes.MAX_HEALTH, MAX_HEALTH)
+                .add(Attributes.ARMOR, ARMOR)
+                .add(Attributes.ARMOR_TOUGHNESS, ARMOR_TOUGHNESS)
                 .add(Attributes.MOVEMENT_SPEED, 0.25D)
                 .add(Attributes.FOLLOW_RANGE, 32.0D);
     }
@@ -1187,6 +1199,18 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        // O NBT guarda o valor base dos atributos, entao um Jester salvo antes do buff voltaria com
+        // a vida antiga e sem armadura. Nada no mod mexe nesses valores base em jogo, entao reaplicar
+        // as constantes aqui e seguro e atualiza os Jesters que ja existem no mundo. A vida atual e
+        // escalada junto, na mesma proporcao: quem estava cheio continua cheio, e quem estava ferido
+        // nao precisa de minutos de regeneracao so para voltar a proporcao em que estava.
+        float savedMaxHealth = this.getMaxHealth();
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(MAX_HEALTH);
+        if (savedMaxHealth > 0.0F && savedMaxHealth != this.getMaxHealth()) {
+            this.setHealth(this.getHealth() * this.getMaxHealth() / savedMaxHealth);
+        }
+        this.getAttribute(Attributes.ARMOR).setBaseValue(ARMOR);
+        this.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(ARMOR_TOUGHNESS);
         setOwner(tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null);
         this.mood.load(tag.getCompound(TAG_MOOD));
         // A world saved before hunger existed has no Satiety tag, and loads back full.

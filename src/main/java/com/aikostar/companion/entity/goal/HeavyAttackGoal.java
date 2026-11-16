@@ -3,8 +3,12 @@ package com.aikostar.companion.entity.goal;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.aikostar.companion.entity.HitKill;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.monster.Creeper;
 
 import java.util.EnumSet;
 
@@ -40,13 +44,22 @@ public class HeavyAttackGoal extends Goal {
      * o alvo tem mais de um segundo de animacao para se mexer depois que o golpe comecou.
      */
     private static final double STRIKE_RANGE = 1.6D;
-    private static final double REACH = 2.5D;
+    private static final double REACH = 4.0D;
+
+    /**
+     * Multiplicador de velocidade enquanto ele vai ate o alvo. Acima do passo de seguir o dono: indo
+     * brigar ele corre, senao um mob que se afasta andando nunca e alcancado.
+     */
+    private static final double ENGAGE_SPEED = 1.45D;
 
     /** Ticks entre dois recalculos de rota, para um alvo que corre continuar alcancavel. */
     private static final int REPATH_INTERVAL = 10;
 
     /** Descanso entre dois golpes, contado a partir do fim da animacao e nao do dano. */
     private static final int COOLDOWN_TICKS = 8;
+
+    /** Nivel da lentidao que prende o alvo na subida do martelo: 7 niveis tiram 105%, ou seja, tudo. */
+    private static final int PIN_AMPLIFIER = 6;
 
     private final CompanionEntity companion;
 
@@ -90,6 +103,31 @@ public class HeavyAttackGoal extends Goal {
     @Override
     public void start() {
         this.repathCooldown = 0;
+        this.provoke();
+    }
+
+    /**
+     * Faz o alvo largar quem ele estava perseguindo e vir para cima do Jester.
+     *
+     * <p>Sem isto um monstro que estava atras do dono continua andando atras do dono enquanto o
+     * martelo sobe, e sai do alcance antes de o golpe descer. Provocado, ele vem de encontro — a
+     * briga acontece no meio do caminho e o golpe pega.
+     *
+     * <p>Pelos dois caminhos do vanilla: o {@code setLastHurtByMob} acorda o {@code HurtByTargetGoal}
+     * do mob, que segura o alvo sozinho dali em diante (e chama os parceiros, no caso dos zumbis); o
+     * {@code setTarget} cobre quem nao tem esse goal. Repetido a cada recalculo de rota, porque o goal
+     * de mirar no jogador pode roubar o alvo de volta.
+     */
+    private void provoke() {
+        // Creeper nao: provocado ele vem ate o Jester para explodir, e chega ja inchando.
+        if (this.target instanceof Creeper) {
+            return;
+        }
+        if (!(this.target instanceof Mob mob) || mob.getTarget() == this.companion) {
+            return;
+        }
+        mob.setLastHurtByMob(this.companion);
+        mob.setTarget(this.companion);
     }
 
     @Override
@@ -133,7 +171,8 @@ public class HeavyAttackGoal extends Goal {
             return;
         }
         this.repathCooldown = this.adjustedTickDelay(REPATH_INTERVAL);
-        this.companion.getNavigation().moveTo(this.target, 1.0D);
+        this.provoke();
+        this.companion.getNavigation().moveTo(this.target, ENGAGE_SPEED);
     }
 
     /** Toca a animacao e marca a hora do dano. */
@@ -141,10 +180,30 @@ public class HeavyAttackGoal extends Goal {
         this.hitCountdown = CompanionEntity.heavySwingHitTicks();
         this.faceTarget();
         this.companion.playHeavySwing();
+        this.pinTarget();
+    }
+
+    /**
+     * Prende o alvo no lugar enquanto o martelo sobe.
+     *
+     * <p>O dano so sai no meio da animacao, e nesse tempo um mob rapido — a aranha principalmente —
+     * saia do alcance e o golpe acertava o ar. Uma lentidao forte (sem particulas) pelo tempo exato
+     * da subida segura o alvo ali; ele volta a andar assim que o martelo desce.
+     */
+    private void pinTarget() {
+        this.target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
+                this.hitCountdown + 2, PIN_AMPLIFIER, false, false));
+        this.target.setDeltaMovement(0.0D, this.target.getDeltaMovement().y, 0.0D);
     }
 
     /** Corre a contagem do golpe e resolve o dano quando ela zera. */
     private void tickAttack() {
+        // O pavio de um creeper nao corre enquanto o martelo sobe: senao ele explodia antes do golpe
+        // que o derruba, porque a subida e quase tao longa quanto o pavio inteiro.
+        if (this.target instanceof Creeper creeper) {
+            creeper.setSwellDir(-1);
+        }
+
         this.hitCountdown--;
         if (this.hitCountdown > 0) {
             return;
