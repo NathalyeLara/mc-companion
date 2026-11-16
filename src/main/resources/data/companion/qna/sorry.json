@@ -1,5 +1,5 @@
 {
-  "comment": "Sorry - a corrente perde a paciencia com o excesso de desculpas e termina emocional no bond alto.",
+  "comment": "Sorry - the chain loses patience with the excess apologies; the forgiving, emotional ending (chain_high_bond) only plays at high bond.",
   "tiers": {
     "low": [
       "Fine.",
@@ -32,11 +32,11 @@
     "You really like saying sorry.",
     "Stop worrying. We’re fine.",
     "If you apologize one more time, I’m going to start charging you.",
-    "You’re forgiven. Completely.",
-    "You’re going to apologize yourself into another apology.",
-    "Enough. Come here."
+    "You’re going to apologize yourself into another apology."
   ],
   "chain_high_bond": [
+    "You’re forgiven. Completely.",
+    "Enough. Come here.",
     "You don’t have to keep proving that you’re sorry. I believe you."
   ]
 }

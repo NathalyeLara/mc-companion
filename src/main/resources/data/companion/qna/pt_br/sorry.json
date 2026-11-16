@@ -1,5 +1,5 @@
 {
-  "comment": "Sorry - a corrente perde a paciencia com o excesso de desculpas e termina emocional no bond alto.",
+  "comment": "Sorry - a corrente perde a paciencia com o excesso de desculpas; o fecho carinhoso (chain_high_bond) so toca no bond alto.",
   "tiers": {
     "low": [
       "Tudo bem.",
@@ -32,11 +32,11 @@
     "Você gosta mesmo de pedir desculpa.",
     "Pare de se preocupar. Estamos bem.",
     "Se você se desculpar mais uma vez, eu vou começar a cobrar.",
-    "Você está perdoado. Completamente.",
-    "Você vai se desculpar até precisar de outra desculpa.",
-    "Chega. Venha cá."
+    "Você vai se desculpar até precisar de outra desculpa."
   ],
   "chain_high_bond": [
+    "Você está perdoado. Completamente.",
+    "Chega. Venha cá.",
     "Você não precisa ficar provando que sente muito. Eu acredito em você."
   ]
 }

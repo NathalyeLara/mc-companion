@@ -19,8 +19,14 @@ package com.aikostar.companion.qna;
  * purpose — {@link #DEFEND_MODE} being the one that also carries something that is not a state.
  */
 public enum QnaEffect {
-    /** No behaviour: the question only speaks. Fifteen of the nineteen. */
+    /** No behaviour: the question only speaks. Fourteen of the nineteen. */
     NONE,
+    /**
+     * {@code do_something_cool} — the five-second performance, from {@link
+     * com.aikostar.companion.bond.BondTier#MID} up and on the first ask only. The {@code low}
+     * answers are refusals, and the chain is the Jester declining an encore.
+     */
+    PERFORM,
     /** {@code come_to_me} — walk to the owner, standing up first if he was sitting. */
     COME,
     /**

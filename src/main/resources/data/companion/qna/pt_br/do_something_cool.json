@@ -1,4 +1,5 @@
 {
+  "comment": "Do mid para cima a primeira resposta toca a animacao de performance, entao esses tiers a anunciam; o low e recusa e nao faz nada.",
   "tiers": {
     "low": [
       "Não.",
@@ -16,7 +17,7 @@
       "Finalmente, alguém aprecia os meus talentos.",
       "Olhe bem. Só tem uma apresentação.",
       "Você pediu algo impressionante. Não pisque.",
-      "Eu poderia. Mas aí você ia querer de novo."
+      "Certo. Mas depois não peça bis."
     ],
     "max": [
       "Por você? Sempre.",

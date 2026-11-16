@@ -29,7 +29,7 @@ public enum QnaQuestion {
     COME_TO_ME("come_to_me", QnaEffect.COME, BondTier.MID),
     GOOD_BOY("good_boy"),
     SORRY("sorry"),
-    DO_SOMETHING_COOL("do_something_cool"),
+    DO_SOMETHING_COOL("do_something_cool", QnaEffect.PERFORM, BondTier.LOW),
     ARE_YOU_HUNGRY("are_you_hungry"),
     SAVE_ME("save_me", QnaEffect.DEFEND_MODE, BondTier.MID),
     IM_SCARED("im_scared"),
@@ -98,7 +98,7 @@ public enum QnaQuestion {
     /**
      * Behaviour this question triggers on top of the line, applied by {@link QnaEffects#apply}.
      *
-     * <p>{@link QnaEffect#NONE} for fifteen of the nineteen: most questions only speak.
+     * <p>{@link QnaEffect#NONE} for fourteen of the nineteen: most questions only speak.
      */
     public QnaEffect getEffect() {
         return this.effect;

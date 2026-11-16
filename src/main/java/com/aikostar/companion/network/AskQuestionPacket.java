@@ -103,7 +103,7 @@ public class AskQuestionPacket {
 
             // Depois da fala, e nao no lugar dela: mesmo ponto de engate do comando de debug. Sem
             // isto o botao da tela — que e o caminho real do jogador — responde e nao faz nada.
-            QnaEffects.apply(companion, player, question.getEffect());
+            QnaEffects.apply(companion, player, question.getEffect(), response, BondTier.of(bond));
         });
         ctx.setPacketHandled(true);
     }

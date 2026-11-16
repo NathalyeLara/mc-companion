@@ -1,28 +1,29 @@
 {
+  "comment": "Only spoken while he is full: hungry or starving, the answer comes out of speech/hungry or speech/starving instead, so it never contradicts the hunger bar. The bond decides how he says no.",
   "tiers": {
     "low": [
-      "Maybe.",
-      "A little.",
-      "Why?",
-      "Do you have food?"
+      "No.",
+      "Not now.",
+      "No. Why?",
+      "I’m fine. Keep it."
     ],
     "mid": [
-      "A little.",
-      "Actually... yes.",
-      "Maybe. Do you have something good?",
-      "You remembered to ask. How thoughtful."
+      "Not really. But thanks for asking.",
+      "Not right now.",
+      "I’m fine. You remembered to ask, how thoughtful.",
+      "Not yet. I’ll tell you when I am."
     ],
     "high": [
-      "Always.",
-      "A little. You wouldn’t happen to have something good, would you?",
       "No. But I could become hungry.",
-      "Why? Are you offering?"
+      "Not now. Why? Are you offering?",
+      "I’m full. Ask me again later.",
+      "No. But save something good for me."
     ],
     "max": [
-      "A little. Will you stay with me while I eat?",
       "Not really. I just like when you ask.",
-      "Maybe... but I’d rather share something with you.",
-      "I’m fine. You worry about me too much."
+      "I’m fine. You worry about me too much.",
+      "Not now... but I’d share something with you.",
+      "I’m full. But I’ll stay with you while you eat."
     ]
   }
 }

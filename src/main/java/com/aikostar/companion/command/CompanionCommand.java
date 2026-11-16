@@ -331,7 +331,8 @@ public class CompanionCommand {
 
         // Depois da fala, e nao no lugar dela: o efeito acompanha a resposta, e vale em qualquer
         // ponto da corrente. Este e o mesmo ponto de engate que a tela vai usar.
-        boolean changed = QnaEffects.apply(companion, player, question.getEffect());
+        boolean changed = QnaEffects.apply(companion, player, question.getEffect(), response,
+                BondTier.of(bond));
         if (question.getEffect() != QnaEffect.NONE) {
             String outcome = changed ? "applied" : "already in that state";
             context.getSource().sendSuccess(
@@ -341,7 +342,7 @@ public class CompanionCommand {
 
         // Sem o "no bond" a leitura mentiria nas tres ordens, que respondem pelo tier e nao pagam.
         String gain = response.givesBond() ? " (+" + QnaResponse.QUESTION_GAIN + " bond)" : " (no bond)";
-        String source = index == 0
+        String source = response.first()
                 ? "tier " + BondTier.of(bond).name() + gain
                 : "chain index " + index;
         context.getSource().sendSuccess(
@@ -622,7 +623,7 @@ public class CompanionCommand {
     /**
      * Toca a performance uma vez. Nao alterna: cada execucao redispara do inicio.
      *
-     * <p>Por enquanto e o unico jeito de ve-la — nada no comportamento do Jester a dispara ainda.
+     * <p>Fora daqui ela sai pelo "Faz algo legal" do Q&amp;A, do bond MID para cima.
      */
     private static int debugPerformance(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
         ServerPlayer player;

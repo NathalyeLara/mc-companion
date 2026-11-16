@@ -1,4 +1,5 @@
 {
+  "comment": "Nada no jogo mostra o rosto dele, entao ate no max ele chega perto e ainda adia.",
   "tiers": {
     "low": [
       "Não.",
@@ -19,10 +20,10 @@
       "Talvez um dia. Se você me der um motivo bom o bastante."
     ],
     "max": [
-      "...Sim.",
-      "Acho que você merece isso.",
-      "Se for você... acho que eu não tenho mais medo.",
-      "Chegue mais perto. Eu confio em você."
+      "...Ainda não. Mas um dia, sim. Prometo.",
+      "Acho que você merece isso. Só... não hoje.",
+      "Se for você... acho que um dia eu não vou mais ter medo.",
+      "Chegue mais perto. ...Não, ainda não. Mas quase."
     ]
   }
 }

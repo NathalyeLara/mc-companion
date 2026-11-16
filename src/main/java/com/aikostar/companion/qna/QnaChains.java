@@ -35,8 +35,8 @@ public final class QnaChains {
      * Five minutes in ticks: silence this long on one question puts its index back to 0.
      *
      * <p>It is also the whole anti-farm story for the {@code +1} bond a question pays at index 0.
-     * The nineteen questions can yield at most 19 bond per five minutes, and that ceiling falls out
-     * of this constant for free — no separate global counter exists, or needs to.
+     * The sixteen questions that pay at all (the three orders do not) can yield at most 16 bond per
+     * five minutes, and that ceiling falls out of this constant for free — no separate global counter exists, or needs to.
      */
     public static final long RESET_TICKS = 5L * 60L * 20L;
 
@@ -93,6 +93,20 @@ public final class QnaChains {
      */
     public static void reset(ServerPlayer player) {
         CHAINS.remove(player.getUUID());
+    }
+
+    /**
+     * Puts one question back to index 0, so the next ask answers out of the tier again.
+     *
+     * <p>For the orders whose chain describes a state — <i>"Still sitting."</i>, <i>"I'm already
+     * here."</i> — once that state no longer holds: an order that has to be carried out again is a
+     * new order, not insistence. See {@link QnaEffects#isInForce}.
+     */
+    public static void restart(ServerPlayer player, QnaQuestion question) {
+        Map<QnaQuestion, Chain> chains = CHAINS.get(player.getUUID());
+        if (chains != null) {
+            chains.remove(question);
+        }
     }
 
     /**

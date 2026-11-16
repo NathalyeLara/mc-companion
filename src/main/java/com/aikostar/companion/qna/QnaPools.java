@@ -271,7 +271,8 @@ public final class QnaPools extends SimpleJsonResourceReloadListener {
             }
         }
 
-        return new QnaEntry(Map.copyOf(tiers), array(object, "chain"), array(object, "chain_high_bond"));
+        return new QnaEntry(Map.copyOf(tiers), array(object, "chain"), array(object, "chain_high_bond"),
+                array(object, "chain_max_bond"));
     }
 
     /** The lines of an optional top-level array, or nothing when the key is absent. */

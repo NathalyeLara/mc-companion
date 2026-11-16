@@ -1,4 +1,5 @@
 {
+  "comment": "From mid up the first answer plays the performance animation, so those tiers announce it; low is a refusal and does nothing.",
   "tiers": {
     "low": [
       "No.",
@@ -16,7 +17,7 @@
       "Finally, some appreciation for my talents.",
       "Watch closely. You only get one performance.",
       "You asked for something cool. Don’t blink.",
-      "I could. But then you’d expect me to do it again."
+      "Fine. But don’t ask for an encore."
     ],
     "max": [
       "For you? Always.",

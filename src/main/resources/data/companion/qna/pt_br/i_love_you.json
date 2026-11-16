@@ -1,5 +1,5 @@
 {
-  "comment": "A corrente mais longa: quatro estagios do Jester ficando sem graca ate entregar o jogo.",
+  "comment": "A corrente mais longa: o Jester ficando sem graca ate entregar o jogo. As oito primeiras falas tocam em qualquer bond; a confissao (chain_max_bond) so no MAX, o unico tier em que romance e permitido.",
   "tiers": {
     "low": [
       "Você mal me conhece.",
@@ -34,7 +34,9 @@
     "Você está fazendo isso de propósito.",
     "Pare de olhar para mim assim.",
     "Não vou responder de novo.",
-    "Você está gostando demais disso.",
+    "Você está gostando demais disso."
+  ],
+  "chain_max_bond": [
     "Eu já disse que também te amo!",
     "Por que você fica me fazendo dizer isso?!",
     "Você é impossível...",

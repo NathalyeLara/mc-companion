@@ -1,5 +1,5 @@
 {
-  "comment": "A corrente mais longa: quatro estagios do Jester ficando flustered ate entregar o jogo.",
+  "comment": "The longest chain: the Jester getting flustered until he gives the game away. The first eight lines play at any bond; the confession (chain_max_bond) only at MAX, the one tier where romance is allowed.",
   "tiers": {
     "low": [
       "You barely know me.",
@@ -34,7 +34,9 @@
     "You’re doing that on purpose.",
     "Stop looking at me like that.",
     "I’m not answering again.",
-    "You’re enjoying this far too much.",
+    "You’re enjoying this far too much."
+  ],
+  "chain_max_bond": [
     "I said I love you too!",
     "Why do you keep making me say it?!",
     "You’re impossible...",

@@ -1,4 +1,5 @@
 {
+  "comment": "Nothing in the game shows his face, so even at max he comes close and still puts it off.",
   "tiers": {
     "low": [
       "No.",
@@ -19,10 +20,10 @@
       "Maybe someday. If you give me a good enough reason."
     ],
     "max": [
-      "...Yes.",
-      "I think you’ve earned that.",
-      "If it’s you... I don’t think I’m afraid anymore.",
-      "Come closer. I trust you."
+      "...Not yet. But someday, yes. I promise.",
+      "I think you’ve earned that. Just... not today.",
+      "If it’s you... I think someday I won’t be afraid anymore.",
+      "Come closer. ...No, not yet. But almost."
     ]
   }
 }
