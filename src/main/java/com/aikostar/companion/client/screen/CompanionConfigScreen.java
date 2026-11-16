@@ -416,7 +416,7 @@ public class CompanionConfigScreen extends Screen {
         // stale copy of a field it does not show is how a setting silently reverts.
         CompanionSettings previous = SettingsFile.load();
         CompanionSettings settings = new CompanionSettings(this.language, !this.withoutAi,
-                previous.welcomeSeen());
+                previous.welcomeSeen(), previous.personality());
         if (!SettingsFile.save(settings)) {
             this.testStatus = Component.translatable("gui.companion.config.save.failed_settings");
             this.testStatusColor = BAD_COLOR;

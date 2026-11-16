@@ -16,6 +16,8 @@ import com.aikostar.companion.memory.MemoryTriggers;
 import com.aikostar.companion.memory.MemoryType;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
+import com.aikostar.companion.personality.Personality;
+import com.aikostar.companion.personality.PersonalityStore;
 import com.aikostar.companion.preference.PreferenceLog;
 import com.aikostar.companion.qna.QnaChains;
 import com.aikostar.companion.qna.QnaEffect;
@@ -52,6 +54,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -137,6 +140,13 @@ public class CompanionCommand {
                         .then(Commands.literal("add")
                                 .then(Commands.argument("value", IntegerArgumentType.integer())
                                         .executes(CompanionCommand::addBond))))
+                .then(Commands.literal("personality")
+                        .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(CompanionCommand::personality)
+                                .then(Commands.argument("type", StringArgumentType.word())
+                                        .suggests(PERSONALITIES)
+                                        .executes(CompanionCommand::setPersonality))))
                 .then(Commands.literal("qna")
                         .requires(source -> source.hasPermission(OP_PERMISSION_LEVEL))
                         .then(Commands.literal("reset")
@@ -250,6 +260,44 @@ public class CompanionCommand {
         }
         return builder.buildFuture();
     };
+
+    /** Tab-completion for the type argument of `/companion personality`. */
+    private static final SuggestionProvider<CommandSourceStack> PERSONALITIES = (context, builder) -> {
+        for (Personality personality : Personality.values()) {
+            builder.suggest(personality.id());
+        }
+        return builder.buildFuture();
+    };
+
+    /** `/companion personality <player>`: the personality of that player's Jester. */
+    private static int personality(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        Personality personality = PersonalityStore.get(target.serverLevel(), target.getUUID());
+        context.getSource().sendSuccess(() -> Component.translatable(
+                "command.companion.personality.current", target.getDisplayName(),
+                Component.translatable(personality.nameKey()), personality.id()), false);
+        return 1;
+    }
+
+    /** `/companion personality <player> <type>`: changes the personality of that player's Jester. */
+    private static int setPersonality(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        String type = StringArgumentType.getString(context, "type");
+        Personality personality = Personality.parse(type);
+        if (personality == null) {
+            context.getSource().sendFailure(Component.translatable(
+                    "command.companion.personality.unknown", type));
+            return 0;
+        }
+
+        PersonalityStore.set(target.serverLevel(), target.getUUID(), personality);
+        context.getSource().sendSuccess(() -> Component.translatable(
+                "command.companion.personality.set", target.getDisplayName(),
+                Component.translatable(personality.nameKey()), personality.id()), true);
+        return 1;
+    }
 
     /** Tab-completion for the memory type argument of `/companion remember`. */
     private static final SuggestionProvider<CommandSourceStack> MEMORY_TYPES = (context, builder) -> {
@@ -454,7 +502,8 @@ public class CompanionCommand {
         String message = StringArgumentType.getString(context, "message");
         // The owner's language off the store, exactly like a real trigger: a debug call that picked
         // its language any other way would be testing a prompt the mod never actually sends.
-        String prompt = MoodPrompt.buildSpeech(companion.getMood(), BodyPrompt.build(companion),
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), companion.getPersonality(),
+                Bond.tier(player), BodyPrompt.build(companion),
                 world, CredentialStore.get(player.getUUID()).speechLanguage());
         LOGGER.debug("Companion debug say prompt:\n{}", prompt);
 
@@ -1297,7 +1346,8 @@ public class CompanionCommand {
 
         CommandSourceStack source = context.getSource();
         source.sendSuccess(() -> Component.literal("--- System prompt ---").withStyle(ChatFormatting.GOLD), false);
-        String prompt = MoodPrompt.buildSpeech(companion.getMood(), BodyPrompt.build(companion),
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), companion.getPersonality(),
+                Bond.tier(player), BodyPrompt.build(companion),
                 world, CredentialStore.get(player.getUUID()).speechLanguage());
         for (String line : prompt.split("\n")) {
             source.sendSuccess(() -> Component.literal(line.isEmpty() ? " " : line)

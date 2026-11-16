@@ -1,10 +1,12 @@
 package com.aikostar.companion.ai;
 
 import com.aikostar.companion.Config;
+import com.aikostar.companion.bond.BondTier;
 import com.aikostar.companion.credentials.CompanionCredentials;
 import com.aikostar.companion.credentials.CredentialStore;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
+import com.aikostar.companion.personality.Personality;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -76,12 +78,15 @@ public final class OpenRouterClient {
      *
      * @param mood     the companion's current mood, injected into the system prompt so the model
      *                 can match its tone to how the companion actually feels
+     * @param personality the owner's personality for this Jester
+     * @param bond        the owner's bond tier, null with the owner offline
      * @param language the English name of the language to speak in, from {@link SpeechLanguage}
      * @param ownerId  whose key pays for the call, per {@link #resolve}
      */
     public static CompletableFuture<CompanionReply> chat(String playerMessage, MoodState mood,
+                                                         Personality personality, BondTier bond,
                                                          String language, UUID ownerId) {
-        return request(MoodPrompt.build(mood, language), playerMessage, ownerId)
+        return request(MoodPrompt.build(mood, personality, bond, language), playerMessage, ownerId)
                 .thenApply(OpenRouterClient::parseReply)
                 .exceptionally(error -> CompanionReply.speechOnly("(" + reason(error) + ")"));
     }

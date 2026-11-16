@@ -2,6 +2,7 @@ package com.aikostar.companion.client.config;
 
 import com.aikostar.companion.client.ModLanguage;
 import com.aikostar.companion.credentials.CompanionSettings;
+import com.aikostar.companion.personality.Personality;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
@@ -29,6 +30,7 @@ public final class SettingsFile {
     private static final String LANGUAGE_FIELD = "language";
     private static final String AI_ENABLED_FIELD = "aiEnabled";
     private static final String WELCOME_SEEN_FIELD = "welcomeSeen";
+    private static final String PERSONALITY_FIELD = "personality";
 
     /** Read once, then held: the file changes only when something writes it. */
     private static CompanionSettings cached;
@@ -62,6 +64,7 @@ public final class SettingsFile {
         json.addProperty(LANGUAGE_FIELD, settings.language());
         json.addProperty(AI_ENABLED_FIELD, settings.aiEnabled());
         json.addProperty(WELCOME_SEEN_FIELD, settings.welcomeSeen());
+        json.addProperty(PERSONALITY_FIELD, settings.personality());
 
         Path file = path();
         try {
@@ -100,11 +103,25 @@ public final class SettingsFile {
             return new CompanionSettings(
                     string(json, LANGUAGE_FIELD, CompanionSettings.DEFAULT_LANGUAGE),
                     bool(json, AI_ENABLED_FIELD, true),
-                    bool(json, WELCOME_SEEN_FIELD, false));
+                    bool(json, WELCOME_SEEN_FIELD, false),
+                    personality(json, file));
         } catch (RuntimeException e) {
             LOGGER.warn("{} is not valid JSON, ignoring it", file);
             return CompanionSettings.DEFAULT;
         }
+    }
+
+    /**
+     * The personality field, as an id that exists. A missing field is simply the default; one that
+     * names no personality is the default too, but with a warning, since someone typed it.
+     */
+    private static String personality(JsonObject json, Path file) {
+        String id = string(json, PERSONALITY_FIELD, Personality.DEFAULT.id());
+        if (Personality.parse(id) == null) {
+            LOGGER.warn("Unknown personality '{}' in {}, using '{}'", id, file, Personality.DEFAULT.id());
+            return Personality.DEFAULT.id();
+        }
+        return id;
     }
 
     /** A string field, or {@code fallback} when it is missing or is not a plain value. */

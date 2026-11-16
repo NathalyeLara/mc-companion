@@ -2,6 +2,8 @@ package com.aikostar.companion.entity;
 
 import com.aikostar.companion.Companion;
 import com.aikostar.companion.bind.JesterBind;
+import com.aikostar.companion.credentials.CredentialStore;
+import com.aikostar.companion.personality.PersonalityStore;
 import com.aikostar.companion.registry.ModEntities;
 import com.aikostar.companion.registry.ModItems;
 import com.aikostar.companion.registry.ModSounds;
@@ -389,6 +391,11 @@ public final class SummonScene {
         // E calado, pelo mesmo motivo: a cena e dona da voz dele ate o sininho trocar de maos.
         companion.getEventLog().holdSilence(QUIET_TICKS);
         scene.jester = companion.getUUID();
+
+        // A preferencia do menu vira a personalidade deste Jester aqui, no nascimento, e nunca mais:
+        // a sessao so e lida agora, entao mudar a config depois nao mexe nele.
+        PersonalityStore.stampIfAbsent(level, owner.getUUID(),
+                CredentialStore.get(owner.getUUID()).personality());
 
         JesterBind.bind(owner);
         // No mesmo tick do vinculo, e nao no fim: a divida tem de existir desde o primeiro instante

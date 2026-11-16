@@ -23,6 +23,8 @@ import com.aikostar.companion.memory.MemoryLog;
 import com.aikostar.companion.memory.MemoryTriggers;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
+import com.aikostar.companion.personality.Personality;
+import com.aikostar.companion.personality.PersonalityStore;
 import com.aikostar.companion.preference.PreferenceLog;
 import com.aikostar.companion.registry.ModItems;
 import com.aikostar.companion.registry.ModParticles;
@@ -590,6 +592,18 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return CredentialStore.get(this.ownerUUID).language();
     }
 
+    /**
+     * The personality of this Jester, which belongs to its owner and lives in
+     * {@link PersonalityStore} — not in the entity's NBT, so a Jester that dies and comes back
+     * keeps it. {@link Personality#DEFAULT} on the client and for an ownerless Jester.
+     */
+    public Personality getPersonality() {
+        if (this.level() instanceof ServerLevel level) {
+            return PersonalityStore.get(level, this.ownerUUID);
+        }
+        return Personality.DEFAULT;
+    }
+
     /** Binds this companion to a player. Pass null to unbind it. */
     public void setOwner(UUID ownerUUID) {
         this.ownerUUID = ownerUUID;
@@ -1150,8 +1164,22 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
                 GIFT_PARTICLE_COUNT, 0.3D, 0.3D, 0.3D, 0.0D);
     }
 
+    /**
+     * Ticks de imunidade depois de uma pancada que pegou. Bem acima dos 10 efetivos do vanilla: uma
+     * aranha ou um bando de zumbis mordendo em sequencia nao derrete o Jester no meio de um golpe.
+     */
+    private static final int HURT_IMMUNITY_TICKS = 30;
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        // Janela de imunidade: o que chega logo depois de uma pancada e ignorado por inteiro — sem
+        // dano, sem som e sem knockback. O /kill e o void passam, como passam pelos i-frames vanilla.
+        if (!this.level().isClientSide
+                && this.tickCount - this.lastHurtTick < HURT_IMMUNITY_TICKS
+                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
+
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide) {
             this.lastHurtTick = this.tickCount;
@@ -1245,6 +1273,12 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.getAttribute(Attributes.ARMOR).setBaseValue(ARMOR);
         this.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(ARMOR_TOUGHNESS);
         setOwner(tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null);
+        // A Jester saved before personalities existed is a Sassy one; writing that down for its
+        // owner is what lets the world-edit screen find and change it later.
+        if (this.ownerUUID != null && this.level() instanceof ServerLevel level
+                && !PersonalityStore.has(level, this.ownerUUID)) {
+            PersonalityStore.set(level, this.ownerUUID, Personality.SASSY);
+        }
         this.mood.load(tag.getCompound(TAG_MOOD));
         // A world saved before hunger existed has no Satiety tag, and loads back full.
         this.satiety.load(tag.getCompound(TAG_SATIETY));
@@ -1581,6 +1615,21 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
      * parada acima; isto pega o que o moveControl ainda tivesse guardado do tick anterior, e vale
      * tambem no cliente, onde nao ha AI nenhuma para parar.
      */
+    /**
+     * Sem knockback enquanto uma acao roda.
+     *
+     * <p>O {@code customServerAiStep} zera o horizontal a cada tick mas deixa o vertical passar, entao
+     * uma pancada no meio do golpe jogava o Jester para cima e ele subia e descia reto, congelado na
+     * pose — o "flutuando no ar". Plantado durante a animacao, o golpe tambem nao sai do lugar.
+     */
+    @Override
+    public void knockback(double strength, double x, double z) {
+        if (this.isPerformingAction()) {
+            return;
+        }
+        super.knockback(strength, x, z);
+    }
+
     @Override
     public void travel(net.minecraft.world.phys.Vec3 input) {
         super.travel(isPerformingAction() ? net.minecraft.world.phys.Vec3.ZERO : input);

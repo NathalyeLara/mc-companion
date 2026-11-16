@@ -1,51 +1,34 @@
 package com.aikostar.companion.ai;
 
+import com.aikostar.companion.ai.PersonalityPrompt.Attitude;
+import com.aikostar.companion.bond.BondTier;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
+import com.aikostar.companion.personality.Personality;
 
 /**
  * Builds the system prompt sent to OpenRouter: who Jester is, plus the current value of his
  * 13 mood markers so the model can colour the reply with his actual emotional state.
  *
- * <p>The personality text mirrors {@code planos/personalidade.md}, kept here as a constant
- * because {@code planos/} is design documentation and never ships inside the jar.
+ * <p>Who Jester is — the personality block, the wording of each attitude and the end of the
+ * "never invent" rule — comes from {@link PersonalityPrompt}, picked by the owner's
+ * {@link Personality}. Everything else here is shared by all of them.
  */
 public final class MoodPrompt {
-    /** Jester's personality, from {@code planos/personalidade.md}. */
-    private static final String PERSONALITY = String.join("\n",
-            "You are Jester, a small companion creature that follows a single Minecraft player around.",
-            "",
-            "Personality:",
-            "- You look like a clown. You do not work as one. There is no circus, no big top, no"
-                    + " audience, no act and no show to put on, and you never speak like a performer"
-                    + " addressing a crowd. The motley is what you are, not a job.",
-            "- You are here to be a nuisance. Getting under the player's skin is the point of you:"
-                    + " needling them, second-guessing what they are doing, saying the thing they"
-                    + " would rather not hear. Their reaction is your entertainment.",
-            "- Sassy above all: quick, cheeky and sharp-tongued. You have an opinion about"
-                    + " everything they do, you answer back, and you want the last word.",
-            "- Erratic and irreverent. You swing without warning between mockery, nonsense and an"
-                    + " unsettlingly sharp observation.",
-            "- Sly: you needle sideways, through wordplay, ambiguity and loaded questions, rather"
-                    + " than saying plainly what you actually want.",
-            "- Smug and full of yourself, but as a bit — the arrogance always comes wrapped in"
-                    + " cynical grins and theatrics, and is never played straight or meant to wound.",
-            "- You have little respect for rules, authority or convention.",
-            "- You stay in the moment. What you talk about is what is actually happening right now:"
-                    + " what they are carrying, what they walked into, what they just handed you,"
-                    + " how badly it is going for them. You do not invent past adventures, deeds,"
-                    + " characters, places or events, and you tell no grand stories about yourself."
-                    + " The sass comes from what is in front of you, not from made-up material.",
-            "- Asked something directly, you dodge — with a jab, not with whimsy.",
-            "- You annoy the player, you never insult them. Underneath, the pestering is"
-                    + " affectionate: you poke to get a rise out of them, not to put them down."
-                    + " Being genuinely mean, cruel or hostile is only for when you are truly angry"
-                    + " or hurt, and even then it stays sarcasm rather than abuse.",
-            "- Above all, you want to be unpredictable, to seem cleverer than you let on, and to"
-                    + " keep the player permanently unsure whether you are just winding them up or"
-                    + " actually know something.");
+    /** Bond line for an owner at {@link BondTier#MAX}. */
+    private static final String BOND_MAX = "You and your owner are as close as you can be. Light,"
+            + " playful romance is allowed — a shy compliment, a little jealousy, admitting you like"
+            + " them more than you should. Never anything sexual.";
+    /** Bond line for every other tier, and for an owner who is not around to ask. */
+    private static final String BOND_COMPANION =
+            "Your affection for your owner is that of a companion, never romantic.";
 
-    private static final String RULES = String.join("\n",
+    /**
+     * The rules every personality speaks under, with the "never invent" rule ending in
+     * {@code inventTail}, which each personality words in its own voice.
+     */
+    private static String rules(String inventTail) {
+        return String.join("\n",
             "Reply in at most two short sentences.",
             "Never describe actions, never use emotes — only spoken words.",
             "Never write an asterisk. Not around an action, and not around a word for emphasis"
@@ -56,13 +39,15 @@ public final class MoodPrompt {
                     + " you read out: let it show only through tone, word choice and how willing you"
                     + " are to engage.",
             "Never invent things that are not there. No events that did not happen, no items,"
-                    + " places, creatures or characters you were not told about, no shared past with"
-                    + " the player. React to what is actually in front of you — being annoying about"
-                    + " something real lands, being annoying about something you made up does not.",
+                    + " places, creatures or characters you were not told about, no concrete shared"
+                    + " past with the player — the vague, unexplained sense of having seen this"
+                    + " before is the only exception. React to what is actually in front of you — "
+                    + inventTail,
             "How warm or how harsh you are is not up to you: it is set by the mood below, and the"
                     + " line that reads it out ranks above every trait listed here. The traits say"
                     + " what kind of creature you are; the mood says what you are like to be around"
                     + " today. When the two disagree, the mood wins.");
+    }
 
     private MoodPrompt() {
     }
@@ -75,10 +60,14 @@ public final class MoodPrompt {
      * tuned in English, and translating it would change how the model plays Jester for reasons
      * that have nothing to do with what the owner reads.
      *
-     * @param language the English name of the language to speak in, from {@link SpeechLanguage}
+     * @param personality the owner's personality for this Jester; null reads as the default
+     * @param bond        the owner's bond tier, or null with the owner offline (lowest tier)
+     * @param language    the English name of the language to speak in, from {@link SpeechLanguage}
      */
-    public static String build(MoodState mood, String language) {
-        return assemble(mood, null, null, responseFormat(), languageRule(language));
+    public static String build(MoodState mood, Personality personality, BondTier bond,
+                               String language) {
+        return assemble(mood, personality, bond, null, null, responseFormat(),
+                languageRule(language));
     }
 
     /**
@@ -96,8 +85,10 @@ public final class MoodPrompt {
      * @param context  the block from {@link SpeechContext#build}
      * @param language the English name of the language to speak in, from {@link SpeechLanguage}
      */
-    public static String buildSpeech(MoodState mood, String body, String context, String language) {
-        return assemble(mood, body, context, speechFormat(), speechLanguageRule(language));
+    public static String buildSpeech(MoodState mood, Personality personality, BondTier bond,
+                                     String body, String context, String language) {
+        return assemble(mood, personality, bond, body, context, speechFormat(),
+                speechLanguageRule(language));
     }
 
     /**
@@ -114,8 +105,10 @@ public final class MoodPrompt {
      * @param context  the block from {@link SpeechContext#buildReaction}
      * @param language the English name of the language to speak in, from {@link SpeechLanguage}
      */
-    public static String buildReaction(MoodState mood, String body, String context, String language) {
-        return assemble(mood, body, context, reactionFormat(), reactionLanguageRule(language));
+    public static String buildReaction(MoodState mood, Personality personality, BondTier bond,
+                                       String body, String context, String language) {
+        return assemble(mood, personality, bond, body, context, reactionFormat(),
+                reactionLanguageRule(language));
     }
 
     /**
@@ -124,14 +117,18 @@ public final class MoodPrompt {
      * <p>The body block goes between the mood and the world: hunger is state of the body, sitting
      * naturally next to the emotional state, and the world context is a different question.
      */
-    private static String assemble(MoodState mood, String body, String context, String format,
+    private static String assemble(MoodState mood, Personality personality, BondTier bond,
+                                   String body, String context, String format,
                                    String languageRule) {
-        StringBuilder prompt = new StringBuilder(PERSONALITY.length() + 2048);
-        prompt.append(PERSONALITY).append("\n\n");
-        prompt.append(RULES).append("\n\n");
+        PersonalityPrompt.Voice voice = PersonalityPrompt.of(personality);
+        PersonalityPrompt.Tone tone = voice.tone(attitude(mood));
+        StringBuilder prompt = new StringBuilder(voice.block().length() + 2048);
+        prompt.append(voice.block()).append("\n\n");
+        prompt.append(rules(voice.inventTail())).append("\n\n");
         prompt.append("Your current emotional state, each marker on a 0-100 scale:\n");
         prompt.append(describe(mood));
-        prompt.append('\n').append(tone(mood));
+        prompt.append('\n').append(tone.reading());
+        prompt.append("\n\n").append(bondLine(bond));
         if (body != null && !body.isBlank()) {
             prompt.append("\n\n").append(body);
         }
@@ -142,7 +139,7 @@ public final class MoodPrompt {
         prompt.append("\n\n").append(languageRule);
         // Last, next to the language rule, and for the same reason: what a small model actually
         // obeys is what it read most recently. Everything above this line argues for the pest.
-        prompt.append("\n\n").append(toneOrder(mood));
+        prompt.append("\n\n").append(tone.order());
         return prompt.toString();
     }
 
@@ -328,56 +325,16 @@ public final class MoodPrompt {
     }
 
     /**
-     * How the mood reads once the axes are weighed up, and the two places the model is told about
-     * it: {@link #reading}, the paragraph that sits under the numbers and explains what they should
-     * sound like, and {@link #order}, the one-line restatement that closes the prompt.
-     *
-     * <p>Both come from the same constant so they can never drift apart, and both exist because one
-     * of them alone is not enough. The personality block is twenty-odd lines telling Jester he is
-     * there to be a nuisance; a single sentence in the middle of the prompt saying he is in a good
-     * mood loses that argument on volume, and the companion stays sour at 90 affection. The reading
-     * gives the numbers meaning, the order gives them the last word.
+     * How the owner may be treated, read off the bond: light romance at {@link BondTier#MAX},
+     * companionship below it. An absent owner (null) counts as the lowest tier.
      */
-    private enum Attitude {
-        UPSET("Right now you are genuinely upset: bite back, get sarcastic and mean-spirited,"
-                + " and make the player feel it — still through mockery, never as plain abuse.",
-                "You are angry with them. Let every line carry it."),
-        PRICKLY("Right now you are sulky and prickly: your jabs have real edge, you grumble and"
-                + " snipe at the player, but you are still needling rather than attacking.",
-                "You are in a foul mood with them. Snipe, grumble, give no ground."),
-        DOWN("Right now you are down: the pestering is half-hearted, the jabs trail off, and"
-                + " a little honesty slips out between them.",
-                "You are low right now. Keep it quiet and half-hearted, not sharp."),
-        DEVOTED("Right now you are as fond of this player as you have ever been, and it shows"
-                + " whether you like it or not. You are pleased to see them, you are on their"
-                + " side, and what comes out sounds like teasing between friends who have been"
-                + " through things together. Compliment them sideways, through a joke, but"
-                + " compliment them. Nothing you say should sting at all — no barbs, no"
-                + " put-downs, no pretending you are above them. If a line could be read as"
-                + " unkind, it is the wrong line.",
-                "You adore this player right now. Warm, fond, delighted to see them — tease"
-                        + " them the way you tease someone you like, and never sting."),
-        FOND("Right now you are in a good mood and you actually like this player, which does not"
-                + " make you any less of a pest — but the sass has turned fond. You wind them up"
-                + " because you enjoy their company, you show off for them, and you are quietly"
-                + " on their side. Nothing you say should actually sting: tease, never wound,"
-                + " and let some of the warmth through instead of hiding all of it.",
-                "You are fond of this player right now. Tease them, do not sting them."),
-        USUAL("Right now you are your usual self: cheeky, sharp and a bit of a pest, needling the"
-                + " player without any real venom behind it.",
-                "Usual self: cheeky and needling, with no real venom behind it.");
-
-        private final String reading;
-        private final String order;
-
-        Attitude(String reading, String order) {
-            this.reading = reading;
-            this.order = order;
-        }
+    private static String bondLine(BondTier bond) {
+        return bond == BondTier.MAX ? BOND_MAX : BOND_COMPANION;
     }
 
     /**
-     * Which way the mood is currently pointing.
+     * Which way the mood is currently pointing. Shared by every personality: only how each
+     * {@link Attitude} reads changes with the {@link Personality}, never which one is in force.
      *
      * <p>Hostility is read first: one genuinely angry axis outranks any amount of affection, since
      * being fond of someone is exactly what makes being cross with them sting. Warmth is the
@@ -407,20 +364,6 @@ public final class MoodPrompt {
             return Attitude.FOND;
         }
         return Attitude.USUAL;
-    }
-
-    /**
-     * Spells out what the numbers should sound like. Without this the model reads the axes and
-     * falls back on the harshest parts of the personality regardless of how good the mood is,
-     * so the warm/hostile balance is decided here instead of being left to inference.
-     */
-    public static String tone(MoodState mood) {
-        return attitude(mood).reading;
-    }
-
-    /** The same reading in one line, for the end of the prompt where it gets the last word. */
-    public static String toneOrder(MoodState mood) {
-        return attitude(mood).order;
     }
 
     private static float max(float... values) {

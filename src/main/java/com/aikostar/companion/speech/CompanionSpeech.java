@@ -5,6 +5,7 @@ import com.aikostar.companion.ai.CompanionReply;
 import com.aikostar.companion.ai.MoodPrompt;
 import com.aikostar.companion.ai.OpenRouterClient;
 import com.aikostar.companion.ai.SpeechContext;
+import com.aikostar.companion.bond.Bond;
 import com.aikostar.companion.credentials.CredentialStore;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.mojang.logging.LogUtils;
@@ -94,7 +95,8 @@ public final class CompanionSpeech {
         }
 
         UUID ownerId = player.getUUID();
-        String prompt = MoodPrompt.buildSpeech(companion.getMood(), BodyPrompt.build(companion),
+        String prompt = MoodPrompt.buildSpeech(companion.getMood(), companion.getPersonality(),
+                Bond.tier(player), BodyPrompt.build(companion),
                 context, CredentialStore.get(ownerId).speechLanguage());
         LOGGER.debug("Companion speech prompt:\n{}", prompt);
 
@@ -141,7 +143,8 @@ public final class CompanionSpeech {
         }
 
         UUID ownerId = player.getUUID();
-        String prompt = MoodPrompt.buildReaction(companion.getMood(), BodyPrompt.build(companion),
+        String prompt = MoodPrompt.buildReaction(companion.getMood(), companion.getPersonality(),
+                Bond.tier(player), BodyPrompt.build(companion),
                 context, CredentialStore.get(ownerId).speechLanguage());
         LOGGER.debug("Companion reaction prompt:\n{}", prompt);
 

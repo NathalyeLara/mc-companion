@@ -303,7 +303,8 @@ public class CompanionWelcomeScreen extends Screen {
             return;
         }
 
-        CompanionSettings settings = new CompanionSettings(this.language, !this.withoutAi, true);
+        CompanionSettings settings = new CompanionSettings(this.language, !this.withoutAi, true,
+                SettingsFile.load().personality());
         if (!SettingsFile.save(settings)) {
             this.status = Component.translatable("gui.companion.config.save.failed_settings");
             this.statusColor = BAD_COLOR;

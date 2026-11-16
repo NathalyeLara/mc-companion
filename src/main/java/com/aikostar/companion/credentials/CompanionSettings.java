@@ -1,5 +1,7 @@
 package com.aikostar.companion.credentials;
 
+import com.aikostar.companion.personality.Personality;
+
 import java.util.Set;
 
 /**
@@ -19,8 +21,11 @@ import java.util.Set;
  * @param aiEnabled  whether the AI is on; defaults to {@code true} so a fresh install without a key
  *                   is not silently treated as "no AI" — the welcome screen decides that explicitly
  * @param welcomeSeen whether the welcome screen has already saved once
+ * @param personality the {@link Personality#id()} the player wants their next Jester born with;
+ *                    only read at the moment a mask summons one, so changing it never touches a
+ *                    Jester that already exists. Anything unknown falls back to the default
  */
-public record CompanionSettings(String language, boolean aiEnabled, boolean welcomeSeen) {
+public record CompanionSettings(String language, boolean aiEnabled, boolean welcomeSeen, String personality) {
     public static final String DEFAULT_LANGUAGE = "en_us";
 
     /**
@@ -36,11 +41,12 @@ public record CompanionSettings(String language, boolean aiEnabled, boolean welc
 
     /** Nothing configured yet: default language, AI on, welcome screen not seen. */
     public static final CompanionSettings DEFAULT =
-            new CompanionSettings(DEFAULT_LANGUAGE, true, false);
+            new CompanionSettings(DEFAULT_LANGUAGE, true, false, Personality.DEFAULT.id());
 
     public CompanionSettings {
         if (!LANGUAGES.contains(language)) {
             language = DEFAULT_LANGUAGE;
         }
+        personality = Personality.byId(personality).id();
     }
 }
