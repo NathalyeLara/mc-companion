@@ -104,6 +104,9 @@ public class Config {
     private static final ForgeConfigSpec.DoubleValue SATIETY_SADNESS_FLOOR_STARVING;
     private static final ForgeConfigSpec.DoubleValue SATIETY_HUNGRY_LINE_CHANCE;
     private static final ForgeConfigSpec.DoubleValue SATIETY_STARVING_LINE_CHANCE;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_REGEN_PER_SECOND;
+    private static final ForgeConfigSpec.DoubleValue SATIETY_REGEN_COST_PER_HEALTH;
+    private static final ForgeConfigSpec.IntValue SATIETY_REGEN_DELAY_SECONDS;
 
     private static final ForgeConfigSpec.DoubleValue PREFERENCE_GAIN_PER_MEAL;
     private static final ForgeConfigSpec.DoubleValue PREFERENCE_DECAY_PER_MINUTE;
@@ -366,6 +369,17 @@ public class Config {
         SATIETY_STARVING_LINE_CHANCE = BUILDER
                 .comment("Same, while starving")
                 .defineInRange("starvingLineChance", 0.8D, 0.0D, 1.0D);
+        SATIETY_REGEN_PER_SECOND = BUILDER
+                .comment("Health he gets back per second while full (at or above hungryThreshold). He never heals otherwise.",
+                        "0 turns regeneration off.")
+                .defineInRange("regenPerSecond", 1.0D, 0.0D, 100.0D);
+        SATIETY_REGEN_COST_PER_HEALTH = BUILDER
+                .comment("Satiety points each healed health point costs. At 0.08 healing 500 health takes 40 points:",
+                        "a full meter heals him once from near death, down to the hungry threshold.")
+                .defineInRange("regenCostPerHealth", 0.08D, 0.0D, 10.0D);
+        SATIETY_REGEN_DELAY_SECONDS = BUILDER
+                .comment("Seconds after the last hit before he starts healing, so it does not happen mid-fight")
+                .defineInRange("regenDelaySeconds", 5, 0, 600);
         BUILDER.pop();
 
         BUILDER.comment("Food preference: the weight per item that decides which food he has grown to favour.",
@@ -474,6 +488,9 @@ public class Config {
     public static float satietySadnessFloorStarving = 30.0F;
     public static float satietyHungryLineChance = 0.5F;
     public static float satietyStarvingLineChance = 0.8F;
+    public static float satietyRegenPerTick = 1.0F / TICKS_PER_SECOND;
+    public static float satietyRegenCostPerHealth = 0.08F;
+    public static int satietyRegenDelayTicks = 5 * TICKS_PER_SECOND;
 
     public static float preferenceGainPerMeal = 1.5F;
     public static float preferenceDecayPerTick = 0.056F / TICKS_PER_MINUTE;
@@ -579,6 +596,9 @@ public class Config {
         satietySadnessFloorStarving = SATIETY_SADNESS_FLOOR_STARVING.get().floatValue();
         satietyHungryLineChance = SATIETY_HUNGRY_LINE_CHANCE.get().floatValue();
         satietyStarvingLineChance = SATIETY_STARVING_LINE_CHANCE.get().floatValue();
+        satietyRegenPerTick = (float) (SATIETY_REGEN_PER_SECOND.get() / TICKS_PER_SECOND);
+        satietyRegenCostPerHealth = SATIETY_REGEN_COST_PER_HEALTH.get().floatValue();
+        satietyRegenDelayTicks = SATIETY_REGEN_DELAY_SECONDS.get() * TICKS_PER_SECOND;
 
         preferenceGainPerMeal = PREFERENCE_GAIN_PER_MEAL.get().floatValue();
         preferenceDecayPerTick = (float) (PREFERENCE_DECAY_PER_MINUTE.get() / TICKS_PER_MINUTE);

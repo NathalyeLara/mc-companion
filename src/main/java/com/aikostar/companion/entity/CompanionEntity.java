@@ -356,6 +356,13 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final MoodState mood = new MoodState();
     private final SatietyState satiety = new SatietyState();
+
+    /**
+     * {@code tickCount} of the last hit that landed, for the pause before regeneration. Not in NBT:
+     * starting below zero means a freshly loaded Jester heals straight away, and a relog cutting a
+     * five-second pause short is not worth a tag.
+     */
+    private int lastHurtTick = Integer.MIN_VALUE / 2;
     private final PreferenceLog preferences = new PreferenceLog();
     private final MemoryLog memories = new MemoryLog();
     private final MemoryTriggers memoryTriggers = new MemoryTriggers(this);
@@ -833,6 +840,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             // Hunger is his body, not the relationship: it runs whether or not the owner is around.
             // Before the mood, so the floors below are read off the stage this tick actually has.
             this.satiety.tick();
+            this.tickRegeneration();
             this.mood.tick(this.hungerFloors());
             this.syncSatiety();
             this.preferences.tick();
@@ -913,6 +921,30 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
                     MoodAxis.IRRITACAO, Config.satietyIrritationFloorStarving,
                     MoodAxis.TRISTEZA, Config.satietySadnessFloorStarving);
         };
+    }
+
+    /**
+     * Gives health back while he is full, and pays for it out of the satiety meter.
+     *
+     * <p>Full means the same {@link SatietyStage#SACIADO} that decides whether he complains about
+     * hunger, so the rule reads the same from the player's side: once he starts asking for food, he
+     * has stopped healing. The cost is what makes the two bars talk to each other — a long fight
+     * spends the meal, and the player sees the food bar drop as the health bar climbs.
+     *
+     * <p>Paused for a few seconds after every hit, so it is recovery after a fight and not a
+     * trickle that quietly cancels the fight out.
+     */
+    private void tickRegeneration() {
+        float rate = Config.satietyRegenPerTick;
+        if (rate <= 0.0F || !this.isAlive() || this.getHealth() >= this.getMaxHealth()
+                || this.satiety.stage() != SatietyStage.SACIADO
+                || this.tickCount - this.lastHurtTick < Config.satietyRegenDelayTicks) {
+            return;
+        }
+
+        float healed = Math.min(rate, this.getMaxHealth() - this.getHealth());
+        this.heal(healed);
+        this.satiety.add(-healed * Config.satietyRegenCostPerHealth);
     }
 
     /**
@@ -1122,6 +1154,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide) {
+            this.lastHurtTick = this.tickCount;
             this.memoryTriggers.onHurt(source);
             // Same blow, read twice for two different things: the memory moves the mood, the
             // speech only comments on it. Deliberately not a second Forge listener — this is
