@@ -1,0 +1,39 @@
+{
+  "tiers": {
+    "low": [
+      "De nada!",
+      "Claro.",
+      "Fico feliz de ter ajudado.",
+      "Quando quiser!"
+    ],
+    "mid": [
+      "De nada, de coração.",
+      "Fico feliz de ter feito isso por você.",
+      "Você não precisa me agradecer, mas gosto de ouvir.",
+      "Não foi nada. Sério!"
+    ],
+    "high": [
+      "De nada. Gosto de cuidar de você.",
+      "Fico feliz que você percebeu.",
+      "Eu faria de novo num piscar de olhos.",
+      "Sua felicidade importa pra mim."
+    ],
+    "max": [
+      "Sempre. Você nunca precisa me agradecer por estar aqui.",
+      "Eu faria qualquer coisa razoável pra te ajudar.",
+      "De nada. Só fico feliz de ter facilitado as coisas.",
+      "Gosto de ser alguém com quem você pode contar."
+    ]
+  },
+  "chain": [
+    "De nada! De novo!",
+    "Você não precisa ficar me agradecendo. Fico feliz de ter ajudado.",
+    "Eu ouvi, e ainda me deixa feliz.",
+    "Você é muito educado. Que fofo.",
+    "Sério, tá tudo bem. Fico feliz em ajudar.",
+    "Se eu te ajudar de novo, você me agradece ficando seguro.",
+    "De nada. Prometo que não me importo.",
+    "Pode guardar seus agradecimentos pra depois. Continuo aqui.",
+    "Gosto que você valorize as coisinhas."
+  ]
+}

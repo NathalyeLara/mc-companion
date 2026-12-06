@@ -1,0 +1,15 @@
+{
+  "comment": "Entering a village. Local, and the AI is suppressed for it — every other structure goes to the model with the AI on, and to structure_first/structure_return with it off.",
+  "lines": [
+    "Oh, a village! Let's be nice to everyone.",
+    "I wonder if the villagers are friendly.",
+    "Maybe we can help someone here.",
+    "Look at all these little homes!",
+    "I hope the villagers are having a good day.",
+    "Let's not take anything that doesn't belong to us.",
+    "It feels nice to find a place where people live.",
+    "Do you think anyone here needs help?",
+    "A village! Maybe we can rest for a moment.",
+    "I like places that feel lived in."
+  ]
+}

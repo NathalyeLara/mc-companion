@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion took badly, with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "Oh... {name}. I'm sorry, but I don't really like it.",
+    "Thank you for thinking of me. Could I have something else?",
+    "{name} isn't quite my thing, but I appreciate you.",
+    "I don't want to pretend I like {name}. You deserve honesty.",
+    "Oh dear. Maybe we can find something I'd enjoy more?",
+    "It's the thought that counts, and I know you meant well.",
+    "I'm sorry. I don't think I'll use {name}.",
+    "You were trying to make me happy. That means a lot, even if {name} isn't for me.",
+    "Could we trade {name} for something else? Please?",
+    "I hope you aren't upset. I just don't care for {name}."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "comment": "Pool generico de insistencia. Usado quando a corrente da pergunta acaba, ou quando ela nao tem corrente escrita. Trava na ultima fala.",
+  "chain": [
+    "Você faz muitas perguntas. Tudo bem; eu gosto de conversar com você.",
+    "Você é tão curioso. Acho isso uma graça.",
+    "Tem mais perguntas? Eu tenho tempo.",
+    "Gosto que você queira me conhecer.",
+    "Uma pergunta de cada vez, tá?",
+    "Pode me perguntar qualquer coisa. Bom, quase qualquer coisa.",
+    "Sabe, a gente também podia só sentar junto.",
+    "Fico feliz que você tenha interesse.",
+    "Ainda curioso?",
+    "Não me importo de conversar com você.",
+    "Espero não estar te atrasando pra nada.",
+    "A gente pode conversar o quanto você quiser.",
+    "Pode perguntar. Gosto da sua companhia.",
+    "Você é bem persistente. Isso é meio fofo.",
+    "Admiro sua curiosidade."
+  ]
+}

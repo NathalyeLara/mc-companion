@@ -1,0 +1,40 @@
+{
+  "tiers": {
+    "low": [
+      "Ah... eu tô aqui com você.",
+      "Tudo bem ter medo.",
+      "Fica perto, tá?",
+      "A gente vai tomar cuidado."
+    ],
+    "mid": [
+      "Ei, você não tá sozinho. Tô bem aqui.",
+      "Tá tudo bem. A gente pode ir devagar.",
+      "Posso ficar do seu lado.",
+      "Eu sei que é assustador. A gente vai passar por isso."
+    ],
+    "high": [
+      "Chega mais perto. Vou ficar com você.",
+      "Você tá seguro comigo. Vamos respirar.",
+      "Tudo bem me contar quando você estiver com medo.",
+      "A gente não precisa ter pressa. Eu sigo você."
+    ],
+    "max": [
+      "Tô aqui. Não vou te deixar sozinho.",
+      "Pode ficar pertinho se precisar.",
+      "Queria conseguir deixar tudo mais seguro. Mas eu fico.",
+      "Você não precisa esconder seu medo de mim. Eu me importo com você."
+    ]
+  },
+  "chain": [
+    "Eu sei, eu sei. Continuo bem aqui.",
+    "Você não tá me incomodando. Pode me contar.",
+    "Respira mais uma vez comigo, tá?",
+    "Nunca vou cansar de te tranquilizar.",
+    "Tudo bem ter medo mais de uma vez.",
+    "Fica perto. A gente enfrenta isso junto.",
+    "Eu te ouço. Você tá seguro comigo.",
+    "Você não precisa fingir que é corajoso.",
+    "Continuo aqui. Nada mudou.",
+    "A gente vai um momento de cada vez."
+  ]
+}

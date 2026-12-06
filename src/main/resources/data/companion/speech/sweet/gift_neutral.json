@@ -1,0 +1,13 @@
+{
+  "comment": "An inedible present that stirred nothing either way (weight 0), with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "Oh, {name}. Thank you for the present.",
+    "{name}! I'll find a place for it.",
+    "That's kind of you. Thank you.",
+    "I don't know what to think of {name}, but I appreciate it.",
+    "You brought me {name}. That's very thoughtful.",
+    "I'll keep {name} with me for now.",
+    "Thank you. It's nice to be remembered.",
+    "{name}! I like this little surprise from you."
+  ]
+}

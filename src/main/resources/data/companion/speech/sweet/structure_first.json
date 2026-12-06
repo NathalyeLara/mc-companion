@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a structure for the first time, with the AI off. Villages never reach here — they have their own pool. {name} is the readable structure name (\"Jungle Temple\", \"Ancient City\").",
+  "lines": [
+    "A {name}! Our first time here!",
+    "Look at this place. I wonder who built it.",
+    "{name}. Let's explore carefully, together.",
+    "I've never been inside a {name}. This is exciting!",
+    "I hope we find something wonderful in here.",
+    "A new discovery! I'm glad you're here to see it with me.",
+    "{name}! Do you think there's a story behind this place?",
+    "Let's look around before we go further.",
+    "It's a little mysterious, but we can handle it together.",
+    "Our first {name}. I'll remember this.",
+    "I wonder what secrets this {name} is keeping.",
+    "Stay close, okay? I want us to explore together."
+  ]
+}

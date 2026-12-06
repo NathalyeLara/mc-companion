@@ -1,0 +1,15 @@
+{
+  "comment": "Voltando a uma estrutura sobre a qual ele já falou, com a IA desligada. {name} é o nome legível da estrutura. O nome pode ser feminino ou plural, então nenhuma linha põe artigo, \"um\" ou \"num\" na frente dele.",
+  "lines": [
+    "{name} de novo! Eu lembro desse lugar.",
+    "Voltamos pra {name}. Talvez tenha algo que a gente deixou passar.",
+    "É bom revisitar um lugar cheio de lembranças.",
+    "{name}! Será que a gente vai achar alguma coisa nova?",
+    "Eu lembro de explorar isso com você.",
+    "De volta a {name}. Vamos dar mais uma olhada.",
+    "A gente conhece esse lugar um pouco melhor agora.",
+    "Não é mais novidade, mas continuo feliz de estar aqui com você.",
+    "Talvez dessa vez a gente repare em algo diferente.",
+    "Mais uma visita a {name}. O que vamos descobrir hoje?"
+  ]
+}

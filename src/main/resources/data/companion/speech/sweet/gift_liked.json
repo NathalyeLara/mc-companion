@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion enjoyed, with the AI off. {name} is the item's hover name, singular.",
+  "lines": [
+    "{name}! Thank you for this lovely surprise.",
+    "Oh, {name}. I love it already.",
+    "You thought I'd like {name}. You know me so well.",
+    "This is wonderful. I'll take good care of {name}.",
+    "{name}! I'm going to treasure this.",
+    "You didn't have to bring me {name}, but I'm so glad you did.",
+    "I feel lucky to have someone who thinks of me like this.",
+    "{name}. What a lovely surprise!",
+    "I'll keep {name} somewhere safe. Thank you.",
+    "You remembered me when you saw {name}. That's my favourite part."
+  ]
+}

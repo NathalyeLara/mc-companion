@@ -1,0 +1,39 @@
+{
+  "tiers": {
+    "low": [
+      "I'm trying. I promise.",
+      "Alright. I'll take a breath.",
+      "Okay. I'll be calmer.",
+      "Sorry. I didn't mean to worry you."
+    ],
+    "mid": [
+      "You're right. Let's slow down.",
+      "Okay, okay. I'm listening.",
+      "I'll calm down. Thank you for reminding me.",
+      "I don't want to make things harder for you."
+    ],
+    "high": [
+      "I'm alright. I just got carried away.",
+      "Okay. I'll settle down for you.",
+      "You're right. I should take a breath.",
+      "I promise I'll try to be calmer."
+    ],
+    "max": [
+      "...Alright. I'll listen to you.",
+      "Thank you for helping me calm down.",
+      "I can slow down. I'm glad you're here.",
+      "If you ask me gently, I'll always try."
+    ]
+  },
+  "chain": [
+    "I promise I'm calming down. Really!",
+    "I heard you. I'm taking a breath.",
+    "I'm trying, I just get carried away sometimes.",
+    "Okay, okay. One more deep breath.",
+    "You don't have to keep reminding me. I want to listen.",
+    "I'm calmer now. See?",
+    "I know you're trying to help. Thank you.",
+    "Alright. I'll stop fussing and stay with you.",
+    "I promise. Let's take it slowly together."
+  ]
+}

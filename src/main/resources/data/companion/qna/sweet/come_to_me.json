@@ -1,0 +1,39 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "Oh! Do you need me?",
+      "I'm right here beside you.",
+      "Did you want some company?",
+      "Of course. Where are you?"
+    ],
+    "mid": [
+      "Coming! I like when you call me.",
+      "Of course. I'll be right there.",
+      "You don't have to ask twice.",
+      "I'm on my way. Don't go too far!"
+    ],
+    "high": [
+      "You called? I'm coming!",
+      "I'd love to be with you.",
+      "Coming, coming! Save me a spot.",
+      "I was hoping you'd want my company."
+    ],
+    "max": [
+      "Always. I'll come whenever you need me.",
+      "You only have to call. I'll find you.",
+      "I'm right here. I like being close to you.",
+      "Of course. I wouldn't want you waiting."
+    ]
+  },
+  "chain": [
+    "I'm already here! See?",
+    "You can just come closer. I'm not going anywhere.",
+    "I heard you the first time. I'm happy to stay.",
+    "You really want me nearby, huh? I like that.",
+    "If I move any closer, we'll be standing on each other's toes!"
+  ],
+  "chain_high_bond": [
+    "You know I'll always come when you call."
+  ]
+}

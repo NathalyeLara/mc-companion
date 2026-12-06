@@ -1,0 +1,39 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "I'm here! Stay close.",
+      "Come this way.",
+      "I'll try to help.",
+      "Don't worry. Let's get somewhere safe."
+    ],
+    "mid": [
+      "I've got you. Stay beside me.",
+      "It's alright. Follow me.",
+      "I'll help however I can.",
+      "Stay close, okay? We'll be careful."
+    ],
+    "high": [
+      "Behind me. I'll do my best to protect you.",
+      "Don't panic. I'm right here.",
+      "I've got you. Let's move together.",
+      "Stay with me. We'll find a way through."
+    ],
+    "max": [
+      "I'm here. I won't leave you alone.",
+      "Stay close. I'll do everything I can to keep you safe.",
+      "You can trust me. We'll face this together.",
+      "It's alright. I've got you, and we'll get through it."
+    ]
+  },
+  "chain": [
+    "I'm still helping! Stay close.",
+    "I can't make every danger disappear, but I can stay with you.",
+    "You're safe for this moment. Keep moving with me.",
+    "I promise I'm doing my best.",
+    "We should find a safer place instead of waiting here.",
+    "I won't stop caring just because you're scared.",
+    "Let's focus on getting you somewhere safe.",
+    "I'm right beside you. Keep going."
+  ]
+}

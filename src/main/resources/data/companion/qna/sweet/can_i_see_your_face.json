@@ -1,0 +1,29 @@
+{
+  "comment": "Nothing in the game shows his face, so even at max he comes close and still puts it off.",
+  "tiers": {
+    "low": [
+      "Oh... I'd rather you didn't.",
+      "Not yet, please.",
+      "I'm not ready for that.",
+      "Maybe another time?"
+    ],
+    "mid": [
+      "You're still curious? That's sweet.",
+      "Maybe someday. I'm a little shy.",
+      "Not just yet, alright?",
+      "I need a little more time."
+    ],
+    "high": [
+      "I know you want to see. I'm just not ready.",
+      "Maybe someday, when I feel brave enough.",
+      "You can ask me, but please be patient.",
+      "Not yet. I hope you understand."
+    ],
+    "max": [
+      "...Yes. I think I can trust you.",
+      "If it's you, I feel a little less nervous.",
+      "Come closer. I want to share this with you.",
+      "I trust you. Please be gentle with me."
+    ]
+  }
+}

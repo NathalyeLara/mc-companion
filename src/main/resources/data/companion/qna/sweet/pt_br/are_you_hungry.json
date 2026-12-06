@@ -1,0 +1,29 @@
+{
+  "comment": "So toca com ele saciado: com fome ou faminto, a resposta sai de speech/hungry ou speech/starving, para nunca contradizer a barra de fome. O bond decide como ele diz nao.",
+  "tiers": {
+    "low": [
+      "Um pouco.",
+      "Talvez. Por quê?",
+      "Tô bem.",
+      "Você tem alguma coisa?"
+    ],
+    "mid": [
+      "Um pouco. Obrigado por perguntar.",
+      "Na verdade, sim. Que atencioso.",
+      "Talvez. Quer procurar alguma coisa junto?",
+      "Você lembrou de perguntar! Que fofo."
+    ],
+    "high": [
+      "Um pouco, mas tô bem.",
+      "Eu comeria alguma coisa. Você divide comigo?",
+      "Ainda não. Só tô feliz que você perguntou.",
+      "Você também tá com fome? A gente podia comer junto."
+    ],
+    "max": [
+      "Um pouco. Você me faz companhia enquanto eu como?",
+      "Não muito. Só gosto de ser cuidado por você.",
+      "Talvez... dividir alguma coisa com você parece uma delícia.",
+      "Tô bem. Você sempre se preocupa comigo, e eu adoro isso."
+    ]
+  }
+}

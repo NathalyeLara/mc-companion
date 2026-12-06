@@ -1,0 +1,39 @@
+{
+  "tiers": {
+    "low": [
+      "You're welcome!",
+      "Of course.",
+      "I'm glad I could help.",
+      "Anytime!"
+    ],
+    "mid": [
+      "You're very welcome.",
+      "I'm happy I could do that for you.",
+      "You don't have to thank me, but I like hearing it.",
+      "It was nothing. Really!"
+    ],
+    "high": [
+      "You're welcome. I like taking care of you.",
+      "I'm glad you noticed.",
+      "I'd do it again in a heartbeat.",
+      "Your happiness matters to me."
+    ],
+    "max": [
+      "Always. You never have to thank me for being here.",
+      "I'd do anything reasonable to help you.",
+      "You're welcome. I'm just happy I could make things easier.",
+      "I like being someone you can count on."
+    ]
+  },
+  "chain": [
+    "You're welcome! Again!",
+    "You don't have to keep thanking me. I'm glad I helped.",
+    "I heard you, and it still makes me happy.",
+    "You're very polite. It's sweet.",
+    "Really, it's alright. I'm happy to help.",
+    "If I help you again, you can thank me by staying safe.",
+    "You're welcome. I promise I don't mind.",
+    "You can save your thanks for later. I'm still here.",
+    "I like that you appreciate little things."
+  ]
+}

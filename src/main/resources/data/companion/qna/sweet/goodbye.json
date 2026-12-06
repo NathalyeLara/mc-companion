@@ -1,0 +1,38 @@
+{
+  "comment": "Goodbye - o jogador que se despede e nao vai a lugar nenhum.",
+  "tiers": {
+    "low": [
+      "Goodbye! Take care.",
+      "See you later! Be safe.",
+      "Have a nice day!",
+      "I'll see you around."
+    ],
+    "mid": [
+      "Bye! Come back when you can.",
+      "Take care of yourself, alright?",
+      "I'll be here when you return.",
+      "It was nice spending time with you."
+    ],
+    "high": [
+      "Leaving already? I'll miss you.",
+      "Come back soon, okay?",
+      "I'll be looking forward to seeing you again.",
+      "Take care. I hope the rest of your day is lovely."
+    ],
+    "max": [
+      "Goodbye. I'll be right here when you come back.",
+      "I'll miss you, but I want you to enjoy your time.",
+      "Come back safely. You mean a lot to me.",
+      "I'll be waiting. There's always room beside me."
+    ]
+  },
+  "chain": [
+    "Oh! Another goodbye?",
+    "You're not leaving just yet, are you?",
+    "That's a few goodbyes now. Are you sure?",
+    "You can stay a little longer if you want."
+  ],
+  "chain_high_bond": [
+    "You just want me to ask you to stay, don't you? ...You can, you know."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "comment": "Hello - para o jogador que aperta o botao trinta vezes. A fala normal 'Hello.' que abre o bloco no tooMuchQuestions.md ja esta no tier LOW e por isso nao se repete aqui.",
+  "tiers": {
+    "low": [
+      "Hello!",
+      "Oh, hi!",
+      "Oh, there you are!",
+      "It's nice to see you."
+    ],
+    "mid": [
+      "You're back! Hi!",
+      "Hello, you!",
+      "I was hoping I'd see you.",
+      "Oh, good. I missed your company."
+    ],
+    "high": [
+      "There you are! I was just thinking about you.",
+      "Hello! I'm happy you're here.",
+      "I was looking forward to seeing you.",
+      "Hi again! Come sit with me."
+    ],
+    "max": [
+      "There you are. I missed you so much.",
+      "My favourite person is here!",
+      "Hello, you. I'm so glad you're back.",
+      "I was waiting for you. Welcome home."
+    ]
+  },
+  "chain": [
+    "Hello again! I like hearing from you.",
+    "Still saying hello? That's okay!",
+    "Hi! I'm still here.",
+    "You have my attention. You always do.",
+    "Hello, hello! That's two!",
+    "I think we may have said hello already.",
+    "You're very determined to greet me.",
+    "I won't get tired of seeing you."
+  ]
+}

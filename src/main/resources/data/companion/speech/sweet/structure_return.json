@@ -1,0 +1,15 @@
+{
+  "comment": "Walking back into a structure already spoken about, with the AI off. {name} is the readable structure name.",
+  "lines": [
+    "A {name} again! I remember this place.",
+    "We're back in {name}. Maybe there's something we missed.",
+    "It's nice to revisit a place with familiar memories.",
+    "{name}! I wonder if we'll find anything new.",
+    "I remember exploring this with you.",
+    "Back in a {name}. Let's have another look around.",
+    "We know this place a little better now.",
+    "It's not new anymore, but I'm still happy to be here with you.",
+    "Maybe this time we'll notice something different.",
+    "Another visit to {name}. What shall we discover today?"
+  ]
+}

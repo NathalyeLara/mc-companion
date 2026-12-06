@@ -1,0 +1,46 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "Oh! I know one... wait, let me think.",
+      "I'm not very good at jokes, but I'll try.",
+      "Why did the flower smile? Because it saw you!",
+      "I hope you laugh. That's the important part."
+    ],
+    "mid": [
+      "What do you call a happy little cloud? A sunny thought!",
+      "I have one! It's a little silly, so be nice.",
+      "Why did the chicken cross the road? To come say hello to you!",
+      "I hope this one makes you laugh."
+    ],
+    "high": [
+      "You're the joke! Just kidding; you're wonderful.",
+      "Why did I bring you a flower? Because you brighten my day.",
+      "I could tell you a joke, but seeing you smile is already funny enough.",
+      "Okay, okay. I promise this one is actually a joke."
+    ],
+    "max": [
+      "I have a joke. The punchline is that somehow you became my favourite person.",
+      "I'll tell you one, but only if you promise to smile.",
+      "What's better than a good joke? Sharing one with you.",
+      "I know a hundred jokes. My favourite is the one that makes you laugh."
+    ]
+  },
+  "chain": [
+    "Another one? I'll have to think of something new!",
+    "Oh no, I'm running out! Give me a moment.",
+    "You've heard that one already, haven't you?",
+    "I hope you like my jokes. I really am trying.",
+    "I can tell you another, but you have to laugh at this one too.",
+    "My joke book is getting very small.",
+    "Again? You're making me work for that smile!",
+    "I might need your help coming up with the next one.",
+    "I don't mind repeating myself if you enjoy it."
+  ],
+  "chain_high_bond": [
+    "You just like hearing me talk, don't you? ...I like talking to you, too.",
+    "I think you care more about spending time together than the joke.",
+    "If you wanted my company, you could just ask.",
+    "...You missed me? That's a much better reason to keep talking."
+  ]
+}

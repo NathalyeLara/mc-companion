@@ -1,0 +1,46 @@
+{
+  "comment": "A corrente mais longa: o Jester ficando sem graca ate entregar o jogo. As oito primeiras falas tocam em qualquer bond; a confissao (chain_max_bond) so no MAX, o unico tier em que romance e permitido.",
+  "tiers": {
+    "low": [
+      "Ah... que gentil da sua parte.",
+      "Você tá falando sério?",
+      "Não sei o que dizer.",
+      "É uma coisa grande pra me dizer."
+    ],
+    "mid": [
+      "Você me faz sentir tão valorizado.",
+      "...Eu também me importo com você.",
+      "Você vai me deixar tímido.",
+      "Espero que você saiba o quanto significa pra mim."
+    ],
+    "high": [
+      "Ah. Acho que eu precisava ouvir isso.",
+      "Gosto muito de passar tempo com você.",
+      "Você é muito especial pra mim.",
+      "Eu também me importo com você. Você é um amigo querido."
+    ],
+    "max": [
+      "...Eu também gosto muito de você, como amigo.",
+      "Queria conseguir te dizer o quanto isso me deixa feliz.",
+      "Você é um amigo querido. Fico tão feliz que a gente tá junto.",
+      "Sua amizade significa tanto pra mim. Espero que você saiba."
+    ]
+  },
+  "chain": [
+    "Você já disse isso... e eu gostei.",
+    "Eu ouvi. Prometo.",
+    "Isso me faz sentir muito valorizado.",
+    "Você gosta mesmo de me lembrar, né?",
+    "Gosto de ouvir, mas você não precisa provar.",
+    "...Eu também gosto muito de você, como amigo. Pronto, falei de novo.",
+    "Você vai me fazer esconder o rosto.",
+    "Acho que nunca vou cansar de ouvir isso.",
+    "Você tá fazendo isso de propósito, né?",
+    "Eu me importo com você. Espero que saiba disso.",
+    "Você tá me fazendo sentir muito sortudo.",
+    "Posso dizer de volta mais uma vez?",
+    "Acho que eu ficaria ouvindo você dizer isso o dia todo.",
+    "Você é tão importante pra mim.",
+    "...Fica mais um pouquinho. Gosto da sua companhia."
+  ]
+}

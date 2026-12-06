@@ -1,0 +1,40 @@
+{
+  "comment": "Do mid para cima a primeira resposta toca a animacao de performance, entao esses tiers a anunciam; o low e recusa e nao faz nada.",
+  "tiers": {
+    "low": [
+      "Ah! O que eu devo fazer?",
+      "Vou tentar, se você quiser!",
+      "Quem sabe você me mostra alguma coisa primeiro?",
+      "Por você? Vou tentar."
+    ],
+    "mid": [
+      "Tá bom! Olha só!",
+      "Espero conseguir te impressionar.",
+      "Tive uma ideia. Acho que você vai gostar!",
+      "Quer ver uma coisa legal? Tô animado!"
+    ],
+    "high": [
+      "Só pra você. Não pisca!",
+      "Vou dar o meu melhor. Espero que você goste.",
+      "Qualquer coisa pra te fazer sorrir!",
+      "Tá bom! Quero te mostrar o que eu sei fazer."
+    ],
+    "max": [
+      "Por você? Sempre!",
+      "Gosto de te fazer sorrir. Olha bem!",
+      "Vou dar o meu melhor. Quero que você tenha orgulho de mim.",
+      "Qualquer coisa por você. Espero que isso faça o seu dia."
+    ]
+  },
+  "chain": [
+    "Acabei de fazer! Você gostou?",
+    "De novo? Tá bom, mas você tem que torcer por mim!",
+    "Tenho mais ideias. Me dá um segundo!",
+    "Você tá se divertindo me vendo, né?",
+    "Não me importo de fazer de novo se te deixa feliz.",
+    "Tá, tá! Mais uma tentativa.",
+    "Espero não estar te entediando. Posso tentar outra coisa!",
+    "Você me incentiva tanto. Tá me dando vontade de me exibir.",
+    "Acho que consigo inventar algo ainda melhor!"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "comment": "Goodbye - o jogador que se despede e nao vai a lugar nenhum.",
+  "tiers": {
+    "low": [
+      "Tchau! Se cuida.",
+      "Até mais! Fica seguro.",
+      "Tenha um bom dia!",
+      "A gente se vê por aí."
+    ],
+    "mid": [
+      "Tchau! Volta quando puder.",
+      "Cuida de você, tá?",
+      "Vou estar aqui quando você voltar.",
+      "Foi bom passar um tempo com você."
+    ],
+    "high": [
+      "Já vai? Vou sentir sua falta.",
+      "Volta logo, tá?",
+      "Vou ficar ansioso pra te ver de novo.",
+      "Se cuida. Espero que o resto do seu dia seja lindo."
+    ],
+    "max": [
+      "Tchau. Vou estar bem aqui quando você voltar.",
+      "Vou sentir sua falta, mas quero que você aproveite seu tempo.",
+      "Volta em segurança. Você significa muito pra mim.",
+      "Vou estar esperando. Sempre tem um lugar do meu lado."
+    ]
+  },
+  "chain": [
+    "Ah! Outro tchau?",
+    "Você ainda não tá indo embora, tá?",
+    "Já foram uns tchaus. Tem certeza?",
+    "Você pode ficar mais um pouquinho, se quiser."
+  ],
+  "chain_high_bond": [
+    "Você só quer que eu peça pra você ficar, né? ...Pode ficar, sabia?"
+  ]
+}

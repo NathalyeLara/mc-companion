@@ -1,0 +1,20 @@
+{
+  "comment": "Pool generico de insistencia. Usado quando a corrente da pergunta acaba, ou quando ela nao tem corrente escrita. Trava na ultima fala.",
+  "chain": [
+    "You ask a lot of questions. That's alright; I like talking with you.",
+    "You're so curious. I find that sweet.",
+    "Do you have more questions? I have time.",
+    "I like that you want to know me.",
+    "One question at a time, okay?",
+    "You can ask me anything. Well, almost anything.",
+    "You know, we could just sit together, too.",
+    "I'm glad you're interested.",
+    "Still curious?",
+    "I don't mind talking with you.",
+    "I hope I'm not keeping you from anything.",
+    "We can talk as long as you like.",
+    "Ask away. I like your company.",
+    "You're very persistent. That's kind of sweet.",
+    "I admire your curiosity."
+  ]
+}

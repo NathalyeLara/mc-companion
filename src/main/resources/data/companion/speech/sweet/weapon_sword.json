@@ -1,0 +1,15 @@
+{
+  "comment": "The owner draws a melee weapon. Split from the bow because the cooldown is per weapon type — drawing a sword after a bow should get its own line, not silence.",
+  "lines": [
+    "Oh, a sword. Please be careful!",
+    "Are we in danger? I'll stay close.",
+    "I hope we won't need to use that.",
+    "You look ready. I believe in you!",
+    "Keep it steady, alright? I don't want you getting hurt.",
+    "I'll watch your back.",
+    "I trust you. Just promise you'll be careful.",
+    "Is everything alright? You can tell me.",
+    "I'll stay beside you, whatever happens.",
+    "Let's try to avoid trouble if we can."
+  ]
+}

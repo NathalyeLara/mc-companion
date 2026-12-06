@@ -1,0 +1,40 @@
+{
+  "tiers": {
+    "low": [
+      "Really? I'm glad!",
+      "Oh! I wasn't sure you'd laugh.",
+      "Thank you. That makes me happy.",
+      "I was hoping you'd think so."
+    ],
+    "mid": [
+      "Hehe! I'm glad I made you smile.",
+      "You think so? That means a lot.",
+      "I like making you laugh.",
+      "Your laugh is a lovely reward."
+    ],
+    "high": [
+      "I try! Especially when you're around.",
+      "I'm happy you enjoy my jokes.",
+      "If I made you smile, then it was worth it.",
+      "You're making me feel rather proud!"
+    ],
+    "max": [
+      "I'm glad you think so. Making you happy means a lot to me.",
+      "I try, mostly because I love seeing you smile.",
+      "Coming from you, that's the nicest compliment.",
+      "If I can make your day a little brighter, I'm happy."
+    ]
+  },
+  "chain": [
+    "You still think I'm funny? Oh, good!",
+    "Hehe, you're going to make me proud of myself.",
+    "I heard you! Thank you again.",
+    "I hope I can keep making you smile.",
+    "You're being very generous with compliments today.",
+    "I don't mind hearing it more than once.",
+    "Are you trying to cheer me up? It's working.",
+    "You're pretty funny yourself, you know.",
+    "I'll try to come up with another one just for you.",
+    "I think I could get used to making you laugh."
+  ]
+}

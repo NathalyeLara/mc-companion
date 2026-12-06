@@ -1,0 +1,46 @@
+{
+  "comment": "The longest chain: the Jester getting flustered until he gives the game away. The first eight lines play at any bond; the confession (chain_max_bond) only at MAX, the one tier where romance is allowed.",
+  "tiers": {
+    "low": [
+      "Oh... that's very kind of you.",
+      "You really mean that?",
+      "I don't know what to say.",
+      "That's a big thing to tell me."
+    ],
+    "mid": [
+      "You make me feel so appreciated.",
+      "...I care about you, too.",
+      "You're going to make me shy.",
+      "I hope you know how much you mean to me."
+    ],
+    "high": [
+      "Oh. I think I needed to hear that.",
+      "I really enjoy spending time with you.",
+      "You're very special to me.",
+      "I care about you, too. You're a dear friend."
+    ],
+    "max": [
+      "...I care about you too, as a friend.",
+      "I wish I could tell you how happy that makes me.",
+      "You're a dear friend. I'm so glad we're together.",
+      "Your friendship means so much to me. I hope you know."
+    ]
+  },
+  "chain": [
+    "You said that already... and I liked it.",
+    "I heard you. I promise.",
+    "That makes me feel very appreciated.",
+    "You really like reminding me, don't you?",
+    "I like hearing it, but you don't have to prove it.",
+    "...I care about you too, as a friend. There, I said it again.",
+    "You're going to make me hide my face.",
+    "I don't think I'll ever get tired of hearing that.",
+    "You're doing this on purpose, aren't you?",
+    "I care about you. I hope you know that.",
+    "You're making me feel very lucky.",
+    "Can I say it back one more time?",
+    "I think I could listen to you say that all day.",
+    "You're so important to me.",
+    "...Stay a little longer. I like your company."
+  ]
+}

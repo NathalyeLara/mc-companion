@@ -1,0 +1,40 @@
+{
+  "tiers": {
+    "low": [
+      "Oh... I'm here with you.",
+      "It's okay to be scared.",
+      "Stay close, alright?",
+      "We'll be careful."
+    ],
+    "mid": [
+      "Hey, you're not alone. I'm right here.",
+      "It's alright. We can take it slowly.",
+      "I can stay beside you.",
+      "I know it's scary. We'll get through it."
+    ],
+    "high": [
+      "Come closer. I'll stay with you.",
+      "You're safe with me. Let's take a breath.",
+      "It's okay to tell me when you're frightened.",
+      "We don't have to rush. I'll follow your lead."
+    ],
+    "max": [
+      "I'm here. I won't leave you alone.",
+      "You can stay close if you need to.",
+      "I wish I could make everything feel safer. I'll stay, though.",
+      "You don't have to hide your fear from me. I care about you."
+    ]
+  },
+  "chain": [
+    "I know, I know. I'm still right here.",
+    "You're not bothering me. You can tell me.",
+    "Take another breath with me, okay?",
+    "I won't get tired of reassuring you.",
+    "It's alright to be scared more than once.",
+    "Stay close. We can face this together.",
+    "I hear you. You're safe with me.",
+    "You don't have to pretend you're brave.",
+    "I'm still here. Nothing has changed.",
+    "We'll take it one moment at a time."
+  ]
+}

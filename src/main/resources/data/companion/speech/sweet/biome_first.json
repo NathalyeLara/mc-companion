@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a biome for the first time, with the AI off. {name} is the readable biome name the prompt would have received (\"Plains\", \"Snowy Taiga\"), so the lines carry it as a proper noun.",
+  "lines": [
+    "{name}! A whole new place for us to explore!",
+    "I've never seen {name} before. I'm glad we're here together.",
+    "Look at this, {name}! Isn't it lovely?",
+    "A new place! I wonder what we'll find in {name}.",
+    "{name}. I'll remember our first visit.",
+    "We get to discover {name} together. How exciting!",
+    "I've heard of {name}, but seeing it is much better.",
+    "Let's take our time exploring {name}.",
+    "{name}! I hope we find something wonderful.",
+    "Everything feels new here. I'm glad you're with me.",
+    "Our first time in {name}. A little adventure!",
+    "I wonder what your favourite thing about {name} will be."
+  ]
+}

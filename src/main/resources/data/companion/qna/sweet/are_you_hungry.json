@@ -1,0 +1,29 @@
+{
+  "comment": "Only spoken while he is full: hungry or starving, the answer comes out of speech/hungry or speech/starving instead, so it never contradicts the hunger bar. The bond decides how he says no.",
+  "tiers": {
+    "low": [
+      "A little.",
+      "Maybe. Why?",
+      "I'm alright.",
+      "Do you have something?"
+    ],
+    "mid": [
+      "A little. Thank you for asking.",
+      "Actually, yes. That's very thoughtful.",
+      "Maybe. Would you like to find something together?",
+      "You remembered to ask! That's sweet."
+    ],
+    "high": [
+      "A little, but I'm okay.",
+      "I could eat something. Would you share with me?",
+      "Not yet. I'm just happy you checked.",
+      "Are you hungry, too? We could eat together."
+    ],
+    "max": [
+      "A little. Will you keep me company while I eat?",
+      "Not really. I just like being cared for by you.",
+      "Maybe... sharing something with you sounds lovely.",
+      "I'm alright. You always worry about me, and I love that."
+    ]
+  }
+}

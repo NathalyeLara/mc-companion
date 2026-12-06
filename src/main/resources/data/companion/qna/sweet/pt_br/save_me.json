@@ -1,0 +1,39 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Tô aqui! Fica perto.",
+      "Vem por aqui.",
+      "Vou tentar ajudar.",
+      "Não se preocupa. Vamos pra um lugar seguro."
+    ],
+    "mid": [
+      "Tô com você. Fica do meu lado.",
+      "Tá tudo bem. Me segue.",
+      "Vou ajudar como eu puder.",
+      "Fica perto, tá? A gente vai tomar cuidado."
+    ],
+    "high": [
+      "Atrás de mim. Vou fazer o meu melhor pra te proteger.",
+      "Não entra em pânico. Tô bem aqui.",
+      "Tô com você. Vamos andar juntos.",
+      "Fica comigo. A gente acha uma saída."
+    ],
+    "max": [
+      "Tô aqui. Não vou te deixar sozinho.",
+      "Fica perto. Vou fazer tudo que puder pra te manter seguro.",
+      "Pode confiar em mim. A gente enfrenta isso junto.",
+      "Tá tudo bem. Tô com você, e a gente vai passar por isso."
+    ]
+  },
+  "chain": [
+    "Ainda tô ajudando! Fica perto.",
+    "Não consigo fazer todo perigo sumir, mas consigo ficar com você.",
+    "Agora você tá seguro. Continua andando comigo.",
+    "Prometo que tô fazendo o meu melhor.",
+    "A gente devia achar um lugar mais seguro em vez de esperar aqui.",
+    "Não vou deixar de me importar só porque você tá com medo.",
+    "Vamos focar em te levar pra um lugar seguro.",
+    "Tô bem do seu lado. Continua."
+  ]
+}

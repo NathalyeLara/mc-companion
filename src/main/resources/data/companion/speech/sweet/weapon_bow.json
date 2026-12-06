@@ -1,0 +1,15 @@
+{
+  "comment": "The owner draws a ranged weapon. See weapon_sword — one pool per weapon type, matching the per-type cooldown.",
+  "lines": [
+    "A bow! I hope your aim is good.",
+    "Be careful where you point that, okay?",
+    "I'll stay out of the way.",
+    "You're good at this. I believe in you.",
+    "I hope we don't have to fight.",
+    "Keep your arrows ready, just in case.",
+    "I'll stay close while you aim.",
+    "Please don't accidentally hit me!",
+    "You can do it. Just take your time.",
+    "Let's be careful out there."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Yes. It's very important to me.",
+      "I'd rather keep it on, please.",
+      "It's personal.",
+      "Maybe we can talk about something else?"
+    ],
+    "mid": [
+      "You're curious about my mask?",
+      "It means a lot to me.",
+      "I'm not ready to explain everything.",
+      "Thank you for asking gently."
+    ],
+    "high": [
+      "Yes. It's a part of me I want to protect.",
+      "I know you wonder about it. I understand.",
+      "I trust you, but I still need to keep it on.",
+      "Maybe I'll tell you more when I'm ready."
+    ],
+    "max": [
+      "Yes. And I hope you can respect that.",
+      "It's important, but so is the trust we share.",
+      "I want to tell you someday. I promise.",
+      "Thank you for caring enough to ask, and for being patient."
+    ]
+  }
+}

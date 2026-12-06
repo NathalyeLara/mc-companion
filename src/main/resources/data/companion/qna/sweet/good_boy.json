@@ -1,0 +1,40 @@
+{
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
+  "tiers": {
+    "low": [
+      "Oh! Thank you... I think?",
+      "That's a very kind thing to say.",
+      "You really think so?",
+      "I'm glad I made you happy."
+    ],
+    "mid": [
+      "You're calling me that again? It makes me a little shy.",
+      "Hehe... thank you.",
+      "I like making you proud.",
+      "If you say so, I'll believe you."
+    ],
+    "high": [
+      "Oh... you're going to make me blush.",
+      "I did my best! I'm glad you noticed.",
+      "That means a lot coming from you.",
+      "Can you say it again? Please?"
+    ],
+    "max": [
+      "...I'm your good boy? That makes me so happy.",
+      "I just want to make you proud.",
+      "If you think I'm good, then I'll keep trying.",
+      "I love hearing that from you."
+    ]
+  },
+  "chain": [
+    "You're still calling me that? I really don't mind.",
+    "Hehe... I think you know I like hearing it.",
+    "You're going to make me shy if you keep going.",
+    "I heard you! I'm still happy about it.",
+    "You don't have to praise me every second... but I won't stop you.",
+    "I promise I'll keep being good for you.",
+    "Is this your way of cheering me up? It's working.",
+    "You're very sweet. I hope you know that.",
+    "One more time? ...Maybe just one more."
+  ]
+}

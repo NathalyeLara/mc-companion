@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "I'm Jester! Nice to meet you.",
+      "Your companion, if you'll have me.",
+      "Someone who'd like to be your friend.",
+      "You can call me Jester. I'd like that."
+    ],
+    "mid": [
+      "You still want to know more about me?",
+      "I'm the Jester who gets to travel with you.",
+      "Someone who's happy to keep you company.",
+      "I suppose I'm your friend, too."
+    ],
+    "high": [
+      "I'm someone who cares about you.",
+      "Your companion, and a very enthusiastic one.",
+      "I'm Jester. I hope you feel comfortable around me.",
+      "Someone who chose to stay by your side."
+    ],
+    "max": [
+      "I'm Jester. And I'm so glad I get to know you.",
+      "Someone who trusts you and cares about you very much.",
+      "I'm still learning who I am, but I like who I am with you.",
+      "I'm your friend. I hope you'll let me keep being one."
+    ]
+  }
+}

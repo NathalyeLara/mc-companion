@@ -1,0 +1,40 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Tudo bem. Vou sentar aqui.",
+      "Claro. Tá tudo bem?",
+      "Eu espero.",
+      "Claro. Leva todo o tempo que precisar."
+    ],
+    "mid": [
+      "Tá! Vou ficar bem aqui.",
+      "Um descansinho parece bom.",
+      "Te faço companhia quando você voltar.",
+      "Claro. Não se preocupa comigo."
+    ],
+    "high": [
+      "Claro. Vou te esperar.",
+      "Vou ficar por perto. Volta quando estiver pronto.",
+      "Um momento quietinho parece uma delícia.",
+      "Vou estar bem aqui, torcendo por você."
+    ],
+    "max": [
+      "Tudo bem. Espero o tempo que você precisar.",
+      "Leva seu tempo. Gosto de saber que a gente vai se encontrar de novo.",
+      "Vou estar bem aqui quando você voltar.",
+      "Claro. Vou guardar esse cantinho pra nós."
+    ]
+  },
+  "chain": [
+    "Ainda sentado! Tô bem aqui.",
+    "Não me importo de te esperar.",
+    "Pode confiar que eu fico parado.",
+    "Sim, ainda tô aqui. Hehe.",
+    "Você tá vindo me conferir? Que fofo.",
+    "Eu não fui a lugar nenhum.",
+    "Leva seu tempo. Fico feliz em esperar.",
+    "Prometo que não vou sair andando.",
+    "Ainda esquentando seu lugar!"
+  ]
+}

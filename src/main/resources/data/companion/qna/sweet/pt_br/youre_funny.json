@@ -1,0 +1,40 @@
+{
+  "tiers": {
+    "low": [
+      "Sério? Que bom!",
+      "Ah! Eu não sabia se você ia rir.",
+      "Obrigado. Isso me deixa feliz.",
+      "Eu tava torcendo pra você achar isso."
+    ],
+    "mid": [
+      "Hehe! Fico feliz de ter te feito sorrir.",
+      "Você acha? Isso significa muito.",
+      "Gosto de te fazer rir.",
+      "Sua risada é uma recompensa linda."
+    ],
+    "high": [
+      "Eu tento! Principalmente quando você tá por perto.",
+      "Fico feliz que você goste das minhas piadas.",
+      "Se eu te fiz sorrir, então valeu a pena.",
+      "Você tá me deixando bem orgulhoso!"
+    ],
+    "max": [
+      "Fico feliz que você acha isso. Te fazer feliz significa muito pra mim.",
+      "Eu tento, principalmente porque adoro te ver sorrir.",
+      "Vindo de você, é o elogio mais bonito.",
+      "Se eu consigo deixar seu dia um pouco mais bonito, fico feliz."
+    ]
+  },
+  "chain": [
+    "Ainda acha que eu sou engraçado? Ah, que bom!",
+    "Hehe, você vai me deixar orgulhoso de mim mesmo.",
+    "Eu ouvi! Obrigado de novo.",
+    "Espero continuar te fazendo sorrir.",
+    "Você tá bem generoso com elogios hoje.",
+    "Não me importo de ouvir mais de uma vez.",
+    "Você tá tentando me animar? Tá funcionando.",
+    "Você também é bem engraçado, sabia?",
+    "Vou tentar inventar outra só pra você.",
+    "Acho que eu podia me acostumar a te fazer rir."
+  ]
+}

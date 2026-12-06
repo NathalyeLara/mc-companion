@@ -1,0 +1,40 @@
+{
+  "comment": "From mid up the first answer plays the performance animation, so those tiers announce it; low is a refusal and does nothing.",
+  "tiers": {
+    "low": [
+      "Oh! What should I do?",
+      "I'll try, if you want!",
+      "Maybe you can show me something first?",
+      "For you? I'll give it a go."
+    ],
+    "mid": [
+      "Alright! Watch this!",
+      "I hope I can impress you.",
+      "I have an idea. I think you'll like it!",
+      "You want to see something cool? I'm excited!"
+    ],
+    "high": [
+      "Just for you. Don't blink!",
+      "I'll give it my best. I hope you like it.",
+      "Anything to make you smile!",
+      "Alright! I want to show you what I can do."
+    ],
+    "max": [
+      "For you? Always!",
+      "I like making you smile. Watch closely!",
+      "I'll do my best. I want you to be proud of me.",
+      "Anything for you. I hope this makes your day."
+    ]
+  },
+  "chain": [
+    "I just did! Did you like it?",
+    "Again? Alright, but you have to cheer for me!",
+    "I have more ideas. Give me a second!",
+    "You're having fun watching me, aren't you?",
+    "I don't mind doing it again if it makes you happy.",
+    "Okay, okay! One more try.",
+    "I hope I'm not boring you. I can try something else!",
+    "You're very encouraging. It's making me want to show off.",
+    "I think I can come up with something even better!"
+  ]
+}

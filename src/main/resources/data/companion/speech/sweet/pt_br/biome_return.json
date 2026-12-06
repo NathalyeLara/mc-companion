@@ -1,0 +1,15 @@
+{
+  "comment": "Voltando a um bioma sobre o qual ele já falou, com a IA desligada. {name} é o nome legível do bioma.",
+  "lines": [
+    "{name} de novo! É bom voltar.",
+    "Voltamos pra {name}. Eu lembro desse lugar.",
+    "Ah, {name}! Agora parece familiar.",
+    "Será que alguma coisa mudou desde a última visita?",
+    "É bom ver {name} de novo, principalmente com você.",
+    "Agora a gente conhece {name}!",
+    "De volta a {name}. Quem sabe a gente acha algo que deixou passar.",
+    "Eu lembro de estar aqui com você.",
+    "{name} parece um pouco um velho amigo.",
+    "Voltamos! Vamos ver o que {name} tem pra gente hoje."
+  ]
+}

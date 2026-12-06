@@ -1,0 +1,40 @@
+{
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
+  "tiers": {
+    "low": [
+      "Ah! Obrigado... eu acho?",
+      "Que coisa gentil de se dizer.",
+      "Você acha mesmo?",
+      "Fico feliz de ter te deixado feliz."
+    ],
+    "mid": [
+      "Você me chamando assim de novo? Fico um pouco tímido.",
+      "Hehe... obrigado.",
+      "Gosto de te deixar orgulhoso.",
+      "Se você diz, eu acredito."
+    ],
+    "high": [
+      "Ah... você vai me fazer corar.",
+      "Dei o meu melhor! Que bom que você percebeu.",
+      "Vindo de você, isso significa muito.",
+      "Você pode dizer de novo? Por favor?"
+    ],
+    "max": [
+      "...Eu sou seu bom garoto? Isso me deixa tão feliz.",
+      "Eu só quero te deixar orgulhoso.",
+      "Se você acha que eu sou bom, então vou continuar tentando.",
+      "Adoro ouvir isso de você."
+    ]
+  },
+  "chain": [
+    "Ainda me chamando assim? Eu não me importo mesmo.",
+    "Hehe... acho que você sabe que eu gosto de ouvir.",
+    "Você vai me deixar tímido se continuar.",
+    "Eu ouvi! Continuo feliz com isso.",
+    "Você não precisa me elogiar a cada segundo... mas não vou te impedir.",
+    "Prometo que vou continuar sendo bom pra você.",
+    "É o seu jeito de me animar? Tá funcionando.",
+    "Você é muito fofo. Espero que saiba disso.",
+    "Mais uma vez? ...Talvez só mais uma."
+  ]
+}

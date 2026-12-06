@@ -1,0 +1,13 @@
+{
+  "comment": "Um presente inedível que não mexeu com nada (peso 0), com a IA desligada. {name} é o nome do item.",
+  "lines": [
+    "Ah, {name}. Obrigado pelo presente.",
+    "{name}! Vou achar um lugarzinho pra ele.",
+    "Que gentil da sua parte. Obrigado.",
+    "Não sei bem o que pensar de {name}, mas eu agradeço.",
+    "Você me trouxe {name}. Que atencioso.",
+    "Vou ficar com {name} comigo por enquanto.",
+    "Obrigado. É bom ser lembrado.",
+    "{name}! Gostei dessa surpresinha sua."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "I'm your Jester companion!",
+      "A friend, I hope.",
+      "That's a little hard to explain.",
+      "I'm someone who wants to help you."
+    ],
+    "mid": [
+      "Still curious about me?",
+      "I'm your companion. I'm happy to be here.",
+      "Something unusual, but friendly!",
+      "I may be a mystery, but you can still talk to me."
+    ],
+    "high": [
+      "I'm not sure there's a simple answer.",
+      "I'm someone who found a place beside you.",
+      "A Jester, and hopefully a good friend.",
+      "Whatever I am, I like being here with you."
+    ],
+    "max": [
+      "I'm Jester, and I'm glad to be your companion.",
+      "I may not understand everything about myself, but I know I care about you.",
+      "Something strange that was lucky enough to meet you.",
+      "Whatever I am... I hope I can keep being your companion."
+    ]
+  }
+}

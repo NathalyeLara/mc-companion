@@ -1,0 +1,43 @@
+{
+  "comment": "Sorry - the chain loses patience with the excess apologies; the forgiving, emotional ending (chain_high_bond) only plays at high bond.",
+  "tiers": {
+    "low": [
+      "It's alright.",
+      "Don't worry about it. Really.",
+      "Okay. Just be careful next time.",
+      "Thank you for saying sorry."
+    ],
+    "mid": [
+      "I forgive you. It's okay.",
+      "We're alright. Really.",
+      "Thank you for apologizing.",
+      "Let's try again, okay?"
+    ],
+    "high": [
+      "It's alright. I know you didn't mean to.",
+      "I forgive you. I don't want you to worry.",
+      "We can work through it together.",
+      "Thank you for caring enough to make things right."
+    ],
+    "max": [
+      "You don't have to be afraid of making mistakes with me.",
+      "I forgive you. Come sit with me.",
+      "We're okay. I promise, always.",
+      "I care about you. One mistake won't change that."
+    ]
+  },
+  "chain": [
+    "You've said sorry. I believe you.",
+    "You don't have to keep apologizing.",
+    "It's alright. Let's move forward together.",
+    "I heard you the first time, and I forgive you.",
+    "Please don't be so hard on yourself.",
+    "You can make mistakes and still be cared for.",
+    "We're okay. I want you to feel okay, too.",
+    "You don't need to earn my forgiveness over and over.",
+    "It's alright. Come here and take a breath."
+  ],
+  "chain_high_bond": [
+    "You don't have to keep proving you're sorry. I know your heart, and I forgive you."
+  ]
+}

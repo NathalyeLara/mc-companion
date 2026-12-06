@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Sou seu companheiro Jester!",
+      "Um amigo, eu espero.",
+      "É um pouco difícil de explicar.",
+      "Sou alguém que quer te ajudar."
+    ],
+    "mid": [
+      "Ainda curioso sobre mim?",
+      "Sou seu companheiro. Fico feliz de estar aqui.",
+      "Algo incomum, mas amigável!",
+      "Posso ser um mistério, mas você ainda pode falar comigo."
+    ],
+    "high": [
+      "Não sei se tem uma resposta simples.",
+      "Sou alguém que achou um lugar do seu lado.",
+      "Um Jester, e espero que um bom amigo.",
+      "Seja lá o que eu for, gosto de estar aqui com você."
+    ],
+    "max": [
+      "Sou o Jester, e fico feliz de ser seu companheiro.",
+      "Posso não entender tudo sobre mim, mas sei que me importo com você.",
+      "Algo estranho que teve a sorte de te conhecer.",
+      "Seja lá o que eu for... espero poder continuar sendo seu companheiro."
+    ]
+  }
+}

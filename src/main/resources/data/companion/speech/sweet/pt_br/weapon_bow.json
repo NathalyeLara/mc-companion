@@ -1,0 +1,15 @@
+{
+  "comment": "O dono saca uma arma de longo alcance. Ver weapon_sword — um pool por tipo de arma, casando com o cooldown por tipo.",
+  "lines": [
+    "Um arco! Espero que sua mira seja boa.",
+    "Cuidado pra onde você aponta isso, tá?",
+    "Vou sair do caminho.",
+    "Você é bom nisso. Eu acredito em você.",
+    "Espero que a gente não precise lutar.",
+    "Deixa as flechas prontas, só por garantia.",
+    "Vou ficar pertinho enquanto você mira.",
+    "Por favor, não me acerta sem querer!",
+    "Você consegue. Só vai com calma.",
+    "Vamos tomar cuidado por aí."
+  ]
+}

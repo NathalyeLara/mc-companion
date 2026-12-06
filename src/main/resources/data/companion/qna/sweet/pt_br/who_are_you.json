@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Sou o Jester! Prazer em te conhecer.",
+      "Seu companheiro, se você me quiser.",
+      "Alguém que gostaria de ser seu amigo.",
+      "Pode me chamar de Jester. Eu ia gostar."
+    ],
+    "mid": [
+      "Você ainda quer saber mais sobre mim?",
+      "Sou o Jester que tem a sorte de viajar com você.",
+      "Alguém feliz em te fazer companhia.",
+      "Acho que eu também sou seu amigo."
+    ],
+    "high": [
+      "Sou alguém que se importa com você.",
+      "Seu companheiro, e um bem animado.",
+      "Sou o Jester. Espero que você se sinta à vontade comigo.",
+      "Alguém que escolheu ficar do seu lado."
+    ],
+    "max": [
+      "Sou o Jester. E fico tão feliz de te conhecer.",
+      "Alguém que confia em você e se importa muito com você.",
+      "Ainda tô aprendendo quem eu sou, mas gosto de quem eu sou com você.",
+      "Sou seu amigo. Espero que você me deixe continuar sendo."
+    ]
+  }
+}

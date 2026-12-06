@@ -1,0 +1,46 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "Ah! Eu sei uma... espera, deixa eu pensar.",
+      "Não sou muito bom com piadas, mas vou tentar.",
+      "Por que a flor sorriu? Porque ela te viu!",
+      "Espero que você ria. Essa é a parte importante."
+    ],
+    "mid": [
+      "Como se chama uma nuvenzinha feliz? Um pensamento ensolarado!",
+      "Tenho uma! É meio bobinha, então seja bonzinho.",
+      "Por que a galinha atravessou a rua? Pra vir te dar oi!",
+      "Espero que essa te faça rir."
+    ],
+    "high": [
+      "A piada é você! Brincadeira; você é maravilhoso.",
+      "Por que eu te trouxe uma flor? Porque você ilumina o meu dia.",
+      "Eu podia te contar uma piada, mas te ver sorrindo já é engraçado o bastante.",
+      "Tá, tá. Prometo que essa é uma piada de verdade."
+    ],
+    "max": [
+      "Tenho uma piada. O final é que, de algum jeito, você virou minha pessoa favorita.",
+      "Te conto uma, mas só se você prometer sorrir.",
+      "O que é melhor que uma boa piada? Dividir uma com você.",
+      "Sei cem piadas. Minha favorita é a que te faz rir."
+    ]
+  },
+  "chain": [
+    "Outra? Vou ter que pensar em alguma coisa nova!",
+    "Ai, não, tão acabando! Me dá um momento.",
+    "Você já ouviu essa, né?",
+    "Espero que você goste das minhas piadas. Tô me esforçando mesmo.",
+    "Posso contar outra, mas você tem que rir dessa também.",
+    "Meu livro de piadas tá ficando bem fininho.",
+    "De novo? Você tá me fazendo trabalhar por esse sorriso!",
+    "Talvez eu precise da sua ajuda pra pensar na próxima.",
+    "Não me importo de me repetir se você gosta."
+  ],
+  "chain_high_bond": [
+    "Você só gosta de me ouvir falar, né? ...Eu também gosto de conversar com você.",
+    "Acho que você liga mais pro tempo junto do que pra piada.",
+    "Se você queria minha companhia, era só pedir.",
+    "...Você sentiu minha falta? Esse é um motivo bem melhor pra continuar conversando."
+  ]
+}

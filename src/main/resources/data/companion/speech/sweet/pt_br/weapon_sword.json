@@ -1,0 +1,15 @@
+{
+  "comment": "O dono saca uma arma corpo a corpo. Separado do arco porque o cooldown é por tipo de arma — sacar uma espada depois de um arco merece a própria fala, não silêncio.",
+  "lines": [
+    "Ah, uma espada. Por favor, toma cuidado!",
+    "A gente tá em perigo? Vou ficar perto.",
+    "Espero que a gente não precise usar isso.",
+    "Você parece pronto. Eu acredito em você!",
+    "Segura firme, tá? Não quero que você se machuque.",
+    "Eu cuido da sua retaguarda.",
+    "Eu confio em você. Só promete que vai tomar cuidado.",
+    "Tá tudo bem? Pode me contar.",
+    "Vou ficar do seu lado, aconteça o que acontecer.",
+    "Vamos tentar evitar encrenca, se der."
+  ]
+}

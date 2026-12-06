@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Sim. Ela é muito importante pra mim.",
+      "Prefiro ficar com ela, por favor.",
+      "É algo pessoal.",
+      "Quem sabe a gente fala de outra coisa?"
+    ],
+    "mid": [
+      "Você tá curioso sobre a minha máscara?",
+      "Ela significa muito pra mim.",
+      "Não tô pronto pra explicar tudo.",
+      "Obrigado por perguntar com carinho."
+    ],
+    "high": [
+      "Sim. É uma parte de mim que eu quero proteger.",
+      "Sei que você fica pensando nela. Eu entendo.",
+      "Confio em você, mas ainda preciso ficar com ela.",
+      "Talvez eu te conte mais quando estiver pronto."
+    ],
+    "max": [
+      "Sim. E espero que você respeite isso.",
+      "Ela é importante, mas a confiança que a gente tem também é.",
+      "Quero te contar um dia. Prometo.",
+      "Obrigado por se importar a ponto de perguntar, e por ter paciência."
+    ]
+  }
+}

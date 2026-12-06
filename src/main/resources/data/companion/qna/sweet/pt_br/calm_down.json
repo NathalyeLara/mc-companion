@@ -1,0 +1,39 @@
+{
+  "tiers": {
+    "low": [
+      "Tô tentando. Prometo.",
+      "Tudo bem. Vou respirar.",
+      "Tá. Vou ficar mais calmo.",
+      "Desculpa. Não queria te preocupar."
+    ],
+    "mid": [
+      "Você tem razão. Vamos desacelerar.",
+      "Tá, tá. Tô ouvindo.",
+      "Vou me acalmar. Obrigado por me lembrar.",
+      "Não quero dificultar as coisas pra você."
+    ],
+    "high": [
+      "Tô bem. Só me empolguei.",
+      "Tá. Vou sossegar por você.",
+      "Você tem razão. Eu devia respirar.",
+      "Prometo que vou tentar ficar mais calmo."
+    ],
+    "max": [
+      "...Tudo bem. Vou te ouvir.",
+      "Obrigado por me ajudar a me acalmar.",
+      "Consigo desacelerar. Que bom que você tá aqui.",
+      "Se você me pedir com carinho, eu sempre vou tentar."
+    ]
+  },
+  "chain": [
+    "Prometo que tô me acalmando. Sério!",
+    "Eu ouvi. Tô respirando.",
+    "Tô tentando, é que às vezes eu me empolgo.",
+    "Tá, tá. Mais uma respiração funda.",
+    "Você não precisa ficar me lembrando. Eu quero te ouvir.",
+    "Tô mais calmo agora. Viu?",
+    "Sei que você tá tentando ajudar. Obrigado.",
+    "Tudo bem. Vou parar de agitação e ficar com você.",
+    "Prometo. Vamos com calma, juntos."
+  ]
+}

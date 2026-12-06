@@ -1,0 +1,40 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Alright. I'll sit here.",
+      "Sure. Is everything okay?",
+      "I'll wait.",
+      "Of course. Take all the time you need."
+    ],
+    "mid": [
+      "Okay! I'll stay right here.",
+      "A little rest sounds nice.",
+      "I'll keep you company when you come back.",
+      "Sure. Don't worry about me."
+    ],
+    "high": [
+      "Of course. I'll wait for you.",
+      "I'll stay nearby. Come back when you're ready.",
+      "A quiet moment sounds lovely.",
+      "I'll be right here, cheering you on."
+    ],
+    "max": [
+      "Alright. I'll wait as long as you need.",
+      "Take your time. I like knowing we'll meet again.",
+      "I'll be right here when you return.",
+      "Of course. I'll save this little spot for us."
+    ]
+  },
+  "chain": [
+    "Still sitting! I'm right here.",
+    "I don't mind waiting for you.",
+    "You can trust me to stay put.",
+    "Yes, I'm still here. Hehe.",
+    "Are you checking on me? That's sweet.",
+    "I haven't gone anywhere.",
+    "Take your time. I'm happy to wait.",
+    "I promise I won't wander off.",
+    "Still keeping your spot warm!"
+  ]
+}

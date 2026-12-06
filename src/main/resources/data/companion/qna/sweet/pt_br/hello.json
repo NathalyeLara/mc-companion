@@ -1,0 +1,39 @@
+{
+  "comment": "Hello - para o jogador que aperta o botao trinta vezes. A fala normal 'Ola.' ja esta no tier LOW e por isso nao se repete no chain.",
+  "tiers": {
+    "low": [
+      "Olá!",
+      "Ah, oi!",
+      "Ah, aí está você!",
+      "É bom te ver."
+    ],
+    "mid": [
+      "Você voltou! Oi!",
+      "Olá, você!",
+      "Eu tava torcendo pra te ver.",
+      "Ah, que bom. Senti falta da sua companhia."
+    ],
+    "high": [
+      "Aí está você! Eu tava pensando em você agorinha.",
+      "Olá! Fico feliz que você tá aqui.",
+      "Eu tava ansioso pra te ver.",
+      "Oi de novo! Senta aqui comigo."
+    ],
+    "max": [
+      "Aí está você. Senti tanto a sua falta.",
+      "Minha pessoa favorita chegou!",
+      "Olá, você. Fico tão feliz que você voltou.",
+      "Eu tava te esperando. Bem-vindo de volta."
+    ]
+  },
+  "chain": [
+    "Olá de novo! Gosto de ouvir você.",
+    "Ainda dizendo olá? Tudo bem!",
+    "Oi! Eu ainda tô aqui.",
+    "Você tem minha atenção. Sempre tem.",
+    "Olá, olá! Esse foi o segundo!",
+    "Acho que a gente já disse olá.",
+    "Você tá bem decidido a me cumprimentar.",
+    "Nunca vou cansar de te ver."
+  ]
+}
