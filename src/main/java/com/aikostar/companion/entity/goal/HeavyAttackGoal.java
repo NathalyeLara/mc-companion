@@ -161,7 +161,10 @@ public class HeavyAttackGoal extends Goal {
             // Chegou: parar de empurrar antes de golpear, senao ele continua tentando entrar dentro
             // do alvo e o empurra para fora do alcance enquanto a animacao comeca.
             this.companion.getNavigation().stop();
-            if (this.cooldown <= 0) {
+            // So com os pes no chao: comecado no meio de um pulo, a trava da animacao congelava o
+            // Jester no ar pelo resto do golpe. Na agua ele boia e nunca esta no chao, entao ali vale
+            // tambem — senao nao briga com um afogado.
+            if (this.cooldown <= 0 && (this.companion.onGround() || this.companion.isInWater())) {
                 this.beginAttack();
             }
             return;

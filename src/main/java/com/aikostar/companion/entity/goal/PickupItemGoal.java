@@ -52,6 +52,11 @@ public class PickupItemGoal extends Goal {
             --this.cooldown;
             return false;
         }
+        // Durante uma acao o martelo esta na mao e o item de antes esta guardado: trocar agora
+        // largaria o martelo no chao, e o sheatheHammer() apagaria o item recem-pego no fim.
+        if (this.companion.isPerformingAction()) {
+            return false;
+        }
 
         this.forgetDeadDrops();
         List<ItemEntity> candidates = this.companion.level().getEntitiesOfClass(
@@ -71,7 +76,8 @@ public class PickupItemGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         // Sem checar a idade de novo: um item que ficou velho no meio do caminho ainda vale a viagem.
-        return this.target != null && this.target.isAlive();
+        // A acao pode comecar com a goal ja andando ate o item; para na hora pelo mesmo motivo do canUse.
+        return this.target != null && this.target.isAlive() && !this.companion.isPerformingAction();
     }
 
     @Override

@@ -46,6 +46,11 @@ public class DeleteSkinPacket {
             if (player == null || SkinCollection.find(player, packet.hash).isEmpty()) {
                 return;
             }
+            // isWorn varre todas as entidades de todas as dimensoes: o mesmo limite dos pedidos de
+            // skin impede um cliente modificado de mandar isto em serie e travar o servidor.
+            if (!SkinCollection.tryRequest(player)) {
+                return;
+            }
             if (isWorn(player, JesterSkins.customId(packet.hash))) {
                 SkinCollection.sync(player);
                 return;

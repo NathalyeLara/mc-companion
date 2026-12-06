@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -124,6 +125,17 @@ public final class MysteriousVoice {
             this.flag = flag;
             this.dueAt = dueAt;
         }
+    }
+
+    /**
+     * Esquece as filas ao fechar o mundo. No singleplayer o UUID do jogador e o mesmo em todo
+     * mundo, entao uma fala pendente do mundo anterior tocaria no proximo, onde os flags sao
+     * outros. O login no mundo novo reagenda o que for devido ali.
+     */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        pending.clear();
+        watching.clear();
     }
 
     @SubscribeEvent

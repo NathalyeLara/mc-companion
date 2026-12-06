@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -108,6 +109,17 @@ public final class BellReplenish {
         if (event.getEntity() instanceof ServerPlayer player) {
             checkAndDeliver(player);
         }
+    }
+
+    /**
+     * Esquece tudo ao fechar o mundo. O cooldown guarda o {@code gameTime} do mundo da entrega, e
+     * no singleplayer o UUID do jogador e o mesmo em todo mundo: sem isto, abrir um mundo com menos
+     * tempo de jogo que o anterior deixaria a conta negativa e o guizo nunca seria reposto ali.
+     */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        lastDelivery.clear();
+        ticks = 0;
     }
 
     /** Entrega um guizo a {@code owner} se, e so se, tudo pedir por isso agora. */
