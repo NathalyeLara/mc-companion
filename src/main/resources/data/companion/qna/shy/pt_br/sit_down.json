@@ -1,0 +1,35 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Ah... tá bom.",
+      "Devo sentar aqui?",
+      "Tá. Desculpa.",
+      "Não vou me mexer."
+    ],
+    "mid": [
+      "Tá bom. Vou sentar um pouco.",
+      "Esse lugar tá bom?",
+      "Então eu espero aqui.",
+      "Por favor, me avisa quando estiver pronto."
+    ],
+    "high": [
+      "Claro. Vou ficar por perto.",
+      "É bom descansar com você.",
+      "Vou esperar bem aqui.",
+      "Sem pressa. Tô confortável aqui."
+    ],
+    "max": [
+      "Espero o tempo que você precisar.",
+      "Gosto de estar aqui com você.",
+      "Sem pressa. Não vou a lugar nenhum.",
+      "É só me avisar quando estiver pronto."
+    ]
+  },
+  "chain": [
+    "Eu ainda tô sentado...",
+    "Não me mexi, prometo.",
+    "Você não precisa ficar me conferindo.",
+    "Tô bem aqui. De verdade."
+  ]
+}

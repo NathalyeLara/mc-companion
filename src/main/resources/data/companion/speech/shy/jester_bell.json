@@ -1,0 +1,20 @@
+{
+  "comment": "The Jester hands the owner a replacement Small Bell after the old one is lost or thrown away. Rare and only fires when a bound owner has none, so it can afford to be a little pointed about it.",
+  "lines": [
+    "Oh... you lost your bell. Here, take this one.",
+    "I brought you another bell. Please be careful with it.",
+    "Um, here's a replacement. It's alright, accidents happen.",
+    "You need a new bell? I have one.",
+    "Here you go. I hope this one stays safe.",
+    "I thought you might need this.",
+    "Please don't worry. You can use this one.",
+    "A new bell... there. You can call me again.",
+    "I found a spare. Well... here it is.",
+    "Try to keep this one somewhere safe, alright?",
+    "Oh, you don't have your bell. Take mine—no, wait, this one's for you.",
+    "Here. I hope you didn't need to look for it for long.",
+    "It's okay. I have another one.",
+    "Please take this. You shouldn't be without a way to call me.",
+    "There you are. A replacement bell."
+  ]
+}

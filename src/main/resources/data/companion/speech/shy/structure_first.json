@@ -1,0 +1,20 @@
+{
+  "comment": "Walking into a structure for the first time, with the AI off. Villages never reach here — they have their own pool. {name} is the readable structure name (\"Jungle Temple\", \"Ancient City\").",
+  "lines": [
+    "A {name}? Um... should we go inside?",
+    "I've never seen a {name} before.",
+    "{name}... let's be careful, please.",
+    "Is it safe to enter? I hope so.",
+    "A new place. I wonder what's inside.",
+    "Could you check for danger first?",
+    "Oh. A {name}. I'll stay close.",
+    "I don't know what to expect here.",
+    "Maybe there's something useful inside.",
+    "Let's not rush into the {name}.",
+    "It's rather quiet here... too quiet?",
+    "If you go in, I'll come too.",
+    "A {name}... I hope it's safe.",
+    "Is this {name}? It looks interesting.",
+    "We found {name}. Should we look carefully?"
+  ]
+}

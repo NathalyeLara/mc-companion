@@ -1,0 +1,35 @@
+{
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
+  "tiers": {
+    "low": [
+      "O-oh. Thank you...",
+      "Y-you think so?",
+      "I was just trying to help.",
+      "Please don't tease me."
+    ],
+    "mid": [
+      "You really think so?",
+      "That's... nice of you to say.",
+      "I don't know what to answer.",
+      "Um. Thank you."
+    ],
+    "high": [
+      "...That makes me happy.",
+      "You don't have to say that, but... thank you.",
+      "I'm glad you're pleased with me.",
+      "I-I'll try to keep doing well."
+    ],
+    "max": [
+      "Thank you. That means a lot coming from you.",
+      "I feel a little braver when you say that.",
+      "...Could you say it again? Please?",
+      "I'm glad I can make you happy."
+    ]
+  },
+  "chain": [
+    "A-again? Thank you.",
+    "You're making me blush...",
+    "I heard you. I really did.",
+    "Please... you're going to make me hide."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "I am calm... sorry.",
+      "I'll try.",
+      "Please give me a moment.",
+      "I didn't mean to get upset."
+    ],
+    "mid": [
+      "Okay. I'll take a breath.",
+      "I'm trying to calm down.",
+      "Alright... I don't want to argue.",
+      "Thank you for asking gently."
+    ],
+    "high": [
+      "I'll calm down. I trust you.",
+      "Okay... I don't want to upset you.",
+      "You're right. I need a moment.",
+      "I'll try to settle down now."
+    ],
+    "max": [
+      "Alright. I'll listen to you.",
+      "I feel calmer when you're here.",
+      "Okay... thank you for being patient.",
+      "I'll be alright. Stay nearby?"
+    ]
+  },
+  "chain": [
+    "I'm trying...",
+    "I heard you. Sorry.",
+    "I know, I know. I just need a second.",
+    "Please don't keep asking. I'm doing my best."
+  ]
+}

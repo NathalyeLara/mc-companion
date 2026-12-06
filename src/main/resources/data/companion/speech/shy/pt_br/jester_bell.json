@@ -1,0 +1,20 @@
+{
+  "comment": "O Jester entrega ao dono um Sininho de reposição depois que o antigo é perdido ou jogado fora. Raro e só dispara quando um dono vinculado está sem nenhum, então pode se dar ao luxo de ser um pouco ferino.",
+  "lines": [
+    "Ah... você perdeu seu sino. Toma, fica com esse.",
+    "Eu te trouxe outro sino. Por favor, toma cuidado com ele.",
+    "Hã, aqui tem um substituto. Tudo bem, acidentes acontecem.",
+    "Você precisa de um sino novo? Eu tenho um.",
+    "Aqui está. Espero que esse fique seguro.",
+    "Achei que você ia precisar disso.",
+    "Por favor, não se preocupa. Pode usar esse.",
+    "Um sino novo... pronto. Você pode me chamar de novo.",
+    "Achei um sobrando. Bom... aqui está.",
+    "Tenta guardar esse num lugar seguro, tá?",
+    "Ah, você tá sem seu sino. Pega o meu — não, espera, esse é pra você.",
+    "Toma. Espero que você não tenha precisado procurar muito.",
+    "Tudo bem. Eu tenho outro.",
+    "Por favor, pega esse. Você não devia ficar sem jeito de me chamar.",
+    "Aqui está. Um sino substituto."
+  ]
+}

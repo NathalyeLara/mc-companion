@@ -1,0 +1,35 @@
+{
+  "comment": "From mid up the first answer plays the performance animation, so those tiers announce it; low is a refusal and does nothing.",
+  "tiers": {
+    "low": [
+      "M-me? I don't know how.",
+      "Could you show me first?",
+      "I'm not very good at that.",
+      "Maybe... something small?"
+    ],
+    "mid": [
+      "I'll try. Please don't laugh.",
+      "Um... watch this, I guess.",
+      "I can do something little.",
+      "I hope this is alright."
+    ],
+    "high": [
+      "Alright... I'll try to be brave.",
+      "I practiced? No— I mean, I'll try.",
+      "Please look. I don't want to mess it up.",
+      "I hope you think it's cool."
+    ],
+    "max": [
+      "For you? I'll do my best.",
+      "Okay... I'm a little excited.",
+      "I can try if you stay close.",
+      "I hope I make you proud."
+    ]
+  },
+  "chain": [
+    "Another one? Oh...",
+    "I don't have many tricks.",
+    "I'm getting nervous with you watching.",
+    "Please, that's all I can do for now."
+  ]
+}

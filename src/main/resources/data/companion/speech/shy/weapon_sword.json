@@ -1,0 +1,10 @@
+{
+  "comment": "The owner draws a melee weapon. Split from the bow because the cooldown is per weapon type — drawing a sword after a bow should get its own line, not silence.",
+  "lines": [
+    "Oh. A sword... are we in danger?",
+    "Please be careful with that.",
+    "I hope you know what you're doing.",
+    "Um... should I stand back?",
+    "That looks rather sharp."
+  ]
+}

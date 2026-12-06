@@ -1,0 +1,35 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Oh... alright.",
+      "Should I sit here?",
+      "Okay. Sorry.",
+      "I won't move."
+    ],
+    "mid": [
+      "Alright. I'll sit for a bit.",
+      "Is this spot okay?",
+      "I'll wait here, then.",
+      "Please tell me when you're ready."
+    ],
+    "high": [
+      "Of course. I'll stay nearby.",
+      "It's nice to rest with you.",
+      "I'll wait right here.",
+      "Take your time. I'm comfortable here."
+    ],
+    "max": [
+      "I'll wait as long as you need.",
+      "I like being here with you.",
+      "No rush. I'm not going anywhere.",
+      "Just let me know when you're ready."
+    ]
+  },
+  "chain": [
+    "I'm still sitting...",
+    "I haven't moved, I promise.",
+    "You don't need to check on me.",
+    "I'm right here. Really."
+  ]
+}

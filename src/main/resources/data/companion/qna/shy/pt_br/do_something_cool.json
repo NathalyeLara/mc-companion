@@ -1,0 +1,35 @@
+{
+  "comment": "Do mid para cima a primeira resposta toca a animacao de performance, entao esses tiers a anunciam; o low e recusa e nao faz nada.",
+  "tiers": {
+    "low": [
+      "E-eu? Não sei fazer isso.",
+      "Você pode me mostrar primeiro?",
+      "Não sou muito bom nisso.",
+      "Talvez... alguma coisa pequena?"
+    ],
+    "mid": [
+      "Vou tentar. Por favor, não ri.",
+      "Hã... olha isso, eu acho.",
+      "Consigo fazer uma coisinha.",
+      "Espero que isso sirva."
+    ],
+    "high": [
+      "Tá bom... vou tentar ser corajoso.",
+      "Eu treinei? Não — quer dizer, vou tentar.",
+      "Por favor, olha. Não quero estragar.",
+      "Espero que você ache legal."
+    ],
+    "max": [
+      "Por você? Vou dar o meu melhor.",
+      "Tá... tô um pouco animado.",
+      "Consigo tentar se você ficar perto.",
+      "Espero te deixar orgulhoso."
+    ]
+  },
+  "chain": [
+    "Mais um? Ah...",
+    "Eu não tenho muitos truques.",
+    "Tô ficando nervoso com você olhando.",
+    "Por favor, é tudo que eu consigo por agora."
+  ]
+}

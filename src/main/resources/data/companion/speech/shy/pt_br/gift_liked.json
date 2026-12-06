@@ -1,0 +1,15 @@
+{
+  "comment": "Um presente inedível que ele gostou de receber, com a IA desligada. {name} é o nome do item, no singular.",
+  "lines": [
+    "Ah! {name}? Pra mim? Obrigado!",
+    "Você escolheu {name} pra mim? Que gentil.",
+    "Eu... eu gosto muito de {name}. Obrigado.",
+    "Que lindo. Obrigado por pensar em mim.",
+    "{name}! Ah, eu não esperava um presente.",
+    "Tem certeza que eu posso ficar com {name}? Obrigado.",
+    "Que atencioso da sua parte.",
+    "Eu gostei. Gostei mesmo.",
+    "Você não precisava me dar {name}... mas fico feliz que deu.",
+    "Ah. Um presente. Obrigado... de verdade."
+  ]
+}

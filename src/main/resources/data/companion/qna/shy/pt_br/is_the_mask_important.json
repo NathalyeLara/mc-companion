@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Ah... é.",
+      "Por favor, não toca nela.",
+      "Prefiro não falar disso.",
+      "Ela é importante pra mim."
+    ],
+    "mid": [
+      "É sim. Desculpa, é tudo que eu posso dizer.",
+      "Por favor, não tira ela.",
+      "Fico nervoso quando perguntam.",
+      "Talvez eu explique um dia."
+    ],
+    "high": [
+      "Sim. Me sinto mais seguro com ela.",
+      "Eu confio em você, mas é difícil de explicar.",
+      "Por favor, tenha cuidado com isso.",
+      "Ela significa muito pra mim."
+    ],
+    "max": [
+      "Sim... e espero que você respeite isso.",
+      "Talvez eu te conte mais quando estiver pronto.",
+      "Confio que você não vai tirar ela de mim.",
+      "Obrigado por entender."
+    ]
+  }
+}

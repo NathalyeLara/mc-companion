@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Ah... de nada.",
+      "Não foi nada.",
+      "Ah... você não precisa me agradecer.",
+      "Fico feliz de ter ajudado."
+    ],
+    "mid": [
+      "De nada. Fico feliz em ajudar.",
+      "Ah, obrigado por dizer isso.",
+      "Não foi trabalho nenhum, de verdade.",
+      "Que bom que ajudou."
+    ],
+    "high": [
+      "De nada. Eu gosto de te ajudar.",
+      "Você não precisa agradecer, mas... eu gosto de ouvir.",
+      "Fico feliz de ter feito alguma coisa certa.",
+      "Quando quiser. Se precisar de mim."
+    ],
+    "max": [
+      "De nada, de verdade. Fico feliz de poder estar aqui.",
+      "Te ajudar me faz sentir útil.",
+      "Você é importante pra mim. Claro que eu ia ajudar.",
+      "Fico feliz de ter deixado as coisas mais fáceis."
+    ]
+  },
+  "chain": [
+    "Você já me agradeceu...",
+    "Sério, foi tranquilo.",
+    "Você tá me deixando tímido de novo.",
+    "Por favor, você não me deve agradecimento."
+  ]
+}

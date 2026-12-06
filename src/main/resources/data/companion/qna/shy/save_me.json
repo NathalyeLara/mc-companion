@@ -1,0 +1,35 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Please help me!",
+      "I'm scared!",
+      "Could you get me out of here?",
+      "I don't know what to do!"
+    ],
+    "mid": [
+      "Please... I need your help.",
+      "Could you stay with me?",
+      "I'm trying to get away.",
+      "Thank you. I was frightened."
+    ],
+    "high": [
+      "I knew I could call you.",
+      "Please help me. I trust you.",
+      "I'm glad you're here.",
+      "Could we leave together?"
+    ],
+    "max": [
+      "Thank you for coming. I feel safe now.",
+      "I knew you'd help me.",
+      "Please stay until I'm alright.",
+      "I'm okay... because you're here."
+    ]
+  },
+  "chain": [
+    "I'm sorry to ask again...",
+    "I still need help.",
+    "I don't think I can manage alone.",
+    "Please, let's get somewhere safe."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Eu tô calmo... desculpa.",
+      "Vou tentar.",
+      "Por favor, me dá um momento.",
+      "Não queria ficar chateado."
+    ],
+    "mid": [
+      "Tá. Vou respirar.",
+      "Tô tentando me acalmar.",
+      "Tudo bem... não quero discutir.",
+      "Obrigado por pedir com jeitinho."
+    ],
+    "high": [
+      "Vou me acalmar. Eu confio em você.",
+      "Tá... não quero te chatear.",
+      "Você tem razão. Preciso de um momento.",
+      "Vou tentar sossegar agora."
+    ],
+    "max": [
+      "Tudo bem. Vou te ouvir.",
+      "Me sinto mais calmo quando você tá aqui.",
+      "Tá... obrigado pela paciência.",
+      "Vou ficar bem. Fica por perto?"
+    ]
+  },
+  "chain": [
+    "Tô tentando...",
+    "Eu ouvi. Desculpa.",
+    "Eu sei, eu sei. Só preciso de um segundo.",
+    "Por favor, não fica pedindo. Tô fazendo o meu melhor."
+  ]
+}

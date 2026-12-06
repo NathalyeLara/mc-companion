@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a biome for the first time, with the AI off. {name} is the readable biome name the prompt would have received (\"Plains\", \"Snowy Taiga\"), so the lines carry it as a proper noun.",
+  "lines": [
+    "{name}... I've never been here. Is it safe?",
+    "Oh. {name}. It's rather pretty, isn't it?",
+    "This is {name}? I hope nothing scary lives here.",
+    "{name}... should we look around?",
+    "I've never seen {name} before.",
+    "It's new to me. {name}, you said?",
+    "Um... is {name} dangerous?",
+    "{name}. I'll stay close.",
+    "This place is unfamiliar. I hope that's alright.",
+    "Oh, {name}. It's nice to see something new.",
+    "I wonder what lives in {name}.",
+    "Could we explore {name} carefully?"
+  ]
+}

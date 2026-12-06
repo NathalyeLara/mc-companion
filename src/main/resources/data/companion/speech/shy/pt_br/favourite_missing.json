@@ -1,0 +1,15 @@
+{
+  "comment": "Com fome, e faz um tempo desde o item preferido dele. Ocupa a vaga da linha de fome. {item} chega no singular e não há pluralização automática, então toda linha é construída em cima do singular. Em português o item pode ser feminino (\"Maçã\"), então nenhuma linha põe \"o\" ou \"meu\" na frente dele.",
+  "lines": [
+    "Hã... a gente tem {item}?",
+    "Eu bem que queria {item} agora.",
+    "Desculpa perguntar, mas... tem {item}?",
+    "Tenho pensado em {item}.",
+    "Você não trouxe {item}, trouxe?",
+    "Tô com fome. {item} seria bom.",
+    "A gente pode achar {item}, por favor?",
+    "Sinto falta de {item}.",
+    "Tudo bem se a gente procurar {item}?",
+    "Eu me sentiria melhor com {item}."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "Ah... tá bom.",
+      "Tô indo. Por favor, espera.",
+      "V-você precisa de mim?",
+      "Tá. Já vou."
+    ],
+    "mid": [
+      "Tô indo. Só um momento.",
+      "Você também podia vir aqui... mas tá bom.",
+      "Ah, você quer que eu fique perto?",
+      "Tá bom. Eu te sigo."
+    ],
+    "high": [
+      "Claro. Tô indo.",
+      "Eu gosto de ficar perto de você.",
+      "É só pedir... eu venho.",
+      "Tô bem aqui. Tá perto o bastante?"
+    ],
+    "max": [
+      "Sempre. Eu venho quando você chamar.",
+      "Tô aqui. Não precisa pedir duas vezes.",
+      "Me sinto melhor do seu lado.",
+      "Tô indo... que bom que você chamou."
+    ]
+  },
+  "chain": [
+    "Eu já tô indo...",
+    "E-eu ouvi. Da primeira vez também.",
+    "Você não precisa chamar tantas vezes.",
+    "Tô bem aqui. Por favor, não se preocupa."
+  ]
+}

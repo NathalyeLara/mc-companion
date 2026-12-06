@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion took badly, with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "Oh... {name}. I'm sorry, I don't think I like it.",
+    "Thank you, but... could I give {name} back?",
+    "I don't know what to do with {name}. Sorry.",
+    "That's kind of you. It's just not for me.",
+    "Um... I appreciate it, but I don't want {name}.",
+    "I'm sorry. I don't think I'll use this.",
+    "Could you keep {name}? Please don't be offended.",
+    "Oh. That's... not quite what I like.",
+    "Thank you for trying. I don't think this suits me.",
+    "I feel bad saying this, but I don't like {name}."
+  ]
+}

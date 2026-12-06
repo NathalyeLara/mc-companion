@@ -1,0 +1,35 @@
+{
+  "comment": "Sorry - a corrente perde a paciencia com o excesso de desculpas; o fecho carinhoso (chain_high_bond) so toca no bond alto.",
+  "tiers": {
+    "low": [
+      "Ah... tá bom.",
+      "Tudo bem. Eu acho.",
+      "Por favor, não se preocupa.",
+      "Eu te perdoo."
+    ],
+    "mid": [
+      "Você não precisa ficar pedindo desculpa.",
+      "Tudo bem. Obrigado por dizer isso.",
+      "Eu fiquei um pouco chateado, mas tá tudo bem.",
+      "A gente pode seguir em frente."
+    ],
+    "high": [
+      "Eu te perdoo. Por favor, não se preocupa tanto.",
+      "Tudo bem. Eu sei que você não fez por mal.",
+      "Obrigado por se importar a ponto de pedir desculpa.",
+      "A gente tá bem. De verdade."
+    ],
+    "max": [
+      "Você não precisa ter medo de errar comigo.",
+      "Eu te perdoo. Você é importante pra mim.",
+      "Tudo bem. Eu confio em você.",
+      "Por favor, não carrega essa preocupação."
+    ]
+  },
+  "chain": [
+    "Tá tudo bem...",
+    "Eu sei... você já disse.",
+    "Você não precisa mesmo pedir desculpa de novo.",
+    "Por favor, acredita em mim. A gente tá bem."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "comment": "Comida que ele gosta, oferecida quando ele não está com fome. Ele admite que gosta e recusa mesmo assim.",
+  "lines": [
+    "Ah, obrigado... mas eu tô cheio.",
+    "Parece gostoso. Só não cabe mais nada.",
+    "Quem sabe depois? Tô bem cheio agora.",
+    "Pode ficar com ele. Obrigado por oferecer.",
+    "Não quero ser mal-educado, mas... mais não, por favor.",
+    "É gentil da sua parte. Mas eu tô cheio.",
+    "Eu gosto, mas não consigo comer mais mesmo.",
+    "A gente pode guardar pra depois?",
+    "Ah... você já me deu o bastante. Obrigado.",
+    "Não, obrigado. Minha barriga precisa descansar."
+  ]
+}

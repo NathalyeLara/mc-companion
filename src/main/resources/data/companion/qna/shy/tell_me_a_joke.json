@@ -1,0 +1,35 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "Um... why did the chicken cross the road? I-I don't know. To get to the other side.",
+      "What do you call a sleeping bull? A bulldozer... sorry.",
+      "Why was the math book sad? It had too many problems.",
+      "What do you call a bear with no teeth? A gummy bear."
+    ],
+    "mid": [
+      "Why did the scarecrow win an award? Because he was outstanding in his field.",
+      "What did one wall say to the other? I'll meet you at the corner.",
+      "Why did the bicycle fall over? It was two-tired.",
+      "What do you call cheese that isn't yours? Nacho cheese."
+    ],
+    "high": [
+      "Why did the computer get cold? It left its Windows open.",
+      "What do you call a fish wearing a crown? A king fish.",
+      "Why did the mushroom get invited? Because he was a fungi.",
+      "What did the ocean say to the beach? Nothing. It just waved."
+    ],
+    "max": [
+      "Why did the moon skip dinner? It was already full.",
+      "What do you call a pile of cats? A meowtain.",
+      "Why did the book join the police? It wanted to go undercover.",
+      "What's a skeleton's least favourite room? The living room."
+    ]
+  },
+  "chain": [
+    "A-another one? Alright...",
+    "Um... why don't eggs tell jokes? They'd crack each other up.",
+    "I hope that one was funny. Sorry if it wasn't.",
+    "That's all I can think of. Please don't make me do another."
+  ]
+}

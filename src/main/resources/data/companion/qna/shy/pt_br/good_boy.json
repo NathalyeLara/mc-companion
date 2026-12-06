@@ -1,0 +1,35 @@
+{
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
+  "tiers": {
+    "low": [
+      "A-ah. Obrigado...",
+      "V-você acha?",
+      "Eu só tava tentando ajudar.",
+      "Por favor, não tira sarro de mim."
+    ],
+    "mid": [
+      "Você acha mesmo?",
+      "Isso é... gentil da sua parte.",
+      "Não sei o que responder.",
+      "Hã. Obrigado."
+    ],
+    "high": [
+      "...Isso me deixa feliz.",
+      "Você não precisa dizer isso, mas... obrigado.",
+      "Fico feliz que você esteja contente comigo.",
+      "E-eu vou tentar continuar indo bem."
+    ],
+    "max": [
+      "Obrigado. Vindo de você, isso significa muito.",
+      "Me sinto um pouco mais corajoso quando você diz isso.",
+      "...Você pode dizer de novo? Por favor?",
+      "Fico feliz de conseguir te fazer feliz."
+    ]
+  },
+  "chain": [
+    "D-de novo? Obrigado.",
+    "Você tá me fazendo corar...",
+    "Eu ouvi. Ouvi mesmo.",
+    "Por favor... você vai me fazer querer me esconder."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "comment": "A corrente mais longa: o Jester ficando sem graca ate entregar o jogo. As oito primeiras falas tocam em qualquer bond; a confissao (chain_max_bond) so no MAX, o unico tier em que romance e permitido.",
+  "tiers": {
+    "low": [
+      "Ah... que gentil da sua parte.",
+      "Eu... não sei o que dizer.",
+      "Obrigado. É muita coisa.",
+      "Hã. Eu gosto de você."
+    ],
+    "mid": [
+      "Você tá falando sério? Obrigado.",
+      "Que fofo da sua parte dizer isso.",
+      "Eu também me importo com você... como amigo.",
+      "Fico feliz que a gente seja companheiro."
+    ],
+    "high": [
+      "Eu também me importo com você. Só fico tímido de dizer.",
+      "Você é importante pra mim.",
+      "Obrigado por ficar do meu lado.",
+      "Me sinto seguro com você."
+    ],
+    "max": [
+      "Eu me importo tanto com você, como amigo.",
+      "Você é meu companheiro mais próximo.",
+      "Não tenho mais medo de dizer. Você é muito querido pra mim.",
+      "Obrigado por me fazer sentir querido."
+    ]
+  },
+  "chain": [
+    "V-você disse de novo...",
+    "Eu ouvi. Ouvi mesmo.",
+    "Não sei como responder toda vez.",
+    "Por favor... eu também me importo com você. É tudo que eu consigo dizer."
+  ]
+}

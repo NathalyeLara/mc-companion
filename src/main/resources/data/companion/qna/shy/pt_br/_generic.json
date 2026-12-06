@@ -1,0 +1,10 @@
+{
+  "comment": "Pool generico de insistencia. Usado quando a corrente da pergunta acaba, ou quando ela nao tem corrente escrita. Trava na ultima fala.",
+  "chain": [
+    "Hã... você tem outra pergunta?",
+    "E-eu vou tentar responder, mas uma de cada vez, por favor.",
+    "Você tá muito curioso sobre mim...",
+    "Tô ficando um pouco nervoso. A gente pode parar por agora?",
+    "Por favor... já chega de perguntas."
+  ]
+}

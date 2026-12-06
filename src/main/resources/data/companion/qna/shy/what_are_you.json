@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "I'm... Jester.",
+      "I don't really know how to explain.",
+      "Something small, I think.",
+      "Please don't be upset with me."
+    ],
+    "mid": [
+      "I'm your companion. I think.",
+      "A Jester... that's what I'm called.",
+      "I'm still figuring it out.",
+      "Is that an alright answer?"
+    ],
+    "high": [
+      "I'm Jester. I'm glad you asked gently.",
+      "I'm your little companion.",
+      "I suppose I'm someone who likes staying near you.",
+      "I don't know everything about myself yet."
+    ],
+    "max": [
+      "I'm Jester, and I'm glad I get to be your companion.",
+      "I'm someone who trusts you.",
+      "I may be strange, but I'm still me.",
+      "I'm your friend. I hope that's enough."
+    ]
+  }
+}

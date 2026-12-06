@@ -1,0 +1,35 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "Hã... por que a galinha atravessou a rua? E-eu não sei. Pra chegar do outro lado.",
+      "O que o tomate foi fazer no banco? Tirar extrato... desculpa.",
+      "Por que o livro de matemática tava triste? Ele tinha problemas demais.",
+      "Como se chama um urso sem dentes? Um ursinho de goma."
+    ],
+    "mid": [
+      "Por que o espantalho ganhou um prêmio? Porque ele era o destaque do campo.",
+      "O que uma parede disse pra outra? Te encontro na esquina.",
+      "Por que a bicicleta caiu? Porque ela tava cansada demais.",
+      "O que o pato disse pra pata? Vem quá."
+    ],
+    "high": [
+      "Por que o computador ficou com frio? Ele deixou as janelas abertas.",
+      "Como se chama um peixe de coroa? Um peixe-rei.",
+      "Por que convidaram o cogumelo pra festa? Porque ele era um fungo divertido.",
+      "O que o mar disse pra praia? Nada. Só deu um tchauzinho com as ondas."
+    ],
+    "max": [
+      "Por que a lua pulou o jantar? Ela já tava cheia.",
+      "Como se chama um monte de gatos? Uma miaunha.",
+      "Por que o livro virou detetive? Ele queria investigar à paisana.",
+      "Qual o cômodo que o esqueleto menos gosta? A sala de estar."
+    ]
+  },
+  "chain": [
+    "O-outra? Tá bom...",
+    "Hã... por que os ovos não contam piada? Eles iam se quebrar de rir.",
+    "Espero que essa tenha sido engraçada. Desculpa se não foi.",
+    "É tudo que eu consigo pensar. Por favor, não me faz contar outra."
+  ]
+}

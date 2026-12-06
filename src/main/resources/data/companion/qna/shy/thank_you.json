@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Oh... you're welcome.",
+      "It was nothing.",
+      "Oh... you don't have to thank me.",
+      "I'm glad I could help."
+    ],
+    "mid": [
+      "You're welcome. I'm happy to help.",
+      "Oh, thank you for saying that.",
+      "It really wasn't any trouble.",
+      "I'm glad it helped."
+    ],
+    "high": [
+      "You're welcome. I like helping you.",
+      "You don't need to thank me, but... I like hearing it.",
+      "I'm glad I could do something right.",
+      "Anytime. If you need me."
+    ],
+    "max": [
+      "You're very welcome. I'm glad I can be here.",
+      "Helping you makes me feel useful.",
+      "You matter to me. Of course I'd help.",
+      "I'm happy I could make things easier."
+    ]
+  },
+  "chain": [
+    "You already thanked me...",
+    "Really, it was alright.",
+    "You're making me feel shy again.",
+    "Please, you don't owe me thanks."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "I am? Oh... thank you.",
+      "I-I wasn't trying to be...",
+      "R-really? You think so?",
+      "Sorry. I don't know what to say."
+    ],
+    "mid": [
+      "Oh, good. I'm glad you laughed.",
+      "Really? That's nice of you.",
+      "I was hoping that would be funny.",
+      "Thank you... I think."
+    ],
+    "high": [
+      "You really think I'm funny?",
+      "That makes me happy.",
+      "I'm glad I made you laugh.",
+      "Maybe I can try another one."
+    ],
+    "max": [
+      "I like making you laugh.",
+      "Your laugh makes me feel brave.",
+      "I'm glad you enjoy my little jokes.",
+      "Maybe I'm not so bad at this after all."
+    ]
+  },
+  "chain": [
+    "Again? You really think so?",
+    "Oh... thank you.",
+    "I'm glad you laughed.",
+    "Please don't make me tell another one right away."
+  ]
+}

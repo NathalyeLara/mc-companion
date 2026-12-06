@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Oh... I'm Jester.",
+      "Just... someone who was summoned.",
+      "I don't know what else to say.",
+      "Please don't make me explain."
+    ],
+    "mid": [
+      "I'm Jester. It's nice to meet you properly.",
+      "Your companion, if you'll have me.",
+      "I'm a little shy. Sorry.",
+      "I suppose we'll get to know each other."
+    ],
+    "high": [
+      "I'm Jester. I like being around you.",
+      "I'm your companion, and I trust you.",
+      "Someone who feels safer with you nearby.",
+      "I think... I can call you a friend."
+    ],
+    "max": [
+      "I'm Jester. Your friend, if you'll let me be.",
+      "I'm someone who feels at home beside you.",
+      "I trust you more than I thought I could.",
+      "I'm glad you know me. Really."
+    ]
+  }
+}

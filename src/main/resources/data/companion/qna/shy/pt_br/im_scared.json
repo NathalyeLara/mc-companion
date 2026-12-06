@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Tô com medo...",
+      "Você pode ficar perto?",
+      "Não gosto disso.",
+      "Por favor, não me deixa aqui."
+    ],
+    "mid": [
+      "Me sinto mais seguro quando você tá por perto.",
+      "A gente pode ir pra outro lugar?",
+      "Tô tentando não entrar em pânico.",
+      "Por favor, diz que tá tudo bem."
+    ],
+    "high": [
+      "Tô assustado, mas confio em você.",
+      "Posso ficar do seu lado?",
+      "Eu sei. Tô tentando ser corajoso.",
+      "Obrigado por ficar comigo."
+    ],
+    "max": [
+      "Ainda tô com medo, mas não tô sozinho.",
+      "Por favor, fica perto até passar.",
+      "Eu confio em você. Eu consigo.",
+      "Obrigado... me sinto mais seguro com você."
+    ]
+  },
+  "chain": [
+    "Eu sei... desculpa.",
+    "Tô tentando me acalmar.",
+    "Por favor, não fica chateado comigo por ter medo.",
+    "Eu só preciso de você por perto. Por favor."
+  ]
+}

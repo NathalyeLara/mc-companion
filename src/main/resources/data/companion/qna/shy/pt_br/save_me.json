@@ -1,0 +1,35 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Por favor, me ajuda!",
+      "Tô com medo!",
+      "Você pode me tirar daqui?",
+      "Não sei o que fazer!"
+    ],
+    "mid": [
+      "Por favor... preciso da sua ajuda.",
+      "Você pode ficar comigo?",
+      "Tô tentando fugir.",
+      "Obrigado. Eu tava assustado."
+    ],
+    "high": [
+      "Eu sabia que podia te chamar.",
+      "Por favor, me ajuda. Eu confio em você.",
+      "Fico feliz que você tá aqui.",
+      "A gente pode ir embora junto?"
+    ],
+    "max": [
+      "Obrigado por vir. Agora me sinto seguro.",
+      "Eu sabia que você ia me ajudar.",
+      "Por favor, fica até eu ficar bem.",
+      "Eu tô bem... porque você tá aqui."
+    ]
+  },
+  "chain": [
+    "Desculpa pedir de novo...",
+    "Ainda preciso de ajuda.",
+    "Acho que não consigo sozinho.",
+    "Por favor, vamos pra um lugar seguro."
+  ]
+}

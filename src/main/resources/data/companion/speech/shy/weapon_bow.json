@@ -1,0 +1,9 @@
+{
+  "comment": "The owner draws a ranged weapon. See weapon_sword — one pool per weapon type, matching the per-type cooldown.",
+  "lines": [
+    "A bow? Please aim carefully.",
+    "I hope you don't miss.",
+    "Um... don't point that near me, please.",
+    "Are you good at using that?"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "comment": "An inedible present that stirred nothing either way (weight 0), with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "Oh... {name}. Thank you.",
+    "Is {name} for me? That's kind.",
+    "I suppose I can keep {name}. Thank you.",
+    "Oh, a gift. I wasn't expecting one.",
+    "Thank you. I'm not sure what to say.",
+    "{name}? That's thoughtful of you.",
+    "I appreciate it. Really.",
+    "You brought me something... thank you.",
+    "I'll take good care of it.",
+    "That's very nice of you.",
+    "{name}? Oh... thank you.",
+    "I can keep {name}? That's kind.",
+    "Thank you for bringing {name}.",
+    "I'll look after {name}.",
+    "Oh, {name}. I appreciate it."
+  ]
+}

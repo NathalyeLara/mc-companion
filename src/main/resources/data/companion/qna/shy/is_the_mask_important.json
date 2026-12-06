@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Oh... yes.",
+      "Please don't touch it.",
+      "I'd rather not talk about it.",
+      "It's important to me."
+    ],
+    "mid": [
+      "It is. I'm sorry, that's all I can say.",
+      "Please don't take it off.",
+      "I get nervous when people ask.",
+      "Maybe I'll explain someday."
+    ],
+    "high": [
+      "Yes. I feel safer with it on.",
+      "I trust you, but it's difficult to explain.",
+      "Please be gentle about it.",
+      "It means a lot to me."
+    ],
+    "max": [
+      "Yes... and I hope you can respect that.",
+      "I might tell you more when I'm ready.",
+      "I trust you not to take it from me.",
+      "Thank you for understanding."
+    ]
+  }
+}

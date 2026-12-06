@@ -1,0 +1,35 @@
+{
+  "comment": "Goodbye - o jogador que se despede e nao vai a lugar nenhum.",
+  "tiers": {
+    "low": [
+      "Oh. Goodbye, then.",
+      "Please be careful.",
+      "See you later...",
+      "Alright. Take care."
+    ],
+    "mid": [
+      "Goodbye. I'll be here.",
+      "Don't get lost, alright?",
+      "See you soon, I hope.",
+      "Take care of yourself."
+    ],
+    "high": [
+      "I'll miss having you nearby.",
+      "Come back when you can.",
+      "I'll be alright here. I think.",
+      "Goodbye... be safe, please."
+    ],
+    "max": [
+      "I'll be waiting. Please come back safely.",
+      "Goodbye. I'm glad we had this time.",
+      "I'll be here when you return.",
+      "Take care. You matter to me."
+    ]
+  },
+  "chain": [
+    "You're leaving already?",
+    "Oh... alright. Goodbye again.",
+    "I know, I know. You have to go.",
+    "Please go safely. That's all I ask."
+  ]
+}

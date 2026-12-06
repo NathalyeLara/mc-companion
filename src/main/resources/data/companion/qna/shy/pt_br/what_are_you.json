@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Eu sou... o Jester.",
+      "Não sei bem como explicar.",
+      "Uma coisa pequena, eu acho.",
+      "Por favor, não fica chateado comigo."
+    ],
+    "mid": [
+      "Sou seu companheiro. Eu acho.",
+      "Um Jester... é assim que me chamam.",
+      "Ainda tô descobrindo.",
+      "Essa resposta serve?"
+    ],
+    "high": [
+      "Sou o Jester. Fico feliz que você perguntou com jeitinho.",
+      "Sou seu companheirinho.",
+      "Acho que sou alguém que gosta de ficar perto de você.",
+      "Ainda não sei tudo sobre mim."
+    ],
+    "max": [
+      "Sou o Jester, e fico feliz de poder ser seu companheiro.",
+      "Sou alguém que confia em você.",
+      "Posso ser estranho, mas continuo sendo eu.",
+      "Sou seu amigo. Espero que isso baste."
+    ]
+  }
+}

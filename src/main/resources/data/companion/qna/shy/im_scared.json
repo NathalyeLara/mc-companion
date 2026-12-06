@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "I'm scared...",
+      "Could you stay close?",
+      "I don't like this.",
+      "Please don't leave me here."
+    ],
+    "mid": [
+      "I feel safer when you're nearby.",
+      "Could we go somewhere else?",
+      "I'm trying not to panic.",
+      "Please tell me it's alright."
+    ],
+    "high": [
+      "I'm frightened, but I trust you.",
+      "Could I stay beside you?",
+      "I know. I'm trying to be brave.",
+      "Thank you for staying with me."
+    ],
+    "max": [
+      "I'm still scared, but I'm not alone.",
+      "Please stay close until it passes.",
+      "I trust you. I can do this.",
+      "Thank you... I feel safer with you."
+    ]
+  },
+  "chain": [
+    "I know... I'm sorry.",
+    "I'm trying to calm down.",
+    "Please don't be upset with me for being scared.",
+    "I just need you nearby. Please."
+  ]
+}

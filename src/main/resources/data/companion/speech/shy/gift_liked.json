@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion enjoyed, with the AI off. {name} is the item's hover name, singular.",
+  "lines": [
+    "Oh! {name}? For me? Thank you!",
+    "You chose {name} for me? That's very kind.",
+    "I... I really like {name}. Thank you.",
+    "This is lovely. Thank you for thinking of me.",
+    "{name}! Oh, I wasn't expecting a gift.",
+    "Are you sure I can keep {name}? Thank you.",
+    "That's so thoughtful of you.",
+    "I like it. I really do.",
+    "You didn't have to give me {name}... but I'm glad you did.",
+    "Oh. A gift. Thank you... really."
+  ]
+}

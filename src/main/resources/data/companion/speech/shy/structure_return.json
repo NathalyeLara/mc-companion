@@ -1,0 +1,19 @@
+{
+  "comment": "Walking back into a structure already spoken about, with the AI off. {name} is the readable structure name.",
+  "lines": [
+    "A {name} again. I think I know this place.",
+    "We're back at the {name}. Is that alright?",
+    "Oh... this place looks familiar.",
+    "I hope it's safe this time.",
+    "Back here? I'll stay close.",
+    "The {name} again. Let's be careful.",
+    "I think I know where to go.",
+    "It's less frightening when it's familiar.",
+    "Shall we look around again?",
+    "Oh, it's this place. Alright.",
+    "Back at {name}. I think I know it.",
+    "{name} again... let's be careful.",
+    "{name} again. I feel a little less nervous here.",
+    "I think {name} is less frightening this time."
+  ]
+}

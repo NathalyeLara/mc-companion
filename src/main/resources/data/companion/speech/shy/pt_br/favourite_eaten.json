@@ -1,0 +1,15 @@
+{
+  "comment": "Comendo o item que ele passou a preferir. O tom é reconhecimento, não surpresa — ele já sabe que gosta, e a graça é ele dizer isso. {item} chega no singular, então as linhas ou se apoiam na dêixis ou citam o nome puro.",
+  "lines": [
+    "Ah... {item}. Obrigado. Eu gosto muito desse.",
+    "Você lembrou de {item}? Que gentil.",
+    "Eu tava torcendo por {item}. Obrigado.",
+    "{item}... eu gosto muito.",
+    "Posso ganhar outro {item} um dia? Por favor?",
+    "Esse é o meu favorito. Obrigado.",
+    "Fico feliz que é {item}.",
+    "Você escolheu bem. Hã... obrigado.",
+    "{item} me faz sentir melhor.",
+    "Eu nunca canso de {item}."
+  ]
+}

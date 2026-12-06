@@ -1,0 +1,15 @@
+{
+  "comment": "Hungry, and it's been a while since his preferred item. Takes the hunger line's slot. {item} arrives singular and there is no automatic pluralisation, so every line is built around the singular.",
+  "lines": [
+    "Um... do we have any {item}?",
+    "I could really use {item} right now.",
+    "Sorry to ask, but... is there {item}?",
+    "I've been thinking about {item}.",
+    "I don't suppose you brought {item}?",
+    "I'm hungry. {item} would be nice.",
+    "Could we find some {item}, please?",
+    "I miss having {item}.",
+    "Would it be alright to look for {item}?",
+    "I would feel better with {item}."
+  ]
+}

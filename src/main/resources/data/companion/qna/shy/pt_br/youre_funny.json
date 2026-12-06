@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Eu sou? Ah... obrigado.",
+      "E-eu não tava tentando ser...",
+      "S-sério? Você acha?",
+      "Desculpa. Não sei o que dizer."
+    ],
+    "mid": [
+      "Ah, que bom. Fico feliz que você riu.",
+      "Sério? Que gentil.",
+      "Eu tava torcendo pra ser engraçado.",
+      "Obrigado... eu acho."
+    ],
+    "high": [
+      "Você acha mesmo que eu sou engraçado?",
+      "Isso me deixa feliz.",
+      "Fico feliz de ter te feito rir.",
+      "Talvez eu possa tentar outra."
+    ],
+    "max": [
+      "Gosto de te fazer rir.",
+      "Sua risada me faz sentir corajoso.",
+      "Fico feliz que você goste das minhas piadinhas.",
+      "Talvez eu não seja tão ruim nisso, afinal."
+    ]
+  },
+  "chain": [
+    "De novo? Você acha mesmo?",
+    "Ah... obrigado.",
+    "Fico feliz que você riu.",
+    "Por favor, não me faz contar outra agora."
+  ]
+}

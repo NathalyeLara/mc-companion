@@ -1,0 +1,29 @@
+{
+  "comment": "Nada no jogo mostra o rosto dele, entao ate no max ele chega perto e ainda adia.",
+  "tiers": {
+    "low": [
+      "Ah... prefiro que não.",
+      "Por favor, não me pede isso.",
+      "A-ainda não.",
+      "Desculpa. Não."
+    ],
+    "mid": [
+      "Talvez um dia...",
+      "Ainda fico nervoso com isso.",
+      "A gente pode esperar um pouco?",
+      "Acho que não tô pronto."
+    ],
+    "high": [
+      "Eu confio em você, mas... ainda sou tímido.",
+      "Talvez se você pedir com jeitinho.",
+      "Tô pensando nisso.",
+      "Ainda não. Por favor, entende."
+    ],
+    "max": [
+      "...Tá bom. Eu confio em você.",
+      "Se for você, acho que eu consigo.",
+      "Tá... mas por favor, com cuidado.",
+      "Ainda tô nervoso. Mas sim."
+    ]
+  }
+}

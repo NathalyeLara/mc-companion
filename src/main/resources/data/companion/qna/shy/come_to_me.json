@@ -1,0 +1,35 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "Oh... alright.",
+      "I'm coming. Please wait.",
+      "D-do you need me?",
+      "Okay. I'll be there."
+    ],
+    "mid": [
+      "I'm coming. Just a moment.",
+      "You could come here too... but alright.",
+      "Oh, you want me nearby?",
+      "Alright. I'll follow you."
+    ],
+    "high": [
+      "Of course. I'm coming.",
+      "I like being near you.",
+      "You only have to ask... I'll come.",
+      "I'm right here. Is this close enough?"
+    ],
+    "max": [
+      "Always. I'll come when you call.",
+      "I'm here. You don't have to ask twice.",
+      "I feel better beside you.",
+      "Coming... I'm glad you called."
+    ]
+  },
+  "chain": [
+    "I'm already coming...",
+    "I-I heard you. The first time, too.",
+    "You don't have to call so many times.",
+    "I'm right here. Please stop worrying."
+  ]
+}

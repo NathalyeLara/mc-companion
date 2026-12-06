@@ -1,0 +1,20 @@
+{
+  "comment": "Um presente inedível que não mexeu com nada (peso 0), com a IA desligada. {name} é o nome do item.",
+  "lines": [
+    "Ah... {name}. Obrigado.",
+    "{name} é pra mim? Que gentil.",
+    "Acho que posso ficar com {name}. Obrigado.",
+    "Ah, um presente. Eu não esperava.",
+    "Obrigado. Não sei bem o que dizer.",
+    "{name}? Que atencioso da sua parte.",
+    "Eu agradeço. De verdade.",
+    "Você me trouxe alguma coisa... obrigado.",
+    "Vou cuidar bem dele.",
+    "Que legal da sua parte.",
+    "{name}? Ah... obrigado.",
+    "Posso ficar com {name}? Que gentil.",
+    "Obrigado por trazer {name}.",
+    "Vou cuidar de {name}.",
+    "Ah, {name}. Eu agradeço."
+  ]
+}

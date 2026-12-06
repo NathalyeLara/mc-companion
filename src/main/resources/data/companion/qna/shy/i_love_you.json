@@ -1,0 +1,35 @@
+{
+  "comment": "The longest chain: the Jester getting flustered until he gives the game away. The first eight lines play at any bond; the confession (chain_max_bond) only at MAX, the one tier where romance is allowed.",
+  "tiers": {
+    "low": [
+      "Oh... that's kind of you.",
+      "I... don't know what to say.",
+      "Thank you. That's a lot.",
+      "Um. I appreciate you."
+    ],
+    "mid": [
+      "You mean that? Thank you.",
+      "That's very sweet of you to say.",
+      "I care about you too... as my friend.",
+      "I'm glad we're companions."
+    ],
+    "high": [
+      "I care about you too. I'm just shy saying it.",
+      "You're important to me.",
+      "Thank you for staying by my side.",
+      "I feel safe with you."
+    ],
+    "max": [
+      "I care about you so much, as a friend.",
+      "You're my closest companion.",
+      "I'm not afraid to say it now. You're dear to me.",
+      "Thank you for making me feel wanted."
+    ]
+  },
+  "chain": [
+    "Y-you said that again...",
+    "I heard you. I really did.",
+    "I don't know how to answer every time.",
+    "Please... I care about you too. That's all I can say."
+  ]
+}
