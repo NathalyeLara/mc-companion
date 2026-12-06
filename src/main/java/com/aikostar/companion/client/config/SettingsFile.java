@@ -31,6 +31,7 @@ public final class SettingsFile {
     private static final String AI_ENABLED_FIELD = "aiEnabled";
     private static final String WELCOME_SEEN_FIELD = "welcomeSeen";
     private static final String PERSONALITY_FIELD = "personality";
+    private static final String PERSONALITY_INTRO_SEEN_FIELD = "personalityIntroSeen";
 
     /** Read once, then held: the file changes only when something writes it. */
     private static CompanionSettings cached;
@@ -65,6 +66,7 @@ public final class SettingsFile {
         json.addProperty(AI_ENABLED_FIELD, settings.aiEnabled());
         json.addProperty(WELCOME_SEEN_FIELD, settings.welcomeSeen());
         json.addProperty(PERSONALITY_FIELD, settings.personality());
+        json.addProperty(PERSONALITY_INTRO_SEEN_FIELD, settings.personalityIntroSeen());
 
         Path file = path();
         try {
@@ -104,7 +106,8 @@ public final class SettingsFile {
                     string(json, LANGUAGE_FIELD, CompanionSettings.DEFAULT_LANGUAGE),
                     bool(json, AI_ENABLED_FIELD, true),
                     bool(json, WELCOME_SEEN_FIELD, false),
-                    personality(json, file));
+                    personality(json, file),
+                    bool(json, PERSONALITY_INTRO_SEEN_FIELD, false));
         } catch (RuntimeException e) {
             LOGGER.warn("{} is not valid JSON, ignoring it", file);
             return CompanionSettings.DEFAULT;

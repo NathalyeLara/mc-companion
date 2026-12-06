@@ -9,6 +9,7 @@ import com.aikostar.companion.credentials.CompanionCredentials;
 import com.aikostar.companion.credentials.CompanionSettings;
 import com.aikostar.companion.network.CredentialsPacket;
 import com.aikostar.companion.network.ModNetwork;
+import com.aikostar.companion.personality.Personality;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -16,6 +17,7 @@ import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,14 +61,19 @@ public class CompanionConfigScreen extends Screen {
     private static final int STATUS_Y = 62;
     private static final int MODEL_ROW_Y = 74;
     private static final int LIST_Y = 98;
-    private static final int LIST_HEIGHT = 96;
+    private static final int LIST_HEIGHT = 80;
     private static final int LANGUAGE_ROW_Y = LIST_Y + LIST_HEIGHT + BUTTON_GAP;
     /** The line under the checkboxes, used only when they are locked. Reserved either way so the
      * panel does not change height between the main menu and in-game. */
     private static final int LANGUAGE_HINT_Y = LANGUAGE_ROW_Y + WIDGET_HEIGHT + 3;
     private static final int LANGUAGE_HINT_HEIGHT = 11;
     private static final int AI_ROW_Y = LANGUAGE_HINT_Y + LANGUAGE_HINT_HEIGHT + 2;
-    private static final int BUTTONS_Y = AI_ROW_Y + WIDGET_HEIGHT + BUTTON_GAP;
+    private static final int PERSONALITY_ROW_Y = AI_ROW_Y + WIDGET_HEIGHT + 4;
+    /** Two lines under the personality button: what the choice applies to, and what it does not. */
+    private static final int PERSONALITY_HINT_Y = PERSONALITY_ROW_Y + WIDGET_HEIGHT + 3;
+    private static final int PERSONALITY_HINT_LINES = 2;
+    private static final int HINT_LINE_HEIGHT = 10;
+    private static final int BUTTONS_Y = PERSONALITY_HINT_Y + PERSONALITY_HINT_LINES * HINT_LINE_HEIGHT + 4;
     private static final int PANEL_HEIGHT = BUTTONS_Y + WIDGET_HEIGHT + PADDING;
 
     private static final int TEXT_COLOR = 0xFF404040;
@@ -106,6 +113,11 @@ public class CompanionConfigScreen extends Screen {
      * the opt-out, exactly as the welcome screen phrases it.
      */
     private boolean withoutAi;
+    /**
+     * The personality for the next Jester, held here for the same reason as {@link #language}.
+     * Written by Save; a Jester that already exists never reads it.
+     */
+    private Personality personality;
     /** Survives the re-{@link #init} a window resize causes. */
     private boolean freeOnly = true;
     /** The last catalog state the list was built for, so {@link #tick} can spot it changing. */
@@ -132,6 +144,7 @@ public class CompanionConfigScreen extends Screen {
         CompanionSettings settings = SettingsFile.load();
         this.language = settings.language();
         this.withoutAi = !settings.aiEnabled();
+        this.personality = Personality.byId(settings.personality());
     }
 
     @Override
@@ -240,6 +253,17 @@ public class CompanionConfigScreen extends Screen {
                 CompanionConfigScreen.this.withoutAi = this.selected();
             }
         });
+
+        // Same button as the welcome screen's. Coming back from the choice re-runs init, which
+        // rebuilds this label with the new name; the disk only hears about it on Save.
+        this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.companion.personality.button",
+                                Component.translatable(this.personality.nameKey())),
+                        button -> this.minecraft.setScreen(new PersonalityScreen(this,
+                                Component.translatable("gui.companion.personality.title.next"),
+                                this.personality, chosen -> this.personality = chosen, () -> { })))
+                .bounds(contentLeft, top + PERSONALITY_ROW_Y, FIELD_WIDTH, WIDGET_HEIGHT)
+                .build());
 
         this.addRenderableWidget(Button.builder(
                         Component.translatable("gui.companion.config.save"), button -> this.save())
@@ -411,12 +435,12 @@ public class CompanionConfigScreen extends Screen {
             return;
         }
 
-        // welcomeSeen is read back off disk rather than remembered from the constructor: this
-        // screen shows the language and the AI switch and nothing else in that file, and saving a
-        // stale copy of a field it does not show is how a setting silently reverts.
+        // The two flags are read back off disk rather than remembered from the constructor: this
+        // screen does not show them, and saving a stale copy of a field it does not show is how a
+        // setting silently reverts.
         CompanionSettings previous = SettingsFile.load();
         CompanionSettings settings = new CompanionSettings(this.language, !this.withoutAi,
-                previous.welcomeSeen(), previous.personality());
+                previous.welcomeSeen(), this.personality.id(), previous.personalityIntroSeen());
         if (!SettingsFile.save(settings)) {
             this.testStatus = Component.translatable("gui.companion.config.save.failed_settings");
             this.testStatusColor = BAD_COLOR;
@@ -465,6 +489,16 @@ public class CompanionConfigScreen extends Screen {
             graphics.drawString(this.font,
                     Component.translatable("gui.companion.config.language.locked"),
                     left + PADDING, top + LANGUAGE_HINT_Y, HINT_COLOR, false);
+        }
+
+        // Without this, changing the choice here with a Jester already in the world looks broken:
+        // the Jester keeps the personality it was born with.
+        int hintY = top + PERSONALITY_HINT_Y;
+        List<FormattedCharSequence> hint = this.font.split(
+                Component.translatable("gui.companion.personality.config_hint"), FIELD_WIDTH);
+        for (int i = 0; i < Math.min(hint.size(), PERSONALITY_HINT_LINES); i++) {
+            graphics.drawString(this.font, hint.get(i), left + PADDING, hintY + i * HINT_LINE_HEIGHT,
+                    HINT_COLOR, false);
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);

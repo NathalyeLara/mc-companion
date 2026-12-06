@@ -3,6 +3,7 @@ package com.aikostar.companion.qna;
 import com.aikostar.companion.bond.BondTier;
 import com.aikostar.companion.credentials.CredentialStore;
 import com.aikostar.companion.entity.CompanionEntity;
+import com.aikostar.companion.personality.Personality;
 import com.aikostar.companion.speech.RecentLines;
 import com.aikostar.companion.speech.SpeechPools;
 import com.mojang.logging.LogUtils;
@@ -66,8 +67,9 @@ public record QnaResponse(String line, boolean givesBond, boolean first) {
         // The asker's own language: the answer goes into their chat alone, and an entry with no
         // file in that language answers in English rather than staying silent.
         String language = CredentialStore.get(player.getUUID()).language();
+        Personality personality = companion.getPersonality();
 
-        QnaEntry entry = QnaPools.entry(language, question);
+        QnaEntry entry = QnaPools.entry(personality, language, question);
         if (entry == null) {
             LOGGER.warn("No Q&A entry loaded for '{}' - staying silent", question.getId());
             return null;
@@ -82,7 +84,7 @@ public record QnaResponse(String line, boolean givesBond, boolean first) {
         int index = QnaChains.next(player, question, companion.level().getGameTime());
 
         if (index == 0) {
-            List<String> answers = answersFor(companion, language, entry, question, tier);
+            List<String> answers = answersFor(companion, personality, language, entry, question, tier);
             if (answers.isEmpty()) {
                 LOGGER.warn("Q&A entry '{}' has no lines in tier {} - staying silent", question.getId(), tier);
                 return null;
@@ -97,7 +99,7 @@ public record QnaResponse(String line, boolean givesBond, boolean first) {
             return new QnaResponse(chain.get(rung), false, false);
         }
 
-        List<String> generic = QnaPools.generic(language);
+        List<String> generic = QnaPools.generic(personality, language);
         if (generic.isEmpty()) {
             LOGGER.warn("Chain of '{}' ran out and no generic pool is loaded - staying silent", question.getId());
             return null;
@@ -116,12 +118,12 @@ public record QnaResponse(String line, boolean givesBond, boolean first) {
      * he is actually hungry or starving the answer comes out of the same pool he complains from on
      * his own, so the reply never contradicts the hunger bar or the line he said a minute ago.
      */
-    private static List<String> answersFor(CompanionEntity companion, String language, QnaEntry entry,
-                                           QnaQuestion question, BondTier tier) {
+    private static List<String> answersFor(CompanionEntity companion, Personality personality, String language,
+                                           QnaEntry entry, QnaQuestion question, BondTier tier) {
         if (question == QnaQuestion.ARE_YOU_HUNGRY) {
             String pool = companion.getSatiety().stage().getPoolName();
             if (pool != null) {
-                List<String> hungry = SpeechPools.lines(language, pool);
+                List<String> hungry = SpeechPools.lines(personality, language, pool);
                 if (!hungry.isEmpty()) {
                     return hungry;
                 }

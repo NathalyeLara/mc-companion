@@ -17,6 +17,7 @@ import com.aikostar.companion.memory.MemoryType;
 import com.aikostar.companion.mood.MoodAxis;
 import com.aikostar.companion.mood.MoodState;
 import com.aikostar.companion.personality.Personality;
+import com.aikostar.companion.personality.PersonalityPools;
 import com.aikostar.companion.personality.PersonalityStore;
 import com.aikostar.companion.preference.PreferenceLog;
 import com.aikostar.companion.qna.QnaChains;
@@ -296,6 +297,14 @@ public class CompanionCommand {
         context.getSource().sendSuccess(() -> Component.translatable(
                 "command.companion.personality.set", target.getDisplayName(),
                 Component.translatable(personality.nameKey()), personality.id()), true);
+        // Allowed anyway, so lines can be heard while they are being written — but said out loud.
+        if (!PersonalityPools.isComplete(personality)) {
+            int missing = PersonalityPools.missingLoaded(personality).size();
+            context.getSource().sendSuccess(() -> Component.translatable(
+                    "command.companion.personality.incomplete",
+                    Component.translatable(personality.nameKey()), missing)
+                    .withStyle(ChatFormatting.YELLOW), false);
+        }
         return 1;
     }
 
@@ -1286,7 +1295,7 @@ public class CompanionCommand {
         }
 
         for (String pool : pools) {
-            int size = SpeechPools.lines(pool).size();
+            int size = SpeechPools.lines(companion.getPersonality(), companion.getOwnerLanguage(), pool).size();
             int window = RecentLines.window(size);
             if (window == 0) {
                 String line = String.format("  %-14s pool of %d — window 0, nothing blocked", pool, size);

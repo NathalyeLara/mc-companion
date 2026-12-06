@@ -3,9 +3,11 @@ package com.aikostar.companion.ai;
 import com.aikostar.companion.entity.CompanionEntity;
 import com.aikostar.companion.memory.MemoryEntry;
 import com.aikostar.companion.memory.MemoryLog;
+import com.aikostar.companion.memory.MemoryType;
 import com.aikostar.companion.speech.CompanionEventLog;
 import com.aikostar.companion.speech.Dialogue;
 import com.aikostar.companion.speech.SpeechEvent;
+import com.aikostar.companion.speech.SpeechEventType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
@@ -56,9 +58,11 @@ public final class SpeechContext {
         context.append('\n').append("What is around you at this moment:\n");
         appendWorld(context, companion, owner);
 
-        String memories = describeMemories(companion.getMemories());
+        String memories = describeMemories(companion.getMemories(), event);
         if (!memories.isEmpty()) {
-            context.append('\n').append("Things you still carry with you:\n").append(memories);
+            context.append('\n').append("Older things you remember. They are background for your"
+                    + " mood, not something to bring up unless it fits what is happening now:\n")
+                    .append(memories);
         }
 
         String history = describeHistory(companion, event);
@@ -219,34 +223,49 @@ public final class SpeechContext {
         return level.dimension().location().getPath().replace('_', ' ');
     }
 
-    /** One line per active memory, its weight spelled out rather than printed. */
-    private static String describeMemories(MemoryLog memories) {
+    /**
+     * One line per active memory, its weight spelled out rather than printed.
+     *
+     * <p>A gift being reacted to right now is already in the log by the time this runs, so the
+     * memory of that same item is skipped: listed twice — once as the event, once as something
+     * carried from before — the model reads it as two gifts, or as one it has had for ages.
+     */
+    private static String describeMemories(MemoryLog memories, SpeechEvent current) {
+        String currentGift = current.type() == SpeechEventType.PRESENTE ? current.subject() : null;
         StringBuilder lines = new StringBuilder(256);
         for (MemoryEntry entry : memories.getEntries()) {
+            if (currentGift != null && entry.getType() == MemoryType.PRESENTE
+                    && currentGift.equalsIgnoreCase(entry.getSubject())) {
+                continue;
+            }
             lines.append("- ").append(entry.getType().getPromptName(entry.getSubject()))
-                    .append(", ").append(describeWeight(entry)).append('\n');
+                    .append(" (").append(describeWeight(entry)).append(")\n");
         }
         return lines.toString();
     }
 
-    /** How much a memory still weighs, in words: which way it pulls and how hard. */
+    /**
+     * How much a memory still weighs, in words: which way it pulls and how hard.
+     *
+     * <p>Plain labels, no figures of speech. "The poppy your owner gave you, which still warms
+     * you" came back from the model as a poppy that was physically warm — small models take a
+     * metaphor in the context as a fact about the world.
+     */
     private static String describeWeight(MemoryEntry entry) {
         float weight = Math.abs(entry.getWeight());
         String strength;
         if (weight < 1.0F) {
-            strength = "barely";
+            strength = "faint";
         } else if (weight < 2.5F) {
-            strength = "a little";
+            strength = "mild";
         } else if (weight < 4.0F) {
-            strength = "quite a bit";
+            strength = "strong";
         } else {
-            strength = "deeply";
+            strength = "very strong";
         }
 
-        String direction = entry.getWeight() >= 0.0F
-                ? "which still warms you "
-                : "which still stings ";
-        return direction + strength + (entry.isPermanent() ? ", and always will" : "");
+        String direction = entry.getWeight() >= 0.0F ? "a good memory, " : "a bad memory, ";
+        return direction + strength + (entry.isPermanent() ? ", never fades" : "");
     }
 
     /**

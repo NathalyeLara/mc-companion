@@ -44,17 +44,17 @@ public final class CompanionSpeech {
     private static final String SPEAKER = "<Jester> ";
 
     /** The nudge under a line that is waiting on an answer. See {@link #open}. */
-    private static final Component HINT = Component.literal("(type in the chat to answer)")
+    private static final Component HINT = Component.translatable("message.companion.speech.hint")
             .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC);
 
     /** Said when the answer arrives with the companion too far off to have heard it. */
     private static final Component TOO_FAR =
-            Component.literal("(Jester is too far away to hear you)")
+            Component.translatable("message.companion.speech.too_far")
                     .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC);
 
     /** Said when the model gave nothing anybody could speak. See {@link #deliverReaction}. */
     private static final Component NO_ANSWER =
-            Component.literal("(Jester doesn't answer)")
+            Component.translatable("message.companion.speech.no_answer")
                     .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC);
 
     /**
@@ -187,7 +187,7 @@ public final class CompanionSpeech {
         if (reply.deltas().isEmpty()) {
             LOGGER.info("Companion reaction moved no mood axis");
         } else {
-            LOGGER.info("Companion reaction deltas: {}", reply.deltas());
+            LOGGER.debug("Companion reaction deltas: {}", reply.deltas());
             reply.applyTo(companion.getMood());
         }
 

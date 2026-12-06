@@ -67,11 +67,11 @@ public class PersonalityStore extends SavedData {
     /**
      * {@code personality} if this server can voice it, {@link Personality#DEFAULT} otherwise.
      *
-     * <p>Until the per-personality line pools exist (task 03, {@code PersonalityPools.isComplete}),
-     * only the default has every line written, so it is the only one accepted.
+     * <p>"Can voice" is {@link PersonalityPools#isComplete}: every Debochado pool written for it in
+     * every language, so a player never picks a Jester who half-speaks someone else's lines.
      */
     private static Personality acceptable(Personality personality) {
-        return personality == Personality.DEFAULT ? personality : Personality.DEFAULT;
+        return PersonalityPools.isComplete(personality) ? personality : Personality.DEFAULT;
     }
 
     public static PersonalityStore load(CompoundTag tag) {

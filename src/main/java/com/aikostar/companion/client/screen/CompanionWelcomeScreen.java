@@ -7,6 +7,7 @@ import com.aikostar.companion.credentials.CompanionCredentials;
 import com.aikostar.companion.credentials.CompanionSettings;
 import com.aikostar.companion.network.CredentialsPacket;
 import com.aikostar.companion.network.ModNetwork;
+import com.aikostar.companion.personality.Personality;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -55,7 +56,8 @@ public class CompanionWelcomeScreen extends Screen {
     private static final int KEY_FIELD_Y = KEY_LABEL_Y + 12;
     private static final int STATUS_Y = KEY_FIELD_Y + WIDGET_HEIGHT + 5;
     private static final int NO_AI_ROW_Y = STATUS_Y + LINE_HEIGHT + 4;
-    private static final int BUTTONS_Y = NO_AI_ROW_Y + WIDGET_HEIGHT + BUTTON_GAP;
+    private static final int PERSONALITY_ROW_Y = NO_AI_ROW_Y + WIDGET_HEIGHT + 4;
+    private static final int BUTTONS_Y = PERSONALITY_ROW_Y + WIDGET_HEIGHT + BUTTON_GAP;
     private static final int PANEL_HEIGHT = BUTTONS_Y + WIDGET_HEIGHT + PADDING;
 
     private static final int TEXT_COLOR = 0xFF404040;
@@ -79,6 +81,8 @@ public class CompanionWelcomeScreen extends Screen {
     private String keyText;
     private String language;
     private boolean withoutAi;
+    /** The personality for the next Jester; written with the rest on Start. */
+    private Personality personality;
     /**
      * Whether the last test of the <em>current</em> key text came back as anything but a refusal.
      * Typing clears it: a verdict belongs to the key it was asked about.
@@ -109,6 +113,7 @@ public class CompanionWelcomeScreen extends Screen {
         // stored one is the answer, and this screen is only being re-read.
         this.language = settings.welcomeSeen() ? settings.language() : clientLanguage();
         this.withoutAi = !settings.aiEnabled();
+        this.personality = Personality.byId(settings.personality());
     }
 
     /**
@@ -189,6 +194,17 @@ public class CompanionWelcomeScreen extends Screen {
                 CompanionWelcomeScreen.this.updateAiFields();
             }
         });
+
+        // Opens the choice and comes back here: init runs again on the way back, so the label below
+        // is rebuilt with whatever was confirmed. Nothing reaches the disk until Start.
+        this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.companion.personality.button",
+                                Component.translatable(this.personality.nameKey())),
+                        button -> this.minecraft.setScreen(new PersonalityScreen(this,
+                                Component.translatable("gui.companion.personality.title.next"),
+                                this.personality, chosen -> this.personality = chosen, () -> { })))
+                .bounds(contentLeft, top + PERSONALITY_ROW_Y, FIELD_WIDTH, WIDGET_HEIGHT)
+                .build());
 
         this.startButton = this.addRenderableWidget(Button.builder(
                         Component.translatable("gui.companion.welcome.start"),
@@ -303,8 +319,10 @@ public class CompanionWelcomeScreen extends Screen {
             return;
         }
 
+        // personalityIntroSeen too: whoever chose here has already met the personalities, and the
+        // one-time introduction for players who had the mod before would only repeat this.
         CompanionSettings settings = new CompanionSettings(this.language, !this.withoutAi, true,
-                SettingsFile.load().personality());
+                this.personality.id(), true);
         if (!SettingsFile.save(settings)) {
             this.status = Component.translatable("gui.companion.config.save.failed_settings");
             this.statusColor = BAD_COLOR;

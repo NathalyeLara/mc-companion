@@ -24,8 +24,11 @@ import java.util.Set;
  * @param personality the {@link Personality#id()} the player wants their next Jester born with;
  *                    only read at the moment a mask summons one, so changing it never touches a
  *                    Jester that already exists. Anything unknown falls back to the default
+ * @param personalityIntroSeen whether the one-time screen presenting personalities to players who
+ *                    already had the mod has run; the welcome screen sets it too, so nobody sees both
  */
-public record CompanionSettings(String language, boolean aiEnabled, boolean welcomeSeen, String personality) {
+public record CompanionSettings(String language, boolean aiEnabled, boolean welcomeSeen, String personality,
+                                boolean personalityIntroSeen) {
     public static final String DEFAULT_LANGUAGE = "en_us";
 
     /**
@@ -41,7 +44,7 @@ public record CompanionSettings(String language, boolean aiEnabled, boolean welc
 
     /** Nothing configured yet: default language, AI on, welcome screen not seen. */
     public static final CompanionSettings DEFAULT =
-            new CompanionSettings(DEFAULT_LANGUAGE, true, false, Personality.DEFAULT.id());
+            new CompanionSettings(DEFAULT_LANGUAGE, true, false, Personality.DEFAULT.id(), false);
 
     public CompanionSettings {
         if (!LANGUAGES.contains(language)) {

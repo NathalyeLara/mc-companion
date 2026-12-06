@@ -180,12 +180,14 @@ public final class LocalSpeech {
      * <p>The language is the recipient's own, taken from the session they sent at login: the line
      * is going into one player's chat and nobody else's, so there is nothing to average out
      * between two players who chose differently. A pool with no file in that language answers in
-     * English rather than falling silent — {@link SpeechPools#lines(String, String)} decides that,
-     * and nothing here has to know whether the fallback happened.
+     * English rather than falling silent, and a personality missing a pool borrows the Debochado's —
+     * {@link SpeechPools#lines(com.aikostar.companion.personality.Personality, String, String)}
+     * decides that, and nothing here has to know whether a fallback happened.
      */
     private static boolean deliver(CompanionEntity companion, String pool, ServerPlayer player,
                                    Map<String, String> placeholders) {
-        List<String> lines = SpeechPools.lines(CredentialStore.get(player.getUUID()).language(), pool);
+        List<String> lines = SpeechPools.lines(companion.getPersonality(),
+                CredentialStore.get(player.getUUID()).language(), pool);
         if (lines.isEmpty()) {
             LOGGER.warn("No local speech pool named '{}' — staying silent", pool);
             return false;

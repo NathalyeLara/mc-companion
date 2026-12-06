@@ -22,11 +22,12 @@ import java.util.List;
  * which is what this replaced — makes the model write both sides of the conversation, so the player
  * never actually says anything.
  *
- * <p>Capturing a chat message means <em>taking</em> it: the message is cancelled, so it never
- * reaches the other players on a server. That is only ever done under two conditions together —
- * this player's own companion, and a dialogue of its own still open — which between them bound the
- * theft to the seconds right after the companion spoke to that one player. Anything else passes
- * straight through untouched.
+ * <p>Only answers to this player's own companion, with a dialogue of its own still open, are
+ * captured at all. Whether the message is also <em>taken</em> depends on who else is listening:
+ * alone on the server, it is cancelled and echoed back in the companion's own shape, so the exchange
+ * reads as a conversation. With other players online it goes out as normal chat too — the player
+ * cannot tell from the chat box whether a line will be read as an answer, and a "brb" meant for
+ * friends must not vanish into the companion.
  */
 @Mod.EventBusSubscriber(modid = Companion.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class DialogueChat {
@@ -70,15 +71,25 @@ public final class DialogueChat {
             return;
         }
 
-        event.setCanceled(true);
         companion.setDialogue(null);
 
         LOGGER.info("Companion dialogue answered by {}: {}",
                 player.getGameProfile().getName(), answer);
-        // Echoed back by us because the event was cancelled, and in the companion's own shape: the
-        // exchange should read as two people talking, not as a message that vanished.
-        player.sendSystemMessage(CompanionSpeech.answer(player.getGameProfile().getName(), answer));
+        if (isAlone(player)) {
+            // Echoed back by us because the event was cancelled, and in the companion's own shape:
+            // the exchange should read as two people talking, not as a message that vanished.
+            event.setCanceled(true);
+            player.sendSystemMessage(CompanionSpeech.answer(player.getGameProfile().getName(), answer));
+        }
         CompanionSpeech.react(companion, player, dialogue, answer);
+    }
+
+    /**
+     * Whether nobody but this player would see the message: singleplayer, or a LAN/dedicated server
+     * with no one else online right now.
+     */
+    private static boolean isAlone(ServerPlayer player) {
+        return player.server.getPlayerCount() <= 1;
     }
 
     /**

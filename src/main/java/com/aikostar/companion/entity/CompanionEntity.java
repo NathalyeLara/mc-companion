@@ -255,12 +255,6 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.FLOAT);
 
     /**
-     * Pose de crouch, ligada pela imitacao do dono ou pelo comando de debug. Sincronizada porque quem
-     * escolhe a animacao e o cliente: sem isso o servidor liga a pose e nenhum renderer fica sabendo.
-     * Fora de NBT de proposito — e uma reacao ao que esta acontecendo agora, nao um estado que deva
-     * sobreviver ao mundo.
-     */
-    /**
      * Pose de hold presa pelo comando de debug. Sincronizada pelo mesmo motivo da pose de crouch, e
      * tambem fora de NBT.
      *
@@ -271,6 +265,12 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Boolean> DATA_HOLD_POSE =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
 
+    /**
+     * Pose de crouch, ligada pela imitacao do dono ou pelo comando de debug. Sincronizada porque quem
+     * escolhe a animacao e o cliente: sem isso o servidor liga a pose e nenhum renderer fica sabendo.
+     * Fora de NBT de proposito — e uma reacao ao que esta acontecendo agora, nao um estado que deva
+     * sobreviver ao mundo.
+     */
     private static final EntityDataAccessor<Boolean> DATA_CROUCH_POSE =
             SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -1527,10 +1527,6 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         this.stashedItem = ItemStack.EMPTY;
     }
 
-    /**
-     * Se uma animacao de acao esta tocando agora. Verdadeiro nos dois lados: o servidor usa para
-     * travar o passo, o renderer para largar o controle da cabeca e deixar a animacao mandar nela.
-     */
     /** A caçada em curso, para o {@link com.aikostar.companion.entity.goal.HuntGoal} ler o alvo. */
     public Retaliation getRetaliation() {
         return this.retaliation;
@@ -1564,6 +1560,10 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         return scaledTicks(HEAVY_SWING_HIT_SECONDS, HEAVY_SWING_SPEED);
     }
 
+    /**
+     * Se uma animacao de acao esta tocando agora. Verdadeiro nos dois lados: o servidor usa para
+     * travar o passo, o renderer para largar o controle da cabeca e deixar a animacao mandar nela.
+     */
     public boolean isPerformingAction() {
         return this.entityData.get(DATA_ACTION_TICKS) > 0;
     }
@@ -1607,14 +1607,14 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
             this.sittingDownAction = false;
         }
         this.getNavigation().stop();
-        this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
+        // Um pulo pedido pelo moveControl no tick anterior ainda sairia aqui: o Jester subiria reto,
+        // parado na pose, e pareceria preso no ar.
+        this.setJumping(false);
+        // E se ele ja estava subindo, a subida acaba agora em vez de terminar o arco do pulo.
+        double vy = Math.min(this.getDeltaMovement().y, 0.0D);
+        this.setDeltaMovement(0.0D, vy, 0.0D);
     }
 
-    /**
-     * Zera a entrada de caminhada durante a acao, deixando so a gravidade passar. A navegacao ja foi
-     * parada acima; isto pega o que o moveControl ainda tivesse guardado do tick anterior, e vale
-     * tambem no cliente, onde nao ha AI nenhuma para parar.
-     */
     /**
      * Sem knockback enquanto uma acao roda.
      *
@@ -1630,6 +1630,11 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity {
         super.knockback(strength, x, z);
     }
 
+    /**
+     * Zera a entrada de caminhada durante a acao, deixando so a gravidade passar. A navegacao ja foi
+     * parada acima; isto pega o que o moveControl ainda tivesse guardado do tick anterior, e vale
+     * tambem no cliente, onde nao ha AI nenhuma para parar.
+     */
     @Override
     public void travel(net.minecraft.world.phys.Vec3 input) {
         super.travel(isPerformingAction() ? net.minecraft.world.phys.Vec3.ZERO : input);
