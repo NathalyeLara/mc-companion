@@ -1,0 +1,38 @@
+{
+  "tiers": {
+    "low": [
+      "I am calm! Mostly!",
+      "Okay, okay. I’ll try.",
+      "But there’s so much happening!",
+      "I’ll take one deep breath!"
+    ],
+    "mid": [
+      "I’ll slow down a little!",
+      "Okay! One thing at a time, maybe.",
+      "I can try to be quieter!",
+      "There. A tiny bit calmer!"
+    ],
+    "high": [
+      "If you say so! I’ll stay close.",
+      "Okay! I trust you.",
+      "You make it easier to slow down!",
+      "I’ll breathe with you!"
+    ],
+    "max": [
+      "Okay! You help me feel settled.",
+      "I can be calm with you. A little!",
+      "You always know how to help!",
+      "All right. Just us, for a moment."
+    ]
+  },
+  "chain": [
+    "I am trying! There is just so much to do!",
+    "Okay, okay! I will slow down!",
+    "One thing at a time! I can do that!",
+    "See? Calm... mostly!"
+  ],
+  "chain_high_bond": [
+    "You help me settle down! That is pretty great!",
+    "I can be quiet with you. For a little while!"
+  ]
+}

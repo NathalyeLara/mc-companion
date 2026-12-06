@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a biome for the first time, with the AI off. {name} is the readable biome name the prompt would have received (\"Plains\", \"Snowy Taiga\"), so the lines carry it as a proper noun.",
+  "lines": [
+    "A {name}! Oh, look at all of it!",
+    "We found a {name}! What’s over there?",
+    "This {name} is HUGE!",
+    "Oh wow, {name}! Let’s explore!",
+    "A new {name}! I want to see everything!",
+    "Look at this {name}!",
+    "I’ve never seen this {name} with you!",
+    "Can we run around the {name}?",
+    "The {name}! So many things!",
+    "Oh, a {name}! What lives here?",
+    "This {name} is full of surprises!",
+    "Let’s look around this {name}!"
+  ]
+}

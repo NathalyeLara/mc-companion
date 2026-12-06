@@ -1,0 +1,39 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "Ah! Você quer que eu vá aí?",
+      "Tô indo! Acho!",
+      "Tá, tô a caminho!",
+      "Você chamou! Eu ouvi!"
+    ],
+    "mid": [
+      "A caminho! O que tá acontecendo?",
+      "Tô indo, tô indo!",
+      "Eu já tava quase aí!",
+      "Me espera!"
+    ],
+    "high": [
+      "Sempre! Eu gosto de ficar perto de você!",
+      "Tô indo! Que bom que você chamou!",
+      "Não precisa pedir duas vezes!",
+      "Bem do seu lado!"
+    ],
+    "max": [
+      "Tô indo! Eu sempre quero ficar com você!",
+      "Por você? Sempre!",
+      "Tô bem aqui! Sua sombrinha!",
+      "Você chamou e eu vim! Perfeito!"
+    ]
+  },
+  "chain": [
+    "De novo?! Eu já tô indo!",
+    "Você quer mesmo eu pertinho, né?",
+    "Posso chegar mais perto! Tá perto o bastante?",
+    "Tá! Vou ficar bem aqui!"
+  ],
+  "chain_high_bond": [
+    "Você só gosta de me ter por perto!",
+    "Eu também gosto!"
+  ]
+}

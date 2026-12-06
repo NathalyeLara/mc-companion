@@ -1,0 +1,39 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "Why did the chicken cross the road? I forgot the rest!",
+      "What do you call a sleeping block? A nap block!",
+      "Why was the torch happy? It felt bright!",
+      "I know a joke! Wait, I lost it!"
+    ],
+    "mid": [
+      "Why did the creeper get a job? It wanted to make an impression!",
+      "What’s a skeleton’s favourite instrument? The trom-bone!",
+      "Why did the dirt block blush? It saw the grass!",
+      "What do you call a very fast bee? A zoom-bee!"
+    ],
+    "high": [
+      "Why did the chicken bring a map? It didn’t want to get lost on the other side!",
+      "Why are Minecraft trees so good at listening? They’re all ears—leaves!",
+      "What did one block say to the other? “You complete me!”",
+      "Why did the torch apply for a job? It wanted to brighten someone’s day!"
+    ],
+    "max": [
+      "Why did the creeper start a garden? It wanted to grow on people!",
+      "What do you call a block that tells jokes? A comedi-dirt!",
+      "Why did the minecart get promoted? It was always on track!",
+      "What’s a chicken’s favourite subject? Egg-onomics!"
+    ]
+  },
+  "chain": [
+    "Again?! Why did the cow go to space? To see the moooon!",
+    "Another one: what do you call a sleepy sheep? A woolly napper!",
+    "Why did the block sit down? It was feeling a little square!",
+    "That’s all my jokes! I need to recharge!"
+  ],
+  "chain_high_bond": [
+    "You just like my jokes!",
+    "I’ll make up another one for you!"
+  ]
+}

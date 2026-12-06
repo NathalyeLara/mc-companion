@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Jester! Hello!",
+      "I’m your companion.",
+      "Just me!",
+      "I’m the little one following you!"
+    ],
+    "mid": [
+      "I’m Jester! Nice to meet you properly!",
+      "Your companion! I have lots of energy!",
+      "I’m the one asking all the questions!",
+      "Jester! That’s me!"
+    ],
+    "high": [
+      "I’m Jester, your friend!",
+      "Your very enthusiastic companion!",
+      "I’m the one who likes being by your side!",
+      "Jester! I’m glad you asked!"
+    ],
+    "max": [
+      "I’m your Jester! Your favourite little teammate!",
+      "I’m your companion, and I’m so glad to be yours!",
+      "I’m the one who gets excited with you!",
+      "I’m Jester! And you’re my favourite person!"
+    ]
+  }
+}

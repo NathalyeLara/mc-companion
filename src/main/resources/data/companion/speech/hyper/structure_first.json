@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a structure for the first time, with the AI off. Villages never reach here — they have their own pool. {name} is the readable structure name (\"Jungle Temple\", \"Ancient City\").",
+  "lines": [
+    "A {name}! Can we go inside?!",
+    "Look, a {name}! What’s in there?",
+    "We found a {name}! This is exciting!",
+    "Oh wow, {name}! Let’s investigate!",
+    "A {name}! I have SO many questions!",
+    "Can we check out the {name}?",
+    "The {name}! Is there something inside?",
+    "I want to see every corner of this {name}!",
+    "A new {name}! Brilliant!",
+    "Look at that {name}!",
+    "The {name}! Let’s go, let’s go!",
+    "What’s hiding in this {name}?"
+  ]
+}

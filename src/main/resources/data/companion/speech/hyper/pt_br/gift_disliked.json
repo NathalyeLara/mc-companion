@@ -1,0 +1,15 @@
+{
+  "comment": "Um presente inedível que ele recebeu mal, com a IA desligada. {name} é o nome do item.",
+  "lines": [
+    "Ah, {name}. Não é o meu favorito.",
+    "Você me deu {name}? Eu, hã, acho que não gostei.",
+    "Hmm, {name}! Quem sabe outra pessoa adora?",
+    "Ah, é {name}. Isso existe!",
+    "Eu não quero muito {name}, desculpa!",
+    "{name}! Peraí, não, esse não me animou.",
+    "Pode ficar com {name}! Eu acho outra coisa pra admirar.",
+    "Ah, {name}! Achei que era outra coisa.",
+    "Não é pra mim, acho. Eu e {name} não somos amigos.",
+    "Valeu! Mas {name} não é a minha praia!"
+  ]
+}

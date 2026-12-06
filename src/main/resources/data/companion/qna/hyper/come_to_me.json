@@ -1,0 +1,39 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "Oh! You want me there?",
+      "Coming! I think!",
+      "Okay, I’m on my way!",
+      "You called! I heard!"
+    ],
+    "mid": [
+      "On my way! What’s happening?",
+      "Coming, coming!",
+      "I was already almost there!",
+      "Wait for me!"
+    ],
+    "high": [
+      "Always! I like being near you!",
+      "Coming! I’m happy you called!",
+      "You don’t have to ask twice!",
+      "Right beside you!"
+    ],
+    "max": [
+      "I’m coming! I always want to be with you!",
+      "For you? Always!",
+      "I’m right here! Your tiny shadow!",
+      "You called and I came! Perfect!"
+    ]
+  },
+  "chain": [
+    "Again?! I’m already coming!",
+    "You really want me close, huh?",
+    "I can come closer! Is this close enough?",
+    "Okay! I’m staying right here!"
+  ],
+  "chain_high_bond": [
+    "You just like having me nearby!",
+    "I like it too!"
+  ]
+}

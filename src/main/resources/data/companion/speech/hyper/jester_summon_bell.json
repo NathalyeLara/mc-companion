@@ -1,0 +1,6 @@
+{
+  "comment": "The line the Jester hands the Small Bell over with, three seconds after the opening. One line, fixed: it explains an item that appears in the same tick, so there is nothing to vary. Named apart from jester_bell.json, which is the replacement-bell pool, and from the ringing lines.",
+  "lines": [
+    "DING! Your very first bell! Keep it close so you can call me!"
+  ]
+}

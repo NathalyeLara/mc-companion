@@ -1,0 +1,39 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "Por que a galinha atravessou a rua? Esqueci o resto!",
+      "Como se chama um bloco dormindo? Um bloco-sonequinha!",
+      "Por que a tocha tava feliz? Ela se sentia brilhante!",
+      "Eu sei uma piada! Peraí, perdi!"
+    ],
+    "mid": [
+      "Por que o creeper arrumou emprego? Ele queria causar impacto!",
+      "Qual o instrumento favorito do esqueleto? O trom-bone... osso!",
+      "Por que o bloco de terra corou? Ele viu a grama!",
+      "Como se chama uma abelha muito rápida? Uma abelha-foguete!"
+    ],
+    "high": [
+      "Por que a galinha levou um mapa? Não queria se perder do outro lado!",
+      "Por que as árvores do Minecraft ouvem tão bem? Elas são todas ouvidos — quer dizer, folhas!",
+      "O que um bloco disse pro outro? \"Você me completa!\"",
+      "Por que a tocha procurou emprego? Ela queria iluminar o dia de alguém!"
+    ],
+    "max": [
+      "Por que o creeper começou uma horta? Ele queria crescer no coração das pessoas!",
+      "Como se chama um bloco que conta piada? Um bloco de terra-rir!",
+      "Por que o carrinho de mina foi promovido? Ele sempre tava nos trilhos!",
+      "Qual a matéria favorita da galinha? Ovo-nomia!"
+    ]
+  },
+  "chain": [
+    "De novo?! Por que a vaca foi pro espaço? Pra ver a muuuuuua!",
+    "Mais uma: como se chama uma ovelha com sono? Uma lã-dorminhoca!",
+    "Por que o bloco sentou? Ele tava se sentindo meio quadrado!",
+    "Acabaram minhas piadas! Preciso recarregar!"
+  ],
+  "chain_high_bond": [
+    "Você só gosta das minhas piadas!",
+    "Vou inventar mais uma pra você!"
+  ]
+}

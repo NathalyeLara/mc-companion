@@ -1,0 +1,39 @@
+{
+  "comment": "Do mid para cima a primeira resposta toca a animacao de performance, entao esses tiers a anunciam; o low e recusa e nao faz nada.",
+  "tiers": {
+    "low": [
+      "Algo legal? Posso tentar!",
+      "Olha! Eu sei pular!",
+      "Peraí, o que conta como legal?",
+      "Tive uma ideia!"
+    ],
+    "mid": [
+      "Olha só! Pronto?",
+      "Sei dar uma voltinha!",
+      "Olha como eu sou rápido!",
+      "Tcharam! Foi legal?"
+    ],
+    "high": [
+      "Por você? Com certeza!",
+      "Olha! Eu treinei... bom, agorinha!",
+      "Posso te mostrar uma coisa divertida!",
+      "Você viu isso?!"
+    ],
+    "max": [
+      "Qualquer coisa pra te fazer sorrir!",
+      "Essa é só pra você!",
+      "Olha! Guardei minha melhor ideia!",
+      "Foi legal? Foi?!"
+    ]
+  },
+  "chain": [
+    "De novo? Tenho mais ideias!",
+    "Quer outra? SIM!",
+    "Tá, maior dessa vez!",
+    "Acabaram os truques! Por enquanto!"
+  ],
+  "chain_high_bond": [
+    "Você gosta mesmo de me ver, né?",
+    "Eu amo te mostrar coisas!"
+  ]
+}

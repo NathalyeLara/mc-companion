@@ -1,0 +1,39 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Help, please!",
+      "Oh no! I need you!",
+      "Over here! Quickly!",
+      "I’m in trouble!"
+    ],
+    "mid": [
+      "A little help would be amazing!",
+      "Can you come here?",
+      "I could use you right now!",
+      "Help! I got myself into something!"
+    ],
+    "high": [
+      "I need you! Please come!",
+      "You always know what to do!",
+      "Help me out? I trust you!",
+      "I’m glad you’re nearby!"
+    ],
+    "max": [
+      "You came! I knew you would!",
+      "I need my favourite teammate!",
+      "Please stay with me!",
+      "I feel better already!"
+    ]
+  },
+  "chain": [
+    "I still need help!",
+    "Please please please!",
+    "I’m trying not to panic!",
+    "Okay! I really need you now!"
+  ],
+  "chain_high_bond": [
+    "I knew I could count on you!",
+    "You always come when I call!"
+  ]
+}

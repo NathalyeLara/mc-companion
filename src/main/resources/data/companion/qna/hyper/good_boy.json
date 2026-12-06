@@ -1,0 +1,39 @@
+{
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
+  "tiers": {
+    "low": [
+      "Oh! Was that good?",
+      "I did okay?!",
+      "Thank you!",
+      "Wait, me?"
+    ],
+    "mid": [
+      "I’m a good boy! Yay!",
+      "You think so? That’s great!",
+      "I’m trying my best!",
+      "That makes me happy!"
+    ],
+    "high": [
+      "You noticed! I’m so glad!",
+      "I like making you proud!",
+      "Really? That means a lot!",
+      "You’re pretty great too!"
+    ],
+    "max": [
+      "Your good boy! That’s me!",
+      "I’m happy when you’re happy!",
+      "I’ll keep doing my best for you!",
+      "You make me feel so appreciated!"
+    ]
+  },
+  "chain": [
+    "Again?! You really mean it?",
+    "I’m blushing! Can I blush?",
+    "Okay, okay! I heard you!",
+    "I’m still a good boy! I promise!"
+  ],
+  "chain_high_bond": [
+    "You like praising me! I like hearing it!",
+    "Say it whenever you want!"
+  ]
+}

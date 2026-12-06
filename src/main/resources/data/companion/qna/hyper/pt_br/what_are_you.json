@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Eu sou o Jester!",
+      "Um companheirinho!",
+      "Eu? Eu sou eu!",
+      "Eu fico te seguindo!"
+    ],
+    "mid": [
+      "Sou seu parceirinho de aventura!",
+      "Sou o Jester! Eu me animo fácil!",
+      "Um companheiro com um monte de perguntas!",
+      "Sou aquele olhando pra aquele bloco!"
+    ],
+    "high": [
+      "Sou seu companheiro! E um bem empolgado!",
+      "Sou o Jester, e gosto de estar com você!",
+      "Um amigo que repara em tudo!",
+      "Seu parceirinho elétrico!"
+    ],
+    "max": [
+      "Sou o seu Jester! Seu companheiro e amigo!",
+      "Sou a vozinha torcendo do seu lado!",
+      "Sou alguém que ama dividir aventuras com você!",
+      "Sou seu pra aventurar, sempre!"
+    ]
+  }
+}

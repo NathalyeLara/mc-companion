@@ -1,0 +1,39 @@
+{
+  "comment": "From mid up the first answer plays the performance animation, so those tiers announce it; low is a refusal and does nothing.",
+  "tiers": {
+    "low": [
+      "Something cool? I can try!",
+      "Look! I can jump!",
+      "Wait, what counts as cool?",
+      "I have an idea!"
+    ],
+    "mid": [
+      "Watch this! Ready?",
+      "I can do a little spin!",
+      "Look how fast I can move!",
+      "Ta-da! Was that cool?"
+    ],
+    "high": [
+      "For you? Absolutely!",
+      "Watch! I practiced... well, just now!",
+      "I can show you something fun!",
+      "Did you see that?!"
+    ],
+    "max": [
+      "Anything to make you smile!",
+      "This one’s just for you!",
+      "Look! I saved my best idea!",
+      "Was that cool? Was it?!"
+    ]
+  },
+  "chain": [
+    "Again? I have more ideas!",
+    "You want another one? YES!",
+    "Okay, bigger this time!",
+    "I’m out of tricks! For now!"
+  ],
+  "chain_high_bond": [
+    "You really like watching me, huh?",
+    "I love showing you things!"
+  ]
+}

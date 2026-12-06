@@ -1,0 +1,15 @@
+{
+  "comment": "Walking back into a structure already spoken about, with the AI off. {name} is the readable structure name.",
+  "lines": [
+    "The {name} again! More exploring!",
+    "Oh! We’re back at the {name}!",
+    "I wonder what we missed in the {name}!",
+    "Back to the {name}! Let’s look again!",
+    "The {name}! I still have questions!",
+    "We know this {name}! Let’s check another corner!",
+    "Oh, the {name}! Hello again!",
+    "Back here! Something might be different!",
+    "The {name}! I want another look!",
+    "Let’s explore the {name} some more!"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "tiers": {
+    "low": [
+      "Ah! O que aconteceu?",
+      "Fica perto de mim!",
+      "A gente pode se afastar!",
+      "Tô aqui!"
+    ],
+    "mid": [
+      "Tá tudo bem! A gente resolve juntos!",
+      "Quer ficar num lugar mais seguro?",
+      "Posso ficar com você!",
+      "A gente pode dar um tempinho!"
+    ],
+    "high": [
+      "Tô com você! A gente vai devagar.",
+      "Você não precisa ser corajoso sozinho!",
+      "Vou ficar bem do seu lado!",
+      "Vamos achar um lugar seguro juntos!"
+    ],
+    "max": [
+      "Tô aqui. Não vou a lugar nenhum!",
+      "A gente vai passar por isso juntos!",
+      "Fica pertinho! A gente não tem pressa!",
+      "Você tá seguro comigo agora!"
+    ]
+  },
+  "chain": [
+    "Ainda com medo? Tudo bem!",
+    "Eu posso ficar! Posso mesmo!",
+    "A gente não precisa ter pressa!",
+    "Tô bem aqui com você!"
+  ],
+  "chain_high_bond": [
+    "Você sempre pode me contar quando tiver com medo!",
+    "Vou ficar o tempo que você precisar!"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "tiers": {
+    "low": [
+      "Eu sou?! Ah!",
+      "Obrigado!",
+      "Não foi de propósito!",
+      "Que gentil da sua parte!"
+    ],
+    "mid": [
+      "Rá! Te fiz rir!",
+      "Sério? Que ótimo!",
+      "Tenho mais! Provavelmente!",
+      "Eu sou engraçado? Demais!"
+    ],
+    "high": [
+      "Sua risada é a melhor recompensa!",
+      "Que bom que você acha!",
+      "Vou continuar tentando!",
+      "Você me deixa mais engraçado!"
+    ],
+    "max": [
+      "Eu amo te fazer rir!",
+      "Então vou continuar sendo bobo por você!",
+      "Sua risada me deixa MUITO feliz!",
+      "Melhor parceiro — peraí, não, melhor amigo!"
+    ]
+  },
+  "chain": [
+    "Ainda engraçado? Tenho mais!",
+    "Você tá rindo de novo! SIM!",
+    "Vou ficar sem piadas!",
+    "Tá! Vou guardar a próxima!"
+  ],
+  "chain_high_bond": [
+    "Você só quer que eu te faça rir!",
+    "Eu consigo fazer isso o dia todo!"
+  ]
+}

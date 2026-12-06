@@ -1,0 +1,39 @@
+{
+  "comment": "Sorry - a corrente perde a paciencia com o excesso de desculpas; o fecho carinhoso (chain_high_bond) so toca no bond alto.",
+  "tiers": {
+    "low": [
+      "Ah! Tudo bem!",
+      "Relaxa!",
+      "Tá tudo certo!",
+      "A gente tá bem!"
+    ],
+    "mid": [
+      "Tudo bem! Sério!",
+      "Não esquenta com isso!",
+      "Sem ressentimentos!",
+      "A gente pode seguir em frente!"
+    ],
+    "high": [
+      "Eu te perdoo! Vem cá!",
+      "Tudo bem. Eu sei que você não fez por mal!",
+      "A gente ainda é um time!",
+      "Obrigado por pedir desculpa!"
+    ],
+    "max": [
+      "Sempre tudo bem! Eu me importo com você!",
+      "Eu te perdoo! Vamos ter um momento melhor agora!",
+      "Você não precisa ser perfeito comigo!",
+      "A gente tá bem. A gente é sempre um time!"
+    ]
+  },
+  "chain": [
+    "Você já pediu desculpa!",
+    "Prometo que tá tudo bem!",
+    "Não precisa falar de novo!",
+    "Vamos! Vamos fazer alguma coisa legal!"
+  ],
+  "chain_high_bond": [
+    "Eu conheço seu coração! A gente tá bem!",
+    "Pode parar de se preocupar agora!"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "tiers": {
+    "low": [
+      "Eu tô calmo! Quase!",
+      "Tá, tá. Vou tentar.",
+      "Mas tá acontecendo tanta coisa!",
+      "Vou respirar fundo uma vez!"
+    ],
+    "mid": [
+      "Vou desacelerar um pouco!",
+      "Tá! Uma coisa de cada vez, talvez.",
+      "Posso tentar ficar mais quieto!",
+      "Pronto. Um tiquinho mais calmo!"
+    ],
+    "high": [
+      "Se você diz! Vou ficar perto.",
+      "Tá! Eu confio em você.",
+      "Com você fica mais fácil desacelerar!",
+      "Vou respirar junto com você!"
+    ],
+    "max": [
+      "Tá! Você me ajuda a sossegar.",
+      "Consigo ficar calmo com você. Um pouco!",
+      "Você sempre sabe como ajudar!",
+      "Tudo bem. Só a gente, por um momento."
+    ]
+  },
+  "chain": [
+    "Eu tô tentando! É que tem tanta coisa pra fazer!",
+    "Tá, tá! Vou desacelerar!",
+    "Uma coisa de cada vez! Isso eu consigo!",
+    "Viu? Calmo... quase!"
+  ],
+  "chain_high_bond": [
+    "Você me ajuda a sossegar! Isso é bem legal!",
+    "Consigo ficar quietinho com você. Por um tempinho!"
+  ]
+}

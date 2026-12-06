@@ -1,0 +1,29 @@
+{
+  "comment": "Nada no jogo mostra o rosto dele, entao ate no max ele chega perto e ainda adia.",
+  "tiers": {
+    "low": [
+      "Ah! Por quê?",
+      "É só a minha cara!",
+      "Talvez agora não!",
+      "Pode olhar, acho!"
+    ],
+    "mid": [
+      "Tá curioso? Que divertido!",
+      "Não me importo!",
+      "Claro! O que você tá procurando?",
+      "Tá, mas não deixa esquisito!"
+    ],
+    "high": [
+      "Claro! Pode ver.",
+      "Que fofo você perguntar antes!",
+      "Claro! Eu confio em você.",
+      "Vai fundo! Não tô me escondendo de você!"
+    ],
+    "max": [
+      "Sempre! Você é minha pessoa favorita pra mostrar!",
+      "Claro. Eu me sinto seguro com você!",
+      "Pode olhar quando quiser!",
+      "Qualquer coisa por você! Bom, quase qualquer coisa!"
+    ]
+  }
+}

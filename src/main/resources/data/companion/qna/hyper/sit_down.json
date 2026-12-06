@@ -1,0 +1,39 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Oh, sit? Okay!",
+      "Sit? For how LONG?",
+      "I can sit!",
+      "All right!"
+    ],
+    "mid": [
+      "Okay! Tiny rest!",
+      "Sure! What’s next after?",
+      "I’ll sit for a moment!",
+      "A break sounds nice!"
+    ],
+    "high": [
+      "If you’re sitting, I’ll sit too!",
+      "Okay! We can rest together.",
+      "I like a little quiet with you!",
+      "Right here? Okay!"
+    ],
+    "max": [
+      "A rest with you sounds perfect!",
+      "I’ll stay right beside you!",
+      "We can take all the time we need!",
+      "I’m happy just being here!"
+    ]
+  },
+  "chain": [
+    "Still sitting? I’m getting wiggly!",
+    "Can I stand up soon?",
+    "My feet want to go exploring!",
+    "Okay! I’ll sit, for real this time!"
+  ],
+  "chain_high_bond": [
+    "I like resting with you, actually!",
+    "As long as we’re together!"
+  ]
+}

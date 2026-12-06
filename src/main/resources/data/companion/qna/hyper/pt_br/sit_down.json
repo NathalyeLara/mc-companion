@@ -1,0 +1,39 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Ah, sentar? Tá!",
+      "Sentar? Por quanto TEMPO?",
+      "Eu sei sentar!",
+      "Tudo bem!"
+    ],
+    "mid": [
+      "Tá! Descansinho!",
+      "Claro! E depois, o quê?",
+      "Vou sentar um momento!",
+      "Uma pausa parece bom!"
+    ],
+    "high": [
+      "Se você senta, eu sento também!",
+      "Tá! A gente pode descansar junto.",
+      "Gosto de um pouquinho de silêncio com você!",
+      "Bem aqui? Tá!"
+    ],
+    "max": [
+      "Descansar com você parece perfeito!",
+      "Vou ficar bem do seu lado!",
+      "A gente pode levar todo o tempo do mundo!",
+      "Tô feliz só de estar aqui!"
+    ]
+  },
+  "chain": [
+    "Ainda sentado? Tô ficando inquieto!",
+    "Posso levantar logo?",
+    "Meus pés querem ir explorar!",
+    "Tá! Vou sentar, agora é sério!"
+  ],
+  "chain_high_bond": [
+    "Eu gosto de descansar com você, na verdade!",
+    "Contanto que a gente esteja junto!"
+  ]
+}

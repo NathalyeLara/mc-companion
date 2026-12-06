@@ -1,0 +1,10 @@
+{
+  "comment": "O dono saca uma arma corpo a corpo. Separado do arco porque o cooldown é por tipo de arma — sacar uma espada depois de um arco merece a própria fala, não silêncio.",
+  "lines": [
+    "Uma espada! Parece importante!",
+    "Uuuh, afiada! Cuidado com ela!",
+    "Você tem uma espada! Hora da aventura?",
+    "Que ferramenta pontuda!",
+    "Posso ver? De uma distância segura!"
+  ]
+}

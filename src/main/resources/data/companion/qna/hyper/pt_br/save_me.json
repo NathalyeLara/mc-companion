@@ -1,0 +1,39 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Socorro, por favor!",
+      "Ai, não! Preciso de você!",
+      "Aqui! Rápido!",
+      "Tô em apuros!"
+    ],
+    "mid": [
+      "Uma ajudinha seria incrível!",
+      "Você pode vir aqui?",
+      "Eu precisava de você agora!",
+      "Socorro! Eu me meti numa coisa!"
+    ],
+    "high": [
+      "Preciso de você! Vem, por favor!",
+      "Você sempre sabe o que fazer!",
+      "Me ajuda? Eu confio em você!",
+      "Que bom que você tá por perto!"
+    ],
+    "max": [
+      "Você veio! Eu sabia que você vinha!",
+      "Preciso do meu parceiro favorito!",
+      "Por favor, fica comigo!",
+      "Já tô me sentindo melhor!"
+    ]
+  },
+  "chain": [
+    "Ainda preciso de ajuda!",
+    "Por favor, por favor, por favor!",
+    "Tô tentando não entrar em pânico!",
+    "Tá! Agora eu preciso MESMO de você!"
+  ],
+  "chain_high_bond": [
+    "Eu sabia que podia contar com você!",
+    "Você sempre vem quando eu chamo!"
+  ]
+}

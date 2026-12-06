@@ -1,0 +1,13 @@
+{
+  "comment": "Um presente inedível que não mexeu com nada (peso 0), com a IA desligada. {name} é o nome do item.",
+  "lines": [
+    "Ah, {name}! Obrigado!",
+    "{name}! Bacana — e agora?",
+    "Você trouxe {name}! Vou guardar direitinho!",
+    "Ah, é {name}. Interessante!",
+    "{name}! Ainda não sei o que pensar.",
+    "Um presente! Isso é {name}, né?",
+    "Valeu por {name}! Peraí, onde a gente tava?",
+    "{name}! Beleza, tá comigo!"
+  ]
+}

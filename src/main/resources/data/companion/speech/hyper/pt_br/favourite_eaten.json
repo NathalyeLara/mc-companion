@@ -1,0 +1,15 @@
+{
+  "comment": "Comendo o item que ele passou a preferir. O tom é reconhecimento, não surpresa — ele já sabe que gosta, e a graça é ele dizer isso. {item} chega no singular, então as linhas ou se apoiam na dêixis ou citam o nome puro.",
+  "lines": [
+    "Você me deu {item}! Ah, que boa escolha!",
+    "{item}! Excelente!",
+    "Você escolheu {item}! Aprovado!",
+    "Ah, {item}! Que emocionante!",
+    "Eu amo ver {item}!",
+    "{item}! Energia de lanche bom!",
+    "Você lembrou de {item}!",
+    "Que {item} bom!",
+    "{item}! Eu sabia que você tinha bom gosto!",
+    "Uau, {item}!"
+  ]
+}

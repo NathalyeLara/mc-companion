@@ -1,0 +1,38 @@
+{
+  "tiers": {
+    "low": [
+      "Oh! You’re welcome!",
+      "No problem!",
+      "Sure thing!",
+      "Happy to help!"
+    ],
+    "mid": [
+      "Anytime! That was fun!",
+      "You’re welcome!",
+      "Of course!",
+      "Glad I could help!"
+    ],
+    "high": [
+      "You don’t have to thank me! I like helping you!",
+      "Always!",
+      "I’m happy I could do that for you!",
+      "You’d do the same for me!"
+    ],
+    "max": [
+      "Anything for you! You’re my favourite teammate!",
+      "You’re welcome! I love being here with you!",
+      "Helping you makes me happy!",
+      "No thanks needed. I’ve got you!"
+    ]
+  },
+  "chain": [
+    "Again? You’re welcome again!",
+    "You’re very polite!",
+    "I heard you! It’s okay!",
+    "Okay! Officially welcome!"
+  ],
+  "chain_high_bond": [
+    "You’re sweet for thanking me so much!",
+    "I like doing things for you!"
+  ]
+}

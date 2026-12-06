@@ -1,0 +1,39 @@
+{
+  "comment": "Sorry - the chain loses patience with the excess apologies; the forgiving, emotional ending (chain_high_bond) only plays at high bond.",
+  "tiers": {
+    "low": [
+      "Oh! It’s okay!",
+      "No worries!",
+      "That’s all right!",
+      "We’re okay!"
+    ],
+    "mid": [
+      "It’s okay! Really!",
+      "Don’t worry about it!",
+      "No hard feelings!",
+      "We can move on!"
+    ],
+    "high": [
+      "I forgive you! Come here!",
+      "It’s okay. I know you didn’t mean it!",
+      "We’re still a team!",
+      "Thank you for saying sorry!"
+    ],
+    "max": [
+      "Always okay! I care about you!",
+      "I forgive you! Let’s have a better moment now!",
+      "You don’t have to be perfect with me!",
+      "We’re okay. We’re always a team!"
+    ]
+  },
+  "chain": [
+    "You said sorry already!",
+    "I promise it’s okay!",
+    "No need to say it again!",
+    "Come on! Let’s do something nice!"
+  ],
+  "chain_high_bond": [
+    "I know your heart! We’re okay!",
+    "You can stop worrying now!"
+  ]
+}

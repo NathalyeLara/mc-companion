@@ -1,0 +1,39 @@
+{
+  "comment": "Hello - para o jogador que aperta o botao trinta vezes. A fala normal 'Hello.' que abre o bloco no tooMuchQuestions.md ja esta no tier LOW e por isso nao se repete aqui.",
+  "tiers": {
+    "low": [
+      "Oh, hello!",
+      "Hi!",
+      "You’re back!",
+      "Hey there!"
+    ],
+    "mid": [
+      "HELLO! What are we doing?",
+      "Hi! I have news!",
+      "You’re here! Great!",
+      "Oh, good!"
+    ],
+    "high": [
+      "There you are! I’m glad!",
+      "Hi! I was hoping you’d come by!",
+      "Hello, you!",
+      "This is already more fun!"
+    ],
+    "max": [
+      "YOU! Hi, best surprise!",
+      "I’m so happy you’re here!",
+      "Hello! Come closer!",
+      "There’s my favourite person!"
+    ]
+  },
+  "chain": [
+    "Again?! Hello again!",
+    "We keep saying hi! I love it!",
+    "HI! Still you!",
+    "Okay, hello number four!"
+  ],
+  "chain_high_bond": [
+    "You wanted another hello from me!",
+    "You can have as many as you want!"
+  ]
+}

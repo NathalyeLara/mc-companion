@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "I’m Jester!",
+      "A little companion!",
+      "Me? I’m me!",
+      "I follow you around!"
+    ],
+    "mid": [
+      "I’m your little adventure buddy!",
+      "I’m Jester! I get excited easily!",
+      "A companion with lots of questions!",
+      "I’m the one looking at that block!"
+    ],
+    "high": [
+      "I’m your companion! And a very enthusiastic one!",
+      "I’m Jester, and I like being with you!",
+      "A friend who notices everything!",
+      "Your tiny, excitable teammate!"
+    ],
+    "max": [
+      "I’m your Jester! Your companion and friend!",
+      "I’m the little voice cheering beside you!",
+      "I’m someone who loves sharing adventures with you!",
+      "I’m yours to adventure with, always!"
+    ]
+  }
+}

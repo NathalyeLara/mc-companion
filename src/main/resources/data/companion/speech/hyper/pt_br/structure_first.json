@@ -1,0 +1,17 @@
+{
+  "comment": "Entrando numa estrutura pela primeira vez, com a IA desligada. Vilas nunca chegam aqui — elas têm o pool delas. {name} é o nome da estrutura já em português (\"Templo da Selva\", \"Cidade Antiga\"). O nome pode ser feminino ou plural (\"Cidade Antiga\", \"Ruínas Oceânicas\"), então nenhuma linha põe artigo, \"um\" ou \"num\" na frente dele.",
+  "lines": [
+    "{name}! A gente pode entrar?!",
+    "Olha, {name}! O que tem lá dentro?",
+    "A gente achou {name}! Que emocionante!",
+    "Uau, {name}! Vamos investigar!",
+    "{name}! Eu tenho TANTAS perguntas!",
+    "A gente pode conferir {name}?",
+    "{name}! Tem alguma coisa lá dentro?",
+    "Quero ver cada cantinho de {name}!",
+    "{name}, novidade! Demais!",
+    "Olha só, {name}!",
+    "{name}! Vamos, vamos!",
+    "O que tá escondido em {name}?"
+  ]
+}

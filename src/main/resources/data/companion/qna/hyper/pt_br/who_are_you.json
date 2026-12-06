@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Jester! Olá!",
+      "Sou seu companheiro.",
+      "Só eu!",
+      "Sou o pequeno que te segue!"
+    ],
+    "mid": [
+      "Sou o Jester! Prazer te conhecer direito!",
+      "Seu companheiro! Tenho muita energia!",
+      "Sou aquele que faz todas as perguntas!",
+      "Jester! Sou eu!"
+    ],
+    "high": [
+      "Sou o Jester, seu amigo!",
+      "Seu companheiro muito empolgado!",
+      "Sou aquele que gosta de ficar do seu lado!",
+      "Jester! Que bom que você perguntou!"
+    ],
+    "max": [
+      "Sou o seu Jester! Seu parceirinho favorito!",
+      "Sou seu companheiro, e fico tão feliz de ser seu!",
+      "Sou aquele que se empolga com você!",
+      "Sou o Jester! E você é minha pessoa favorita!"
+    ]
+  }
+}

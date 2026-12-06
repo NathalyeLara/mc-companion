@@ -1,0 +1,38 @@
+{
+  "tiers": {
+    "low": [
+      "Oh! What happened?",
+      "Stay close to me!",
+      "We can move away!",
+      "I’m here!"
+    ],
+    "mid": [
+      "It’s okay! We’ll handle it together!",
+      "Want to stand somewhere safer?",
+      "I can stay with you!",
+      "We can take a moment!"
+    ],
+    "high": [
+      "I’ve got you! We can go slowly.",
+      "You don’t have to be brave alone!",
+      "I’ll stay right beside you!",
+      "Let’s find somewhere safe together!"
+    ],
+    "max": [
+      "I’m here. I’m not going anywhere!",
+      "We’ll get through this together!",
+      "Hold close! We can take our time!",
+      "You’re safe with me right now!"
+    ]
+  },
+  "chain": [
+    "Still scared? That’s okay!",
+    "I can stay! I really can!",
+    "We don’t have to rush!",
+    "I’m right here with you!"
+  ],
+  "chain_high_bond": [
+    "You can always tell me when you’re scared!",
+    "I’ll stay as long as you need!"
+  ]
+}

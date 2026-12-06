@@ -1,0 +1,15 @@
+{
+  "comment": "Eating the item he's grown to prefer. The tone is recognition, not surprise — he already knows he likes it, and the point is that he says so. {item} arrives singular, so lines either lean on deixis or name it bare.",
+  "lines": [
+    "You ate the {item}! Oh, that’s a good choice!",
+    "The {item}! Excellent!",
+    "You picked {item}! I approve!",
+    "Oh, {item}! That’s exciting!",
+    "I love seeing {item}!",
+    "The {item}! Great snack energy!",
+    "You remembered the {item}!",
+    "That’s a very good {item}!",
+    "{item}! I knew you had taste!",
+    "Oh wow, {item}!"
+  ]
+}

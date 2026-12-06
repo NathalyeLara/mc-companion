@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "It’s part of me!",
+      "Oh! I think so?",
+      "It’s my mask!",
+      "Why do you ask?"
+    ],
+    "mid": [
+      "I like having it!",
+      "It’s important to me, yeah!",
+      "It makes me feel like me!",
+      "I don’t think about it much!"
+    ],
+    "high": [
+      "It is! It’s part of who I am.",
+      "I’m glad you asked!",
+      "I like that you’re curious about me!",
+      "It matters, but you matter too!"
+    ],
+    "max": [
+      "It’s important! And I’m glad you see me beyond it!",
+      "It’s part of me, just like my excitement!",
+      "You make me feel accepted!",
+      "I trust you with that question!"
+    ]
+  }
+}

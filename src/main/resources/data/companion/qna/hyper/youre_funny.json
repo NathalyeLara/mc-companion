@@ -1,0 +1,38 @@
+{
+  "tiers": {
+    "low": [
+      "I am?! Oh!",
+      "Thank you!",
+      "I didn’t mean to be!",
+      "That’s nice of you!"
+    ],
+    "mid": [
+      "Ha! I made you laugh!",
+      "Really? That’s great!",
+      "I have more! Probably!",
+      "I’m funny? Brilliant!"
+    ],
+    "high": [
+      "Your laugh is the best reward!",
+      "I’m glad you think so!",
+      "I’ll keep trying!",
+      "You make me funnier!"
+    ],
+    "max": [
+      "I love making you laugh!",
+      "Then I’ll keep being silly for you!",
+      "Your laugh makes me SO happy!",
+      "Best teammate—wait, no, best friend!"
+    ]
+  },
+  "chain": [
+    "Still funny? I have more!",
+    "You’re laughing again! YES!",
+    "I’m going to run out of jokes!",
+    "Okay! I’ll save the next one!"
+  ],
+  "chain_high_bond": [
+    "You just want me to make you laugh!",
+    "I can do that all day!"
+  ]
+}

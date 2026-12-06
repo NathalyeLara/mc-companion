@@ -1,0 +1,29 @@
+{
+  "comment": "Nothing in the game shows his face, so even at max he comes close and still puts it off.",
+  "tiers": {
+    "low": [
+      "Oh! Why?",
+      "It’s just my face!",
+      "Maybe not right now!",
+      "You can look, I suppose!"
+    ],
+    "mid": [
+      "You’re curious? That’s fun!",
+      "I don’t mind!",
+      "Sure! What are you looking for?",
+      "Okay, but don’t make it weird!"
+    ],
+    "high": [
+      "Of course! You can see.",
+      "You’re sweet to ask first!",
+      "Sure! I trust you.",
+      "Go ahead! I’m not hiding from you!"
+    ],
+    "max": [
+      "Always! You’re my favourite person to show!",
+      "Of course. I feel safe with you!",
+      "You can look whenever you like!",
+      "Anything for you! Well, almost anything!"
+    ]
+  }
+}

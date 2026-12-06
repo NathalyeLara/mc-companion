@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion took badly, with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "Oh, {name}. Not my favourite.",
+    "You got me {name}? I, uh, don’t think I like it.",
+    "Hmm, {name}! Maybe someone else would love it?",
+    "Oh, it’s {name}. That’s a thing!",
+    "I don’t really want {name}, sorry!",
+    "{name}! Wait, no, I’m not excited about this one.",
+    "You can keep {name}! I’ll find something else to admire.",
+    "Oh, {name}! I thought it was something different.",
+    "Not for me, I think. {name} and I aren’t friends.",
+    "I appreciate it! But {name} isn’t my thing!"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "comment": "Goodbye - o jogador que se despede e nao vai a lugar nenhum.",
+  "tiers": {
+    "low": [
+      "Oh! Leaving already?",
+      "Okay. Bye!",
+      "See you later!",
+      "All right!"
+    ],
+    "mid": [
+      "Bye! Come back soon!",
+      "See you! I’ll be here!",
+      "Have fun out there!",
+      "Don’t forget me!"
+    ],
+    "high": [
+      "Aw, okay! I’ll miss you!",
+      "Come back when you can!",
+      "Bye! Be safe!",
+      "I’ll be excited to see you again!"
+    ],
+    "max": [
+      "Bye! I’ll be right here when you return!",
+      "I’ll miss you lots!",
+      "Come back soon, okay?",
+      "You make every day more fun!"
+    ]
+  },
+  "chain": [
+    "You’re saying goodbye again?",
+    "Wait, another bye?",
+    "Are we leaving or not?",
+    "Okay! FINAL goodbye!"
+  ],
+  "chain_high_bond": [
+    "You just wanted another goodbye!",
+    "I’ll say it again: see you soon!"
+  ]
+}

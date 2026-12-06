@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Ela faz parte de mim!",
+      "Ah! Acho que sim?",
+      "É a minha máscara!",
+      "Por que você quer saber?"
+    ],
+    "mid": [
+      "Eu gosto de ter ela!",
+      "Ela é importante pra mim, é!",
+      "Ela me faz sentir que sou eu!",
+      "Não penso muito nisso!"
+    ],
+    "high": [
+      "É sim! Faz parte de quem eu sou.",
+      "Que bom que você perguntou!",
+      "Gosto que você tenha curiosidade sobre mim!",
+      "Ela importa, mas você também importa!"
+    ],
+    "max": [
+      "É importante! E fico feliz que você me veja além dela!",
+      "Ela faz parte de mim, igual à minha empolgação!",
+      "Você me faz sentir aceito!",
+      "Confio em você pra essa pergunta!"
+    ]
+  }
+}

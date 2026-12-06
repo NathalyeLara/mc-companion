@@ -1,0 +1,38 @@
+{
+  "tiers": {
+    "low": [
+      "Ah! De nada!",
+      "Sem problema!",
+      "Imagina!",
+      "Feliz em ajudar!"
+    ],
+    "mid": [
+      "Quando quiser! Foi divertido!",
+      "De nada!",
+      "Claro!",
+      "Que bom que pude ajudar!"
+    ],
+    "high": [
+      "Não precisa agradecer! Eu gosto de te ajudar!",
+      "Sempre!",
+      "Fico feliz de ter feito isso por você!",
+      "Você faria o mesmo por mim!"
+    ],
+    "max": [
+      "Qualquer coisa por você! Você é meu parceiro favorito!",
+      "De nada! Eu amo estar aqui com você!",
+      "Te ajudar me deixa feliz!",
+      "Não precisa agradecer. Tô contigo!"
+    ]
+  },
+  "chain": [
+    "De novo? De nada de novo!",
+    "Você é muito educado!",
+    "Eu ouvi! Tá tudo bem!",
+    "Tá! Oficialmente de nada!"
+  ],
+  "chain_high_bond": [
+    "Que fofo você me agradecer tanto!",
+    "Eu gosto de fazer coisas por você!"
+  ]
+}

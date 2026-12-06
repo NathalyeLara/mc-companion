@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion enjoyed, with the AI off. {name} is the item's hover name, singular.",
+  "lines": [
+    "For me, {name}! I LOVE it!",
+    "{name}! What a brilliant little thing!",
+    "You got me {name}! You’re amazing!",
+    "Oh wow, {name}! Can I look at it again?",
+    "{name}! I wasn’t expecting a present!",
+    "This is SO cool! {name}!",
+    "You picked {name} for me! I’m keeping it!",
+    "{name}! Shiny—wait, not shiny, but still great!",
+    "I like {name}! I like it a LOT!",
+    "A present, and it’s {name}! YES!"
+  ]
+}

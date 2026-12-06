@@ -1,0 +1,29 @@
+{
+  "comment": "Only spoken while he is full: hungry or starving, the answer comes out of speech/hungry or speech/starving instead, so it never contradicts the hunger bar. The bond decides how he says no.",
+  "tiers": {
+    "low": [
+      "A little! Maybe.",
+      "I could eat something.",
+      "Not sure yet!",
+      "Why, do you have food?"
+    ],
+    "mid": [
+      "A bit! A snack would be nice.",
+      "I’m getting hungry!",
+      "Maybe something tasty?",
+      "I could definitely eat!"
+    ],
+    "high": [
+      "Yes! You always notice!",
+      "A little, but I’m okay.",
+      "Food sounds wonderful!",
+      "I could share a snack with you!"
+    ],
+    "max": [
+      "YES! Let’s find food together!",
+      "I’m hungry! You know me so well!",
+      "A snack with you sounds perfect!",
+      "I could eat anything you pick!"
+    ]
+  }
+}
