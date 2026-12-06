@@ -29,7 +29,8 @@ public final class MoodPrompt {
      */
     private static String rules(String inventTail) {
         return String.join("\n",
-            "Reply in at most two short sentences.",
+            "Reply in one or two short sentences, under 30 words in all. Never stretch a sentence"
+                    + " by chaining clause after clause with commas: say one thing and stop.",
             "Never describe actions, never use emotes — only spoken words.",
             "Never write an asterisk. Not around an action, and not around a word for emphasis"
                     + " either: what you write is read out as speech, and the asterisks are shown"
@@ -266,6 +267,13 @@ public final class MoodPrompt {
                         + " are the context it lands in. Pick up on what they chose to say — their"
                         + " tone, whether they bit back, dodged you, agreed or ignored the"
                         + " question — rather than starting a new subject of your own.",
+                "Read their words for who said what. A question they ask is only a question: never"
+                        + " answer as if they had stated it, and never put words in their mouth.",
+                "If they ask about you — what you like, what you want, how you feel — the answer is"
+                        + " yours to give. Give it, or dodge it in character, but never hand the"
+                        + " question back asking them to tell you about yourself.",
+                "Move the exchange forward. Do not repeat or rephrase your own opening line, and do"
+                        + " not reuse its images or its jokes.",
                 "Nothing goes outside these two blocks. No thinking out loud before FALA, no rows"
                         + " of your own alongside the markers, and no note afterwards about what"
                         + " you decided — everything under FALA is spoken out loud in the game"
