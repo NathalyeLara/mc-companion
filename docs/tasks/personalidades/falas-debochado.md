@@ -845,9 +845,13 @@ Tiers por nível de bond. `chain` são as falas para quando o jogador repete a m
 - Fine. I’ll calm down. You asked.
 - If you’re asking me to stop, I will.
 
-**chain** — A ESCREVER: falas para quando o jogador repete esta opção em sequência (hoje cai no _generic)
+**chain**
 
-- 
+- I’m already calm.
+- Saying it again won’t make me any calmer.
+- Now you’re the one who needs to calm down.
+- Every time you say that, I get a little less calm.
+- There. Perfectly calm. Are we done?
 
 ### `can_i_see_your_face`
 
@@ -957,11 +961,17 @@ Tiers por nível de bond. `chain` são as falas para quando o jogador repete a m
 - Alright. Watch closely.
 - You asked so nicely. How could I refuse?
 
-**chain** — A ESCREVER: falas para quando o jogador repete esta opção em sequência (hoje cai no _generic)
+**chain**
 
-- 
+- That was it. That was the cool thing.
+- No encores. I told you.
+- You think talent like mine comes free?
+- Keep asking and my next trick is ignoring you.
+- Fine. Here’s something cool: silence.
 
 ### `good_boy`
+
+> Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.
 
 **low**
 
@@ -991,9 +1001,13 @@ Tiers por nível de bond. `chain` são as falas para quando o jogador repete a m
 - You really enjoy teasing me, don’t you?
 - Fine. I’ll be your good boy.
 
-**chain** — A ESCREVER: falas para quando o jogador repete esta opção em sequência (hoje cai no _generic)
+**chain**
 
-- 
+- Again with that?
+- I heard you the first time.
+- I’m not fetching anything, if that’s what you’re hoping.
+- Keep it up and I’ll start biting.
+- Woof. Happy now?
 
 ### `goodbye`
 
@@ -1165,9 +1179,13 @@ Tiers por nível de bond. `chain` são as falas para quando o jogador repete a m
 - Hey... look at me. You’re alright.
 - I know. You don’t have to hide it from me.
 
-**chain** — A ESCREVER: falas para quando o jogador repete esta opção em sequência (hoje cai no _generic)
+**chain**
 
-- 
+- Still scared?
+- I heard you. I’m right here.
+- Saying it again won’t scare anything away.
+- Breathe. Nothing’s coming.
+- Stay behind me. Whatever shows up deals with me first.
 
 ### `is_the_mask_important`
 
@@ -1410,9 +1428,13 @@ Tiers por nível de bond. `chain` são as falas para quando o jogador repete a m
 - I’d do it again.
 - Anything for you.
 
-**chain** — A ESCREVER: falas para quando o jogador repete esta opção em sequência (hoje cai no _generic)
+**chain**
 
-- 
+- You already thanked me.
+- I heard you. Twice.
+- Careful. I’ll start expecting it.
+- At this point you owe me something better than words.
+- Alright. You’re welcome for everything, past and future.
 
 ### `what_are_you`
 
@@ -1504,7 +1526,11 @@ Tiers por nível de bond. `chain` são as falas para quando o jogador repete a m
 - I try. Mostly for you.
 - Coming from you, I’ll take that seriously.
 
-**chain** — A ESCREVER: falas para quando o jogador repete esta opção em sequência (hoje cai no _generic)
+**chain**
 
-- 
+- I know. You said that.
+- Keep the compliments coming.
+- Now you’re laughing at me, aren’t you?
+- Say it one more time and I’ll start charging.
+- Enough. You’ll ruin my modesty.
 

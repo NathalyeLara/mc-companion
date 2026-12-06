@@ -24,5 +24,12 @@
       "Tudo bem. Eu me acalmo. Você pediu.",
       "Se é você pedindo para eu parar, eu paro."
     ]
-  }
+  },
+  "chain": [
+    "Eu já estou calmo.",
+    "Repetir não vai me deixar mais calmo.",
+    "Agora quem precisa se acalmar é você.",
+    "Cada vez que você diz isso, eu fico um pouco menos calmo.",
+    "Pronto. Perfeitamente calmo. Acabou?"
+  ]
 }

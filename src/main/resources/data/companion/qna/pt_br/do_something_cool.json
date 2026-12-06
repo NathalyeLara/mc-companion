@@ -25,5 +25,12 @@
       "Certo. Olhe bem de perto.",
       "Você pediu com tanto jeito. Como eu poderia recusar?"
     ]
-  }
+  },
+  "chain": [
+    "Foi isso. Essa foi a coisa legal.",
+    "Sem bis. Eu avisei.",
+    "Você acha que talento como o meu sai de graça?",
+    "Continue pedindo e o meu próximo truque é te ignorar.",
+    "Está bem. Aqui vai algo legal: silêncio."
+  ]
 }

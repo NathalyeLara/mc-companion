@@ -67,7 +67,7 @@ foreach ($f in Get-ChildItem (Join-Path $Base 'qna\*.json') | Sort-Object Name) 
             [void]$sb.AppendLine()
         }
     }
-    $needsChain = @('good_boy','calm_down','thank_you','youre_funny','im_scared','do_something_cool')
+    $needsChain = @()
     if (-not $d.chain -and $needsChain -contains $f.BaseName) {
         [void]$sb.AppendLine('**chain** — A ESCREVER: falas para quando o jogador repete esta opção em sequência (hoje cai no _generic)')
         [void]$sb.AppendLine()

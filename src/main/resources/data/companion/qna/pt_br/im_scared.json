@@ -24,5 +24,12 @@
       "Ei... olhe para mim. Você está bem.",
       "Eu sei. Você não precisa esconder isso de mim."
     ]
-  }
+  },
+  "chain": [
+    "Ainda com medo?",
+    "Eu ouvi. Estou bem aqui.",
+    "Repetir não vai espantar nada.",
+    "Respire. Não tem nada vindo.",
+    "Fique atrás de mim. O que aparecer passa por mim primeiro."
+  ]
 }

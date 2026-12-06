@@ -24,5 +24,12 @@
       "Eu faria tudo de novo.",
       "Qualquer coisa por você."
     ]
-  }
+  },
+  "chain": [
+    "Você já me agradeceu.",
+    "Eu ouvi. Duas vezes.",
+    "Cuidado. Eu vou começar a esperar por isso.",
+    "A essa altura, você me deve algo melhor que palavras.",
+    "Está bem. De nada por tudo, o que já foi e o que vier."
+  ]
 }

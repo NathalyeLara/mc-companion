@@ -24,5 +24,12 @@
       "Hey... look at me. You’re alright.",
       "I know. You don’t have to hide it from me."
     ]
-  }
+  },
+  "chain": [
+    "Still scared?",
+    "I heard you. I’m right here.",
+    "Saying it again won’t scare anything away.",
+    "Breathe. Nothing’s coming.",
+    "Stay behind me. Whatever shows up deals with me first."
+  ]
 }

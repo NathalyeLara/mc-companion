@@ -1,4 +1,5 @@
 {
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
   "tiers": {
     "low": [
       "Não me chame assim.",
@@ -24,5 +25,12 @@
       "Você gosta mesmo de me provocar, não é?",
       "Está bem. Eu serei o seu bom garoto."
     ]
-  }
+  },
+  "chain": [
+    "De novo com isso?",
+    "Eu ouvi da primeira vez.",
+    "Não vou buscar nada, se é isso que você está esperando.",
+    "Continue assim e eu começo a morder.",
+    "Au. Contente agora?"
+  ]
 }

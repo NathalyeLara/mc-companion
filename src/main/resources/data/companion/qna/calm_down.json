@@ -24,5 +24,12 @@
       "Fine. I’ll calm down. You asked.",
       "If you’re asking me to stop, I will."
     ]
-  }
+  },
+  "chain": [
+    "I’m already calm.",
+    "Saying it again won’t make me any calmer.",
+    "Now you’re the one who needs to calm down.",
+    "Every time you say that, I get a little less calm.",
+    "There. Perfectly calm. Are we done?"
+  ]
 }

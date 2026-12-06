@@ -24,5 +24,12 @@
       "I’d do it again.",
       "Anything for you."
     ]
-  }
+  },
+  "chain": [
+    "You already thanked me.",
+    "I heard you. Twice.",
+    "Careful. I’ll start expecting it.",
+    "At this point you owe me something better than words.",
+    "Alright. You’re welcome for everything, past and future."
+  ]
 }

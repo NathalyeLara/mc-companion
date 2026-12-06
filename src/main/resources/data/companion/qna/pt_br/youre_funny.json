@@ -24,5 +24,12 @@
       "Eu me esforço. Principalmente por você.",
       "Vindo de você, eu vou levar a sério."
     ]
-  }
+  },
+  "chain": [
+    "Eu sei. Você já disse.",
+    "Pode continuar elogiando.",
+    "Agora você está rindo de mim, não está?",
+    "Diga isso mais uma vez e eu começo a cobrar.",
+    "Chega. Assim você estraga a minha modéstia."
+  ]
 }

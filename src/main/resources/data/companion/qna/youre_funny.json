@@ -24,5 +24,12 @@
       "I try. Mostly for you.",
       "Coming from you, I’ll take that seriously."
     ]
-  }
+  },
+  "chain": [
+    "I know. You said that.",
+    "Keep the compliments coming.",
+    "Now you’re laughing at me, aren’t you?",
+    "Say it one more time and I’ll start charging.",
+    "Enough. You’ll ruin my modesty."
+  ]
 }

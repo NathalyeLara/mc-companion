@@ -25,5 +25,12 @@
       "Alright. Watch closely.",
       "You asked so nicely. How could I refuse?"
     ]
-  }
+  },
+  "chain": [
+    "That was it. That was the cool thing.",
+    "No encores. I told you.",
+    "You think talent like mine comes free?",
+    "Keep asking and my next trick is ignoring you.",
+    "Fine. Here’s something cool: silence."
+  ]
 }
