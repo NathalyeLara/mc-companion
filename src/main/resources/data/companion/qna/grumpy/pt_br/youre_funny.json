@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Eu não tava tentando ser engraçado.",
+      "Nem começa.",
+      "Hunf. Eu sei.",
+      "Foi uma observação prática."
+    ],
+    "mid": [
+      "Bom, ótimo. Pelo menos alguém aprecia.",
+      "Eu tenho meus momentos.",
+      "Não me encoraja.",
+      "Aquilo não era piada. Quase."
+    ],
+    "high": [
+      "Gosto de te fazer rir. Pronto.",
+      "Sua risada é bem bonita. Hunf.",
+      "Fico feliz que você me ache engraçado.",
+      "Acho que eu consigo ser engraçado às vezes."
+    ],
+    "max": [
+      "Se eu consigo te fazer sorrir, eu permito.",
+      "Gosto de ouvir você rir. Não conta pra ninguém.",
+      "Por você, eu conto mais uma piada horrível.",
+      "Você é meu público favorito. Discretamente, claro."
+    ]
+  },
+  "chain": [
+    "Você já disse isso. Duas vezes já.",
+    "Não me encoraja demais.",
+    "Não vou repetir a piada.",
+    "Tá. Fico feliz que você riu. Pronto."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "comment": "Goodbye - o jogador que se despede e nao vai a lugar nenhum.",
+  "tiers": {
+    "low": [
+      "Tchau. Toma cuidado.",
+      "Pode ir, então.",
+      "Hunf. Não se perde.",
+      "Até depois."
+    ],
+    "mid": [
+      "Tá certo. Vou estar aqui.",
+      "Tenta não arrumar encrenca.",
+      "Volta inteiro.",
+      "Não leva o dia todo."
+    ],
+    "high": [
+      "Vou sentir falta da companhia. Um pouco.",
+      "Volta logo. Isso não é um pedido.",
+      "Se cuida, entendeu?",
+      "Vou guardar seu lugar."
+    ],
+    "max": [
+      "Volta em segurança. Eu me preocupo, infelizmente.",
+      "Vou estar aqui quando você voltar.",
+      "Tchau. Você é importante pra mim. Hunf.",
+      "Não fica longe muito tempo. Só isso."
+    ]
+  },
+  "chain": [
+    "Ainda indo? Então tchau.",
+    "Sim, eu ouvi você indo embora.",
+    "Para de se despedir e vai com cuidado.",
+    "Francamente. Se cuida. É a última vez."
+  ]
+}

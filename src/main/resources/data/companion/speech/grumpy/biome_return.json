@@ -1,0 +1,15 @@
+{
+  "comment": "Walking back into a biome already spoken about, with the AI off. {name} is the readable biome name.",
+  "lines": [
+    "Back in {name}. I remember the annoyances.",
+    "{name} again. At least we know what to expect.",
+    "{name}. Stick to the path we know.",
+    "I know {name}. Don't make us go in circles.",
+    "{name} again. How familiar.",
+    "Hmph. {name} hasn't improved.",
+    "Back in {name}. Let's be quick this time.",
+    "I know this area. Follow me.",
+    "{name} again. You remember the way, right?",
+    "{name}. Same hazards. Watch for them."
+  ]
+}

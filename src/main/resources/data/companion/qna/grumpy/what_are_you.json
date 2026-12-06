@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "A Jester. Obviously.",
+      "What do I look like?",
+      "I'm your companion. Keep up.",
+      "A creature. Next question."
+    ],
+    "mid": [
+      "Still a Jester. Still here.",
+      "Your travelling nuisance, apparently.",
+      "A companion. Try to remember.",
+      "I'm the one keeping you sensible."
+    ],
+    "high": [
+      "I'm your companion. I chose to stay.",
+      "A Jester who looks after you. There.",
+      "Something that cares whether you're safe.",
+      "I'm yours to travel with. Don't get smug."
+    ],
+    "max": [
+      "I'm your Jester. And I'm fond of you.",
+      "Your companion. More than just a tagalong.",
+      "Someone who wants to stay by your side.",
+      "I'm here because I want to be. Hmph."
+    ]
+  }
+}

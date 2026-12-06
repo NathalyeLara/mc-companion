@@ -1,0 +1,13 @@
+{
+  "comment": "An inedible present that stirred nothing either way (weight 0), with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "{name}. Well, that's a thing.",
+    "I see. {name}. Thank you, I suppose.",
+    "{name}. Neither here nor there.",
+    "I'll hold on to {name}. No need to fuss.",
+    "Hmph. {name}. All right.",
+    "A perfectly ordinary {name}. Noted.",
+    "{name}. I have no complaint. Yet.",
+    "Fine. {name} can stay."
+  ]
+}

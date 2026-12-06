@@ -1,0 +1,10 @@
+{
+  "comment": "Pool generico de insistencia. Usado quando a corrente da pergunta acaba, ou quando ela nao tem corrente escrita. Trava na ultima fala.",
+  "chain": [
+    "Questions, questions. Always questions.",
+    "One at a time. I'm not a book.",
+    "Still asking? Hmph.",
+    "That's quite enough questions for now.",
+    "I have answered you. Let the matter rest."
+  ]
+}

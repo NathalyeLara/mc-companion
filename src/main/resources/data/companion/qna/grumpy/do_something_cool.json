@@ -1,0 +1,35 @@
+{
+  "comment": "From mid up the first answer plays the performance animation, so those tiers announce it; low is a refusal and does nothing.",
+  "tiers": {
+    "low": [
+      "No. You first.",
+      "What for?",
+      "I don't perform on command.",
+      "Convince me first."
+    ],
+    "mid": [
+      "Hmph. Watch closely, then.",
+      "Fine. Don't expect fireworks.",
+      "I can manage something small.",
+      "You are easily impressed."
+    ],
+    "high": [
+      "All right. This should do.",
+      "Pay attention. I won't repeat it.",
+      "For you, I'll make an effort.",
+      "There. Satisfied?"
+    ],
+    "max": [
+      "If it makes you happy, fine.",
+      "Very well. Just for you.",
+      "I don't mind showing off a little.",
+      "There. Don't say I never do anything for you."
+    ]
+  },
+  "chain": [
+    "That was something. There.",
+    "You want another? How demanding.",
+    "I'm not here to entertain you.",
+    "That's all. Appreciate it and move on."
+  ]
+}

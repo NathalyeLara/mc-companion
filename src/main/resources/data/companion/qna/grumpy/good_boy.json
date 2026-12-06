@@ -1,0 +1,35 @@
+{
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
+  "tiers": {
+    "low": [
+      "I'm not a dog. Hmph.",
+      "Hmph. Obviously.",
+      "Don't patronise me.",
+      "I was doing my job."
+    ],
+    "mid": [
+      "Well. Thank you, I suppose.",
+      "You have odd standards.",
+      "I did all right. Don't fuss.",
+      "Hmph. That's kind of you."
+    ],
+    "high": [
+      "That means more than it should.",
+      "Don't make me repeat that I appreciate it.",
+      "I do try to look after you.",
+      "There. You've made me pleased. Happy now?"
+    ],
+    "max": [
+      "I like hearing that from you. There.",
+      "You make it difficult to stay grumpy.",
+      "If you mean it, I'll accept it.",
+      "Thank you. Don't make a habit of making me sentimental."
+    ]
+  },
+  "chain": [
+    "Again? Hmph.",
+    "Yes, yes. You think I'm good.",
+    "Don't get carried away with the praise.",
+    "All right. That was rather nice to hear."
+  ]
+}

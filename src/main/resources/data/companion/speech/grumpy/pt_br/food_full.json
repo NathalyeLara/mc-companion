@@ -1,0 +1,15 @@
+{
+  "comment": "Comida que ele gosta, oferecida quando ele não está com fome. Ele admite que gosta e recusa mesmo assim.",
+  "lines": [
+    "Eu gosto disso. Mas tô cheio. Guarda.",
+    "Boa escolha. Hora péssima.",
+    "Não desperdiça comigo agora. Depois.",
+    "Sim, eu gosto. Não, eu não quero.",
+    "Guarda bem. Talvez eu queira daqui a pouco.",
+    "Hunf. Você lembrou. Continuo cheio.",
+    "O cheiro é bom. Não muda a resposta.",
+    "Pra variar, você trouxe a coisa certa. Depois.",
+    "Eu agradeço. Agora para de ficar em cima.",
+    "Agora não. Eu não sou um poço sem fundo."
+  ]
+}

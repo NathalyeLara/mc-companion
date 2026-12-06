@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Sim. Não toca nela.",
+      "Ela é minha. Já basta.",
+      "Por que você quer saber?",
+      "Deixa ela quieta."
+    ],
+    "mid": [
+      "Ela importa pra mim. Só isso.",
+      "Eu tô acostumado. Sem alarde.",
+      "Talvez. Hoje não vou explicar.",
+      "Você tem curiosidade sobre tudo."
+    ],
+    "high": [
+      "Ela faz parte de mim. Confio que você respeite isso.",
+      "Prefiro com ela. Obrigado por perguntar.",
+      "Não me importo que você fique pensando nisso.",
+      "Certas coisas é melhor deixar quietas."
+    ],
+    "max": [
+      "Ela importa. E sua gentileza com isso também.",
+      "Pode me perguntar. Talvez um dia eu te conte.",
+      "Confio que você não vai fazer disso um espetáculo.",
+      "Obrigado por tratar ela com cuidado."
+    ]
+  }
+}

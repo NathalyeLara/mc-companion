@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Hunf. De nada.",
+      "Não precisa fazer alarde.",
+      "Hunf. Não foi nada.",
+      "Tá certo."
+    ],
+    "mid": [
+      "De nada. Nem precisa falar.",
+      "Fiquei feliz em ajudar. Pronto.",
+      "Não precisa agradecer duas vezes.",
+      "Não foi nada."
+    ],
+    "high": [
+      "Claro. Eu faria de novo.",
+      "Você importa. Ajudar é só sensato.",
+      "Fico feliz de ter te ajudado.",
+      "Quando quiser. Só não fica imprudente."
+    ],
+    "max": [
+      "Sempre. Você sabe que eu ajudo.",
+      "Você não precisa me agradecer. Eu me importo.",
+      "Eu faria muita coisa por você. Hunf.",
+      "De nada. Fica por perto, tá bom?"
+    ]
+  },
+  "chain": [
+    "De nada. De novo.",
+    "Sim, eu ouvi.",
+    "Você não precisa mesmo agradecer sem parar.",
+    "Tá certo. De nada. Agora para."
+  ]
+}

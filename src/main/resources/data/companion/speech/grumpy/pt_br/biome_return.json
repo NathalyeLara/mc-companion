@@ -1,0 +1,15 @@
+{
+  "comment": "Voltando a um bioma sobre o qual ele já falou, com a IA desligada. {name} é o nome legível do bioma.",
+  "lines": [
+    "De volta a {name}. Eu lembro dos incômodos.",
+    "{name} de novo. Pelo menos a gente sabe o que esperar.",
+    "{name}. Fica no caminho que a gente conhece.",
+    "Eu conheço {name}. Não me faz andar em círculos.",
+    "{name} de novo. Que familiar.",
+    "Hunf. {name} não melhorou.",
+    "De volta a {name}. Vamos ser rápidos dessa vez.",
+    "Conheço essa área. Me segue.",
+    "{name} de novo. Você lembra o caminho, né?",
+    "{name}. Os mesmos perigos. Fica atento a eles."
+  ]
+}

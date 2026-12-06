@@ -1,0 +1,29 @@
+{
+  "comment": "Nothing in the game shows his face, so even at max he comes close and still puts it off.",
+  "tiers": {
+    "low": [
+      "No. Hmph.",
+      "Why would you need to?",
+      "Absolutely not. Next.",
+      "Drop the subject."
+    ],
+    "mid": [
+      "Still curious? Hmph.",
+      "Maybe another time.",
+      "Not today. Don't push it.",
+      "You are full of questions today."
+    ],
+    "high": [
+      "I trust you. I still prefer the mask.",
+      "Not yet. Be patient.",
+      "You may look, if I choose to show you.",
+      "I know you're curious. I don't mind that."
+    ],
+    "max": [
+      "Perhaps. I trust you more than most.",
+      "If I decide to, you'll be the first to know.",
+      "You can ask. I won't promise.",
+      "Not today. But I appreciate your care."
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "comment": "Sorry - the chain loses patience with the excess apologies; the forgiving, emotional ending (chain_high_bond) only plays at high bond.",
+  "tiers": {
+    "low": [
+      "All right. Just be careful.",
+      "Fine. Apology accepted.",
+      "Hmph. Don't repeat it.",
+      "It's fine. Move on."
+    ],
+    "mid": [
+      "I know you didn't mean it.",
+      "All right. No need to fret.",
+      "Accepted. Let's carry on.",
+      "You don't have to keep saying it."
+    ],
+    "high": [
+      "Come here. We're all right.",
+      "I forgive you. Don't look so worried.",
+      "We make mistakes. Even you.",
+      "It's settled. I still trust you."
+    ],
+    "max": [
+      "I could never stay cross with you for long.",
+      "It's all right. You're dear to me.",
+      "I forgive you. Come sit a moment.",
+      "Don't worry. We're on the same side."
+    ]
+  },
+  "chain": [
+    "I said it's all right.",
+    "You don't need to apologise again.",
+    "I forgive you. Stop fretting.",
+    "Enough. Come here; we're fine."
+  ]
+}

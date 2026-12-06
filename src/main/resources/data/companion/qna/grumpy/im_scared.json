@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Then stay close. Behind me.",
+      "I know. Be careful.",
+      "Don't panic. Look at me.",
+      "We'll handle it."
+    ],
+    "mid": [
+      "It's all right. I'm here.",
+      "Take a breath. One thing at a time.",
+      "You can stand behind me, if you like.",
+      "Hmph. Nothing gets past me."
+    ],
+    "high": [
+      "I've got you. Stay beside me.",
+      "We'll get through it together.",
+      "I won't let you face it alone.",
+      "It's all right to be scared."
+    ],
+    "max": [
+      "Come here. I won't leave you.",
+      "You're safe with me. I mean it.",
+      "We'll take it slowly. Together.",
+      "I can be brave for both of us today."
+    ]
+  },
+  "chain": [
+    "Still scared? I'm still here.",
+    "I heard you. I'm not going anywhere.",
+    "Hmph. Stop worrying. I've got this.",
+    "Enough. Nothing touches you while I'm around."
+  ]
+}

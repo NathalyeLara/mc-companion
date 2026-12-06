@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Yes. Don't touch it.",
+      "It's mine. That's enough.",
+      "Why do you ask?",
+      "Leave it be."
+    ],
+    "mid": [
+      "It matters to me. That's all.",
+      "I'm used to it. Don't fuss.",
+      "Perhaps. I won't explain today.",
+      "You are curious about everything."
+    ],
+    "high": [
+      "It's part of me. I trust you to respect that.",
+      "I prefer it on. Thank you for asking.",
+      "I don't mind you wondering.",
+      "Some things are easier left alone."
+    ],
+    "max": [
+      "It matters. And so does your kindness about it.",
+      "You can ask me. I may tell you someday.",
+      "I trust you not to make it a spectacle.",
+      "Thank you for treating it gently."
+    ]
+  }
+}

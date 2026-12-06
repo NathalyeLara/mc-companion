@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Eu tô perfeitamente calmo.",
+      "Não me diz o que fazer.",
+      "Me dá um momento. Hunf.",
+      "Eu tô lidando com isso."
+    ],
+    "mid": [
+      "Tá. Vou baixar o tom.",
+      "Eu ouvi. Hunf.",
+      "Tudo bem. Não precisa ficar enchendo.",
+      "Tô tentando. Isso é irritante."
+    ],
+    "high": [
+      "Por você, eu deixo pra lá.",
+      "Tá. Você tem razão. Não faz essa cara de contente.",
+      "Vou me acalmar. Fica perto.",
+      "Pronto. Melhor? Você é um incômodo."
+    ],
+    "max": [
+      "Tá certo. Eu confio em você. Tá resolvido.",
+      "Se você pede, eu tento.",
+      "Tá. Não quero te chatear.",
+      "Vem cá. Vamos ter um momento quieto."
+    ]
+  },
+  "chain": [
+    "Tô calmo o bastante.",
+    "Sim, sim. Ouvi da primeira vez.",
+    "Para de me mandar ficar calmo.",
+    "Tá. Cansei de discutir. Feliz?"
+  ]
+}

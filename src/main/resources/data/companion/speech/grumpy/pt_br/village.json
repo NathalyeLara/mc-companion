@@ -1,0 +1,10 @@
+{
+  "comment": "Entrando numa vila. Local, e a IA fica suprimida para isso — as outras estruturas vão para o modelo com a IA ligada, e para structure_first/structure_return com ela desligada.",
+  "lines": [
+    "Uma vila. Bom. Talvez alguém aqui tenha juízo.",
+    "Gente. Construções. Um lugar tolerável pra parar.",
+    "Vamos não incomodar os aldeões. Pra variar.",
+    "Uma vila. A gente podia pegar suprimentos.",
+    "Hunf. Pelo menos aqui tem cama."
+  ]
+}

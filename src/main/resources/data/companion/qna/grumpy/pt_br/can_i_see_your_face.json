@@ -1,0 +1,29 @@
+{
+  "comment": "Nada no jogo mostra o rosto dele, entao ate no max ele chega perto e ainda adia.",
+  "tiers": {
+    "low": [
+      "Não. Hunf.",
+      "Por que você precisaria?",
+      "De jeito nenhum. Próxima.",
+      "Esquece o assunto."
+    ],
+    "mid": [
+      "Ainda curioso? Hunf.",
+      "Talvez outra hora.",
+      "Hoje não. Não força.",
+      "Você tá cheio de perguntas hoje."
+    ],
+    "high": [
+      "Eu confio em você. Ainda prefiro a máscara.",
+      "Ainda não. Tenha paciência.",
+      "Pode olhar, se eu decidir te mostrar.",
+      "Sei que você tá curioso. Não me importo."
+    ],
+    "max": [
+      "Talvez. Confio em você mais do que na maioria.",
+      "Se eu decidir, você vai ser o primeiro a saber.",
+      "Pode perguntar. Não vou prometer.",
+      "Hoje não. Mas agradeço o cuidado."
+    ]
+  }
+}

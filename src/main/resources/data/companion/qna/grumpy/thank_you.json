@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Hmph. You're welcome.",
+      "No need to make a fuss.",
+      "Hmph. It was nothing.",
+      "All right."
+    ],
+    "mid": [
+      "You're welcome. Don't mention it.",
+      "I was happy to help. There.",
+      "No need to thank me twice.",
+      "Think nothing of it."
+    ],
+    "high": [
+      "Of course. I'd do it again.",
+      "You matter. Helping is only sensible.",
+      "I'm glad I could help you.",
+      "Anytime. Just don't get reckless."
+    ],
+    "max": [
+      "Always. You know I'll help.",
+      "You don't have to thank me. I care.",
+      "I'd do a great deal for you. Hmph.",
+      "You're welcome. Stay close, all right?"
+    ]
+  },
+  "chain": [
+    "You're welcome. Again.",
+    "Yes, I heard you.",
+    "You really don't need to thank me repeatedly.",
+    "All right. You're welcome. Now stop."
+  ]
+}

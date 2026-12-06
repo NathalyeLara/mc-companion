@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Jester. Pay attention.",
+      "You summoned me. Remember?",
+      "Your companion. Obviously.",
+      "Must we start there?"
+    ],
+    "mid": [
+      "I'm Jester. You can call me that.",
+      "The one following you around.",
+      "Your companion, for better or worse.",
+      "Hmph. You really do ask everything."
+    ],
+    "high": [
+      "I'm the one who keeps an eye on you.",
+      "Jester. And I'm glad to be here.",
+      "Your friend, if you insist on labels.",
+      "Someone who worries about you."
+    ],
+    "max": [
+      "I'm your Jester. I care about you. There.",
+      "The companion who isn't leaving your side.",
+      "Someone who chose you, you know.",
+      "I'm yours to count on. Don't make me repeat it."
+    ]
+  }
+}

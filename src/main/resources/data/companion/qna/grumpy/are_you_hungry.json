@@ -1,0 +1,29 @@
+{
+  "comment": "Only spoken while he is full: hungry or starving, the answer comes out of speech/hungry or speech/starving instead, so it never contradicts the hunger bar. The bond decides how he says no.",
+  "tiers": {
+    "low": [
+      "No. Why do you ask?",
+      "A little. Do you have food?",
+      "Not yet. Don't fuss.",
+      "If you're offering, perhaps."
+    ],
+    "mid": [
+      "A bit. You could have noticed sooner.",
+      "Yes. Something decent, please.",
+      "I could eat. What have you got?",
+      "You remembered. Hmph. Good."
+    ],
+    "high": [
+      "A little. Sit with me while I eat.",
+      "Not terribly. I just like that you asked.",
+      "Perhaps. You always keep an eye on me.",
+      "I could share, if you stop hovering."
+    ],
+    "max": [
+      "I'm fine. I just like it when you worry.",
+      "A little. Stay nearby, will you?",
+      "You know me too well. Bring something good.",
+      "Not hungry. Still, it's nice of you to ask."
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "comment": "Entrando numa estrutura pela primeira vez, com a IA desligada. Vilas nunca chegam aqui — elas têm o pool delas. {name} é o nome da estrutura já em português (\"Templo da Selva\", \"Cidade Antiga\"). O nome pode ser feminino ou plural (\"Cidade Antiga\", \"Ruínas Oceânicas\"), então nenhuma linha põe artigo, \"um\" ou \"num\" na frente dele.",
+  "lines": [
+    "{name}. Vamos olhar antes de entrar.",
+    "Nunca vi {name}. Isso me preocupa um pouco.",
+    "{name}. Não toca em nada suspeito.",
+    "Pode ter algo útil em {name}.",
+    "{name}, novidade. Cuidado, por favor.",
+    "Não entra correndo em {name}. Olha primeiro.",
+    "Então isso é {name}. Já tenho perguntas.",
+    "Lembra onde fica {name}.",
+    "{name}. E provavelmente uma dúzia de problemas novos.",
+    "Vamos ver o que tem em {name}. Devagar.",
+    "Hunf. Construções estranhas. Tá. Vamos.",
+    "{name} pode valer uma olhada."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Tô aqui. O que aconteceu?",
+      "Não grita. Tô indo.",
+      "Hunf. Vai pra trás de mim.",
+      "Tá certo. Fica perto."
+    ],
+    "mid": [
+      "Você chamou. Tô aqui.",
+      "Em que você se meteu agora?",
+      "Vamos. Vamos resolver isso.",
+      "Não vou te deixar preso."
+    ],
+    "high": [
+      "Tô com você. Sem discussão.",
+      "Você chama, eu venho. Você sabe disso.",
+      "Fica atrás de mim. Eu vigio a frente.",
+      "A gente sai daqui junto."
+    ],
+    "max": [
+      "Sempre. Você não precisa enfrentar isso sozinho.",
+      "Tô aqui, e vou ficar.",
+      "Eu viria por você todas as vezes. Hunf.",
+      "Respira. Tô com você."
+    ]
+  },
+  "chain": [
+    "Tô aqui. Para de chamar sem parar.",
+    "Eu ouvi. Qual é o problema?",
+    "Um chamado basta. Fica perto.",
+    "Não vou a lugar nenhum. Respira."
+  ]
+}

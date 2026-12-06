@@ -1,0 +1,35 @@
+{
+  "comment": "Hello - para o jogador que aperta o botao trinta vezes. A fala normal 'Hello.' que abre o bloco no tooMuchQuestions.md ja esta no tier LOW e por isso nao se repete aqui.",
+  "tiers": {
+    "low": [
+      "Oh. Hello.",
+      "You're back.",
+      "What is it?",
+      "Hmph. There you are."
+    ],
+    "mid": [
+      "Hello again. What are we doing?",
+      "Good to see you. Don't make a fuss.",
+      "There you are. Took your time.",
+      "Well, hello. What's the plan?"
+    ],
+    "high": [
+      "About time you showed up.",
+      "Hello. It's better with you around.",
+      "Come along. I've been waiting. Not that I admit it.",
+      "There you are. Good."
+    ],
+    "max": [
+      "Hello, you. I missed your noise.",
+      "Ah, good. You're here.",
+      "I was hoping you'd come back.",
+      "Come sit. We can be quiet together."
+    ]
+  },
+  "chain": [
+    "We just said hello.",
+    "Again? You are persistent.",
+    "I'm still here. Shocking, I know.",
+    "Enough greetings. Come along."
+  ]
+}

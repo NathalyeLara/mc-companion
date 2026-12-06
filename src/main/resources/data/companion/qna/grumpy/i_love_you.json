@@ -1,0 +1,35 @@
+{
+  "comment": "The longest chain: the Jester getting flustered until he gives the game away. The first eight lines play at any bond; the confession (chain_max_bond) only at MAX, the one tier where romance is allowed.",
+  "tiers": {
+    "low": [
+      "That's a big thing to say.",
+      "Hmph. Don't say it lightly.",
+      "I... heard you.",
+      "You're being sentimental."
+    ],
+    "mid": [
+      "You mean that? Hmph. Thank you.",
+      "I care about you too. There.",
+      "Don't expect a grand speech.",
+      "You're important to me. That's enough."
+    ],
+    "high": [
+      "I love you too, in my own way.",
+      "You make this place feel less dreadful.",
+      "I care more than I let on.",
+      "There. I said it. Don't make me repeat it."
+    ],
+    "max": [
+      "I love you too. Even if you are a nuisance.",
+      "You're dear to me. More than I say.",
+      "I'd choose your company every time.",
+      "You have me. I'm not going anywhere willingly."
+    ]
+  },
+  "chain": [
+    "Yes. You've said that.",
+    "I heard you. Don't make it awkward.",
+    "Hmph. I care about you too, all right?",
+    "There. I said it. Let me have some dignity."
+  ]
+}

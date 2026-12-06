@@ -1,0 +1,35 @@
+{
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
+  "tiers": {
+    "low": [
+      "Eu não sou cachorro. Hunf.",
+      "Hunf. Obviamente.",
+      "Não me trata como criança.",
+      "Eu tava fazendo meu trabalho."
+    ],
+    "mid": [
+      "Bom. Obrigado, eu acho.",
+      "Você tem padrões estranhos.",
+      "Eu fui bem. Sem alarde.",
+      "Hunf. É gentil da sua parte."
+    ],
+    "high": [
+      "Isso significa mais do que devia.",
+      "Não me faz repetir que eu agradeço.",
+      "Eu tento cuidar de você.",
+      "Pronto. Você me deixou contente. Feliz agora?"
+    ],
+    "max": [
+      "Gosto de ouvir isso de você. Pronto.",
+      "Você dificulta continuar ranzinza.",
+      "Se você tá falando sério, eu aceito.",
+      "Obrigado. Não se acostuma a me deixar sentimental."
+    ]
+  },
+  "chain": [
+    "De novo? Hunf.",
+    "Sim, sim. Você me acha bom.",
+    "Não exagera nos elogios.",
+    "Tá certo. Foi bem bom de ouvir."
+  ]
+}

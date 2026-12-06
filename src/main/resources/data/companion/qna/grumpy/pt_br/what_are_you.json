@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Um Jester. Obviamente.",
+      "Pareço o quê?",
+      "Sou seu companheiro. Acompanha.",
+      "Uma criatura. Próxima pergunta."
+    ],
+    "mid": [
+      "Ainda um Jester. Ainda aqui.",
+      "Seu incômodo de viagem, pelo visto.",
+      "Um companheiro. Tenta lembrar.",
+      "Sou eu que te mantenho sensato."
+    ],
+    "high": [
+      "Sou seu companheiro. Escolhi ficar.",
+      "Um Jester que cuida de você. Pronto.",
+      "Alguém que se importa se você tá seguro.",
+      "Sou seu pra viajar junto. Não fica convencido."
+    ],
+    "max": [
+      "Sou o seu Jester. E gosto de você.",
+      "Seu companheiro. Mais do que alguém que só vai junto.",
+      "Alguém que quer ficar do seu lado.",
+      "Tô aqui porque quero. Hunf."
+    ]
+  }
+}

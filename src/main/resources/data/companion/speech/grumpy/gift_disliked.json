@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion took badly, with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "{name}. What am I meant to do with this?",
+    "You brought me {name}. Why?",
+    "No, thank you. Keep {name}.",
+    "{name}. That's an odd choice. Take it back.",
+    "I have no use for {name}.",
+    "Hmph. {name} is not my sort of thing.",
+    "You could have thought this through. {name}?",
+    "I'll pass on {name}. Firmly.",
+    "{name}. I don't want it, but... effort noted.",
+    "Put {name} away. Please."
+  ]
+}

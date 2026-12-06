@@ -1,0 +1,35 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "Tô bem aqui. E agora?",
+      "Você podia vir até aqui.",
+      "Hunf. Não tô longe.",
+      "Tá certo. Para de chamar."
+    ],
+    "mid": [
+      "Tô indo. Não precisa gritar.",
+      "Você odeia mesmo ficar sozinho, né?",
+      "Tá. Pra onde a gente vai?",
+      "Já tô a caminho."
+    ],
+    "high": [
+      "É só pedir. Hunf.",
+      "Tô indo. Não sai andando.",
+      "Eu ia te seguir de qualquer jeito.",
+      "Abre espaço. Vou ficar por perto."
+    ],
+    "max": [
+      "Sempre. Não vou te deixar esperando.",
+      "Tô indo. Você sabe que eu vou estar lá.",
+      "Tô aqui. É onde eu quero estar.",
+      "Por você, sem reclamar. Bom, reclamando menos."
+    ]
+  },
+  "chain": [
+    "Já tô aqui. Olha.",
+    "Você não precisa ficar chamando.",
+    "Eu ouvi. Não sou surdo.",
+    "Mais um chamado e eu sento só de birra."
+  ]
+}

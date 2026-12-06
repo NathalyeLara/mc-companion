@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "I'm perfectly calm.",
+      "Don't tell me what to do.",
+      "Give me a moment. Hmph.",
+      "I'm handling it."
+    ],
+    "mid": [
+      "Fine. I'll lower my voice.",
+      "I heard you. Hmph.",
+      "All right. No need to nag.",
+      "I'm trying. This is irritating."
+    ],
+    "high": [
+      "For you, I'll let it go.",
+      "Fine. You're right. Don't look pleased.",
+      "I'll calm down. Stay close.",
+      "There. Better? You are a nuisance."
+    ],
+    "max": [
+      "All right. I trust you. It's settled.",
+      "If you ask, I'll try.",
+      "Fine. I don't want to upset you.",
+      "Come here. Let's have a quiet moment."
+    ]
+  },
+  "chain": [
+    "I'm calm enough.",
+    "Yes, yes. Heard you the first time.",
+    "Stop telling me to calm down.",
+    "Fine. I'm done arguing. Happy?"
+  ]
+}

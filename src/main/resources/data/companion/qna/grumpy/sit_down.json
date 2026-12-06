@@ -1,0 +1,35 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "I'm already standing. Why?",
+      "No. I'm comfortable.",
+      "You are very demanding.",
+      "Fine. For a moment."
+    ],
+    "mid": [
+      "All right, all right.",
+      "You could ask more politely.",
+      "There. Happy now?",
+      "I'll sit. Stop hovering."
+    ],
+    "high": [
+      "If you want company, just say so.",
+      "Fine. I'll sit with you.",
+      "A quiet minute sounds reasonable.",
+      "There. Better together, I suppose."
+    ],
+    "max": [
+      "I'll stay seated as long as you like.",
+      "Come sit with me. No fuss.",
+      "I like being here beside you.",
+      "For you, I can rest a while."
+    ]
+  },
+  "chain": [
+    "I'm sitting. See?",
+    "You do love giving orders.",
+    "I'm not getting up just to sit again.",
+    "There. Now let me rest."
+  ]
+}

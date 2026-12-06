@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a biome for the first time, with the AI off. {name} is the readable biome name the prompt would have received (\"Plains\", \"Snowy Taiga\"), so the lines carry it as a proper noun.",
+  "lines": [
+    "{name}. New ground. Careful.",
+    "So this is {name}. I'll reserve judgement.",
+    "Never seen {name} before. Stay sharp.",
+    "{name} looks manageable. Don't prove me wrong.",
+    "First time in {name}. Remember the way back.",
+    "What trouble's {name} got for us, I wonder.",
+    "{name}. At least it's not the last place.",
+    "Let's look around {name} before we wander off.",
+    "{name}, then. Watch your step.",
+    "What lives in {name}? I'd like to know first.",
+    "New biome. Don't get distracted.",
+    "Hmph. {name}. Might be useful. We'll see."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "comment": "The three openings, one drawn at the end of the summoning performance. This is the Jester's first line in a player's life, and it replaces first_meeting.json for good: FirstMeeting is latched as done at birth, so the old introduction never runs. The first two open almost alike on purpose — 'this is the one' sizes you up in the third person, 'you're the one' speaks straight at you — and that difference has to survive translation.",
+  "lines": [
+    "Oh. So you've called me here.",
+    "Hmph. Right. You must be the one.",
+    "Well, this is unexpected. Let's get on with it."
+  ]
+}

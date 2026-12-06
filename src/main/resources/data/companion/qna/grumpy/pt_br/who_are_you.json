@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Jester. Presta atenção.",
+      "Você me invocou. Lembra?",
+      "Seu companheiro. Obviamente.",
+      "A gente precisa começar por aí?"
+    ],
+    "mid": [
+      "Sou o Jester. Pode me chamar assim.",
+      "Aquele que fica te seguindo.",
+      "Seu companheiro, pro bem ou pro mal.",
+      "Hunf. Você pergunta mesmo de tudo."
+    ],
+    "high": [
+      "Sou aquele que fica de olho em você.",
+      "Jester. E fico feliz de estar aqui.",
+      "Seu amigo, se você faz questão de rótulos.",
+      "Alguém que se preocupa com você."
+    ],
+    "max": [
+      "Sou o seu Jester. Eu me importo com você. Pronto.",
+      "O companheiro que não vai sair do seu lado.",
+      "Alguém que escolheu você, sabia?",
+      "Pode contar comigo. Não me faz repetir."
+    ]
+  }
+}

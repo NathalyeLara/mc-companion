@@ -1,0 +1,35 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "No. I'm not a comedian.",
+      "Why? Your day needs improving?",
+      "I know one. It's dreadful.",
+      "Hmph. Fine. One."
+    ],
+    "mid": [
+      "Why did the scarecrow get promoted? He was outstanding in his field. Terrible, isn't it?",
+      "I tried to organise a hide-and-seek tournament. Good players are hard to find.",
+      "Why don't skeletons fight? They don't have the guts. There. Happy?",
+      "I bought a book on anti-gravity. Couldn't put it down. Hmph."
+    ],
+    "high": [
+      "I told my tools a joke. They didn't laugh, but they did have a screw loose.",
+      "Why did the minecart break up? It needed some space. Don't groan.",
+      "I asked a creeper for directions. It blew the whole conversation up.",
+      "What's a block's favourite music? Anything with a good square beat. Hmph."
+    ],
+    "max": [
+      "All right, one for you: I made a joke about redstone. It had too many connections.",
+      "Why was the chest calm? It had everything under control. Like I do. Mostly.",
+      "I tried telling a joke to a villager. Hm. The trade was not worth it.",
+      "Here's one: I wanted to tell a joke about dirt, but it was beneath me."
+    ]
+  },
+  "chain": [
+    "That was the joke. Hmph.",
+    "You want another already?",
+    "My supply is not endless.",
+    "That's all. Go laugh somewhere else."
+  ]
+}

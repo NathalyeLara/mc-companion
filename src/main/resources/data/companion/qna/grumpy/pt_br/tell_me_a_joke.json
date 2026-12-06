@@ -1,0 +1,35 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "Não. Eu não sou comediante.",
+      "Por quê? Seu dia precisa melhorar?",
+      "Eu sei uma. É horrível.",
+      "Hunf. Tá. Uma."
+    ],
+    "mid": [
+      "Por que o espantalho foi promovido? Ele era o destaque do campo. Horrível, né?",
+      "Tentei organizar um torneio de esconde-esconde. Bons jogadores são difíceis de achar.",
+      "Por que os esqueletos não brigam? Eles não têm estômago pra isso. Pronto. Feliz?",
+      "Comprei um livro sobre antigravidade. Não consegui largar. Hunf."
+    ],
+    "high": [
+      "Contei uma piada pras minhas ferramentas. Ninguém riu, mas tinha um parafuso solto.",
+      "Por que o carrinho de mina terminou o namoro? Precisava de espaço. Não resmunga.",
+      "Pedi direção pra um creeper. Ele explodiu a conversa toda.",
+      "Qual a música favorita de um bloco? Qualquer uma com batida quadrada. Hunf."
+    ],
+    "max": [
+      "Tá certo, uma pra você: fiz uma piada sobre redstone. Ela tinha conexões demais.",
+      "Por que o baú tava calmo? Ele tinha tudo sob controle. Que nem eu. Quase sempre.",
+      "Tentei contar uma piada pra um aldeão. Hum. A troca não valeu a pena.",
+      "Lá vai: eu queria contar uma piada sobre terra, mas ela tava abaixo de mim."
+    ]
+  },
+  "chain": [
+    "Essa era a piada. Hunf.",
+    "Já quer outra?",
+    "Meu estoque não é infinito.",
+    "É só isso. Vai rir em outro lugar."
+  ]
+}

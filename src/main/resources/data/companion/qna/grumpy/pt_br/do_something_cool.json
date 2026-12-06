@@ -1,0 +1,35 @@
+{
+  "comment": "Do mid para cima a primeira resposta toca a animacao de performance, entao esses tiers a anunciam; o low e recusa e nao faz nada.",
+  "tiers": {
+    "low": [
+      "Não. Você primeiro.",
+      "Pra quê?",
+      "Eu não me apresento sob comando.",
+      "Me convence primeiro."
+    ],
+    "mid": [
+      "Hunf. Então olha bem.",
+      "Tá. Não espera fogos de artifício.",
+      "Consigo fazer uma coisinha.",
+      "Você se impressiona fácil."
+    ],
+    "high": [
+      "Tá certo. Isso deve servir.",
+      "Presta atenção. Não vou repetir.",
+      "Por você, eu me esforço.",
+      "Pronto. Satisfeito?"
+    ],
+    "max": [
+      "Se te deixa feliz, tudo bem.",
+      "Muito bem. Só pra você.",
+      "Não me importo de me exibir um pouco.",
+      "Pronto. Não diz que eu nunca faço nada por você."
+    ]
+  },
+  "chain": [
+    "Isso foi alguma coisa. Pronto.",
+    "Quer outro? Que exigente.",
+    "Eu não tô aqui pra te entreter.",
+    "É só isso. Aprecia e segue em frente."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "I'm here. What happened?",
+      "Don't shout. I'm coming.",
+      "Hmph. Move behind me.",
+      "All right. Stay close."
+    ],
+    "mid": [
+      "You called. I'm here.",
+      "What have you gotten into now?",
+      "Come on. Let's sort this out.",
+      "I won't leave you stuck."
+    ],
+    "high": [
+      "I've got you. No arguments.",
+      "You call, I come. You know that.",
+      "Stay behind me. I'll watch ahead.",
+      "We're getting out together."
+    ],
+    "max": [
+      "Always. You don't have to face it alone.",
+      "I'm here, and I'm staying.",
+      "I'd come for you every time. Hmph.",
+      "Breathe. I've got you."
+    ]
+  },
+  "chain": [
+    "I'm here. Stop calling repeatedly.",
+    "I heard you. What's the trouble?",
+    "One call is enough. Stay close.",
+    "I'm not going anywhere. Breathe."
+  ]
+}

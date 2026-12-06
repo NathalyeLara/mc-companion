@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Então fica perto. Atrás de mim.",
+      "Eu sei. Toma cuidado.",
+      "Não entra em pânico. Olha pra mim.",
+      "A gente dá conta."
+    ],
+    "mid": [
+      "Tá tudo bem. Eu tô aqui.",
+      "Respira. Uma coisa de cada vez.",
+      "Pode ficar atrás de mim, se quiser.",
+      "Hunf. Nada passa por mim."
+    ],
+    "high": [
+      "Tô com você. Fica do meu lado.",
+      "A gente vai passar por isso junto.",
+      "Não vou deixar você enfrentar isso sozinho.",
+      "Tudo bem ter medo."
+    ],
+    "max": [
+      "Vem cá. Não vou te deixar.",
+      "Você tá seguro comigo. Tô falando sério.",
+      "A gente vai devagar. Junto.",
+      "Hoje eu consigo ser corajoso por nós dois."
+    ]
+  },
+  "chain": [
+    "Ainda com medo? Eu ainda tô aqui.",
+    "Eu ouvi. Não vou a lugar nenhum.",
+    "Hunf. Para de se preocupar. Eu cuido disso.",
+    "Chega. Nada encosta em você enquanto eu tiver por perto."
+  ]
+}

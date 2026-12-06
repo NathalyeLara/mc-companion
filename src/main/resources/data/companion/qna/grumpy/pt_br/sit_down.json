@@ -1,0 +1,35 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Eu já tô de pé. Por quê?",
+      "Não. Tô confortável.",
+      "Você é muito exigente.",
+      "Tá. Por um momento."
+    ],
+    "mid": [
+      "Tá bom, tá bom.",
+      "Você podia pedir com mais educação.",
+      "Pronto. Feliz agora?",
+      "Vou sentar. Para de ficar em cima."
+    ],
+    "high": [
+      "Se quer companhia, é só dizer.",
+      "Tá. Vou sentar com você.",
+      "Um minuto quieto parece razoável.",
+      "Pronto. Melhor junto, eu acho."
+    ],
+    "max": [
+      "Fico sentado o tempo que você quiser.",
+      "Senta aqui comigo. Sem alarde.",
+      "Gosto de estar aqui do seu lado.",
+      "Por você, eu consigo descansar um pouco."
+    ]
+  },
+  "chain": [
+    "Tô sentado. Viu?",
+    "Você adora dar ordens.",
+    "Não vou levantar só pra sentar de novo.",
+    "Pronto. Agora me deixa descansar."
+  ]
+}

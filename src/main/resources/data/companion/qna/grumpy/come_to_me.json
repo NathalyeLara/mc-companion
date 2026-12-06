@@ -1,0 +1,35 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "I'm right here. What now?",
+      "You could come here.",
+      "Hmph. I'm not far.",
+      "All right. Stop calling."
+    ],
+    "mid": [
+      "Coming. No need to shout.",
+      "You really dislike being alone, don't you?",
+      "Fine. Where are we going?",
+      "I'm already on my way."
+    ],
+    "high": [
+      "You only have to ask. Hmph.",
+      "Coming. Don't wander off.",
+      "I was going to follow you anyway.",
+      "Make room. I'm staying nearby."
+    ],
+    "max": [
+      "Always. I won't leave you waiting.",
+      "Coming. You know I'll be there.",
+      "I'm here. That's where I want to be.",
+      "For you, no complaints. Well, fewer."
+    ]
+  },
+  "chain": [
+    "I'm already here. Look.",
+    "You don't need to keep calling.",
+    "I heard you. I'm not deaf.",
+    "One more call and I'm sitting down out of spite."
+  ]
+}

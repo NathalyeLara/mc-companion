@@ -1,0 +1,8 @@
+{
+  "comment": "As tres aberturas, uma sorteada ao fim do numero da invocacao. E a primeira fala do Jester na vida do jogador, e substitui de vez o first_meeting.json. As duas primeiras abrem quase iguais de proposito: a primeira te avalia em terceira pessoa, a segunda fala direto com voce.",
+  "lines": [
+    "Ah. Então foi você que me chamou aqui.",
+    "Hunf. Certo. Essa deve ser a pessoa.",
+    "Bom, isso é inesperado. Vamos logo com isso."
+  ]
+}

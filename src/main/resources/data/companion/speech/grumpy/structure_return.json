@@ -1,0 +1,15 @@
+{
+  "comment": "Walking back into a structure already spoken about, with the AI off. {name} is the readable structure name.",
+  "lines": [
+    "Back at {name}. I remember this place.",
+    "{name} again. Let's not repeat old mistakes.",
+    "Back at {name}. Stay organised.",
+    "I know this entrance. {name}. Finally.",
+    "Back in {name}. Watch your step.",
+    "We know what we're doing in {name} now. Right?",
+    "{name} again. Make it count.",
+    "We know this {name}. No excuse for getting lost.",
+    "Hmph. {name}'s still suspicious.",
+    "Let's finish what we started at {name}."
+  ]
+}
