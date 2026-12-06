@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The skins the Jester can wear out of the box.
+ * The skins the Jester can wear out of the box — today only the default.
  *
  * <p>Common to both sides on purpose: the server checks a requested id against this list and takes
  * the slim flag from here, and the client uses the same list to draw the cards and resolve the
@@ -40,15 +40,10 @@ public final class JesterSkins {
     public static final Preset DEFAULT =
             new Preset("default", texture("companion"), false);
 
-    // TEST ONLY — replace before release. Every preset after the default came from public skin
-    // sites with no verified license: fine for local testing, not for a published jar.
-    public static final List<Preset> PRESETS = List.of(
-            DEFAULT,
-            new Preset("black_and_blue_jester", texture("skins/black_and_blue_jester"), false),
-            new Preset("black_and_red_cross_clown", texture("skins/black_and_red_cross_clown"), false),
-            new Preset("horn_jester", texture("skins/horn_jester"), false),
-            new Preset("colorful_clown", texture("skins/colorful_clown"), true),
-            new Preset("visible_face_jester", texture("skins/visible_face_jester"), true));
+    // Only the mod's own texture ships in the jar: any other look comes from a skin the player
+    // uploads. A preset added here must be original art or carry a license that allows
+    // redistribution, credited in CREDITS.md.
+    public static final List<Preset> PRESETS = List.of(DEFAULT);
 
     public static final String DEFAULT_ID = DEFAULT.id();
 

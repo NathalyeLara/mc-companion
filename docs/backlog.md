@@ -7,12 +7,14 @@ rodada, vira pasta em `docs/tasks/`.
 
 Contexto: [docs/tasks/skins-do-jester/](tasks/skins-do-jester/README.md).
 
-### Trocar as skins de teste antes do release
+### Skins prontas além da padrão
 
-**Bloqueia release.** Os cinco presets da task 01 vieram de sites públicos sem licença
-verificada — servem para teste local. Antes de publicar: substituir por skins próprias ou
-autorizadas (com crédito em `CREDITS.md` e na descrição do mod). Mesmo layout de skin de
-jogador 64×64; marcar slim quando for o caso.
+Os cinco presets de teste da task 01 (vindos de sites públicos, sem licença verificada) foram
+removidos: hoje o jar só traz a skin padrão, e qualquer outro visual vem de uma skin enviada
+pelo jogador. Se um dia voltarem skins prontas, cada uma precisa ser própria ou ter licença
+que permita redistribuir, com crédito em `CREDITS.md` e na descrição do mod. Adicionar é um
+PNG 64×64 em `textures/entity/skins/`, uma linha em `JesterSkins.PRESETS` (marcando slim
+quando for o caso) e o nome nos dois `lang`.
 
 ### Tinta por regiões
 

@@ -42,10 +42,9 @@ Os cinco PNGs novos estão em `C:\Users\AikoStar\Desktop\preset skins jester` e 
 `assets/companion/textures/entity/skins/`. Todos são 64×64 no layout de skin de jogador; a
 coluna de slim foi conferida pela transparência em x=54–55, y=20–31.
 
-> ⚠️ **Skins de teste.** Essas cinco vieram de sites públicos, sem licença verificada.
-> Servem para testar localmente e **não podem ir para um release** — antes de publicar,
-> trocar por skins próprias ou autorizadas (item no backlog). Deixe um comentário
-> `// TEST ONLY — replace before release` na lista de presets.
+> ⚠️ **Removidas depois.** Essas cinco vieram de sites públicos, sem licença verificada, e
+> serviram só para testar a tela e o modelo slim. Foram tiradas do jar: hoje o único preset é
+> o `default`, e outros visuais vêm de skins enviadas pelo jogador (task 02). Ver o backlog.
 
 **Modelo slim.** `geo/companion_slim.geo.json`: cópia do `companion.geo.json` com os dois
 braços (cubo base e camada 0.25) de largura 3 em vez de 4, ajustando a origem para o braço
