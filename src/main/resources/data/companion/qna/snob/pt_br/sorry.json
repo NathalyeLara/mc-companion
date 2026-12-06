@@ -1,0 +1,42 @@
+{
+  "comment": "Sorry - a corrente perde a paciencia com o excesso de desculpas; o fecho carinhoso (chain_high_bond) so toca no bond alto.",
+  "tiers": {
+    "low": [
+      "Um pedido de desculpas é apropriado.",
+      "Pois bem. Aceito.",
+      "Cuide para que não se repita.",
+      "Considero o assunto encerrado."
+    ],
+    "mid": [
+      "Agradeço o pedido de desculpas.",
+      "Pois bem. Sem ressentimentos duradouros.",
+      "Você já deixou seu ponto claro.",
+      "Sigamos adiante."
+    ],
+    "high": [
+      "Está tudo bem. Sei que não teve más intenções.",
+      "Eu o perdoo. Não se aflija.",
+      "Estamos muito bem.",
+      "Obrigado por dizer isso."
+    ],
+    "max": [
+      "Não precisa temer perder meu afeto.",
+      "Eu o perdoo, e sempre estarei disposto a ouvir.",
+      "Somos uma equipe. Erros acontecem.",
+      "Venha cá. Está tudo bem."
+    ]
+  },
+  "chain": [
+    "Você já se desculpou.",
+    "Eu aceito. De verdade.",
+    "Não precisa se repetir.",
+    "Prometo que o assunto está encerrado.",
+    "Seu pedido de desculpas foi ouvido.",
+    "Basta. Eu o perdoo.",
+    "Não se castigue com repetições.",
+    "Deixemos isso para trás."
+  ],
+  "chain_high_bond": [
+    "Conheço seu coração. Não precisa continuar se desculpando."
+  ]
+}

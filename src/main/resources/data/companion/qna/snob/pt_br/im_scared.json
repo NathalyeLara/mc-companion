@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Então fique por perto. Avaliarei o perigo.",
+      "O medo é compreensível. Fique ao meu lado.",
+      "Não se afaste.",
+      "Prosseguiremos com cuidado."
+    ],
+    "mid": [
+      "Estou aqui. Não precisa enfrentar isso sozinho.",
+      "Respire. Daremos conta.",
+      "Pois bem. Fique perto de mim.",
+      "Ficarei de vigia."
+    ],
+    "high": [
+      "Chegue mais perto. Eu o protegerei.",
+      "Você está seguro comigo.",
+      "Passaremos por isto juntos.",
+      "Não sairei do seu lado."
+    ],
+    "max": [
+      "Estou com você. Nada mais importa agora.",
+      "Fique comigo. Não deixarei que enfrente isso sozinho.",
+      "Você é precioso para mim. Eu o manterei em segurança.",
+      "Seremos corajosos juntos."
+    ]
+  },
+  "chain": [
+    "Recomponha-se. Estou aqui e avaliarei o perigo.",
+    "Fique perto. Não precisa enfrentar isto sem apoio.",
+    "Eu o farei atravessar isto. É uma promessa.",
+    "Sua segurança é importante para mim. Não duvide disso."
+  ]
+}

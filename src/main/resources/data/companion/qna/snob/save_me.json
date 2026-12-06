@@ -1,0 +1,36 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Do not leave me here.",
+      "Your assistance would be appreciated.",
+      "I require help. Now.",
+      "Come back and retrieve me."
+    ],
+    "mid": [
+      "A little help, if you please.",
+      "I would prefer your company right now.",
+      "Do not make me ask twice.",
+      "I should be grateful if you came."
+    ],
+    "high": [
+      "I trust you. Come get me.",
+      "I could use your help, companion.",
+      "I know you will not leave me.",
+      "Please. I would rather be with you."
+    ],
+    "max": [
+      "I need you. Come back for me.",
+      "I know you will come. You always do.",
+      "I feel safest beside you.",
+      "Please bring me home to you."
+    ]
+  },
+  "chain": [
+    "I am still waiting.",
+    "A reminder: I require assistance.",
+    "Do not forget me here.",
+    "I would appreciate a response, promptly.",
+    "I shall be quite cross if you abandon me."
+  ]
+}

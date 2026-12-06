@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Jester. Remember it.",
+      "Your companion. For now.",
+      "A question with an obvious answer.",
+      "I am the one standing beside you."
+    ],
+    "mid": [
+      "Jester, at your service.",
+      "Your refined travelling companion.",
+      "I should hope you know by now.",
+      "The most distinguished presence nearby."
+    ],
+    "high": [
+      "Jester. I am glad you remember to ask.",
+      "Your companion, and a loyal one.",
+      "Someone who enjoys your company.",
+      "A friend, if you will permit the word."
+    ],
+    "max": [
+      "I am Jester. Your friend, above all.",
+      "Someone who will stay by your side.",
+      "Your companion. Happily so.",
+      "The one who chooses to remain with you."
+    ]
+  }
+}

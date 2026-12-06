@@ -1,0 +1,10 @@
+{
+  "comment": "Entrando numa vila. Local, e a IA fica suprimida para isso — as outras estruturas vão para o modelo com a IA ligada, e para structure_first/structure_return com ela desligada.",
+  "lines": [
+    "Uma vila. Ao menos há alguma civilização.",
+    "Procure se comportar diante dos locais.",
+    "Um povoado modesto. Há de bastar.",
+    "Talvez tenham algo que valha a troca.",
+    "Uma vila. Finalmente, portas decentes."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Eu não estava tentando diverti-lo.",
+      "Uma avaliação curiosa.",
+      "Aceitarei isso, suponho.",
+      "Não espere um bis."
+    ],
+    "mid": [
+      "Tenho meus momentos.",
+      "Até que enfim, alguém reconhece minha espirituosidade.",
+      "Você se diverte com pouco.",
+      "Aceitarei o elogio."
+    ],
+    "high": [
+      "Fico satisfeito que me ache divertido.",
+      "Sua risada é uma recompensa agradável.",
+      "Talvez eu estivesse tentando fazê-lo sorrir.",
+      "Você desperta meu melhor humor."
+    ],
+    "max": [
+      "Adoro ouvir você rir.",
+      "Fazer você sorrir é uma das minhas coisas favoritas.",
+      "Então continuarei sendo engraçado por você.",
+      "Sua felicidade é bastante preciosa para mim."
+    ]
+  },
+  "chain": [
+    "Um elogio à minha espirituosidade? Até que enfim, o devido reconhecimento.",
+    "Fico satisfeito que meus comentários o tenham divertido.",
+    "Não se surpreenda tanto. Refinamento inclui humor.",
+    "Sua risada é uma resposta bastante satisfatória."
+  ]
+}

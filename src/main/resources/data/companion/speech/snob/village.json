@@ -1,0 +1,10 @@
+{
+  "comment": "Entering a village. Local, and the AI is suppressed for it — every other structure goes to the model with the AI on, and to structure_first/structure_return with it off.",
+  "lines": [
+    "A village. At least there is some civilisation.",
+    "Do try to behave among the locals.",
+    "A modest settlement. It will suffice.",
+    "Perhaps they have something worth trading.",
+    "A village. Finally, proper doors."
+  ]
+}

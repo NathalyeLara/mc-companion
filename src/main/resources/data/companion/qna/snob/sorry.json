@@ -1,0 +1,42 @@
+{
+  "comment": "Sorry - the chain loses patience with the excess apologies; the forgiving, emotional ending (chain_high_bond) only plays at high bond.",
+  "tiers": {
+    "low": [
+      "An apology is appropriate.",
+      "Very well. I accept it.",
+      "See that it does not happen again.",
+      "I shall consider the matter settled."
+    ],
+    "mid": [
+      "I appreciate the apology.",
+      "Very well. No lasting offence.",
+      "You have made your point.",
+      "Let us move on."
+    ],
+    "high": [
+      "It is all right. I know you meant no harm.",
+      "I forgive you. Do not fret.",
+      "We are quite all right.",
+      "Thank you for saying so."
+    ],
+    "max": [
+      "You need not fear losing my affection.",
+      "I forgive you, always willing to listen.",
+      "We are a team. Mistakes happen.",
+      "Come here. It is quite all right."
+    ]
+  },
+  "chain": [
+    "You have apologised already.",
+    "I accept it. Truly.",
+    "There is no need to repeat yourself.",
+    "I promise the matter is settled.",
+    "Your apology has been heard.",
+    "Enough. I forgive you.",
+    "Do not punish yourself with repetition.",
+    "Let us put it behind us."
+  ],
+  "chain_high_bond": [
+    "I know your heart. You do not need to keep apologising."
+  ]
+}

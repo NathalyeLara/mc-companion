@@ -1,0 +1,15 @@
+{
+  "comment": "Walking back into a structure already spoken about, with the AI off. {name} is the readable structure name.",
+  "lines": [
+    "Back at the {name}. I shall inspect it anew.",
+    "The {name} again. Let us be efficient.",
+    "A familiar {name}. How practical.",
+    "We have returned to the {name}. Proceed.",
+    "The {name} remains suitably interesting.",
+    "I see no reason to linger in the {name}.",
+    "The {name} shall serve once more.",
+    "Back to the {name}. Lead on.",
+    "I trust you know your way through the {name}.",
+    "The {name} is as serviceable as before."
+  ]
+}

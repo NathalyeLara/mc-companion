@@ -1,0 +1,13 @@
+{
+  "comment": "An inedible present that stirred nothing either way (weight 0), with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "{name}. Acceptable, I suppose.",
+    "I have no strong opinion of {name}.",
+    "A gift is a gift. I shall accept {name}.",
+    "Not remarkable, but not dreadful either.",
+    "{name} will do. For now.",
+    "A modest offering. I acknowledge it.",
+    "I neither praise nor condemn {name}.",
+    "Very well. {name} is acceptable."
+  ]
+}

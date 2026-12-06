@@ -1,0 +1,39 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "For what purpose?",
+      "You may approach me instead.",
+      "I am not summoned like a servant.",
+      "Give me a proper reason."
+    ],
+    "mid": [
+      "Very well. I am coming.",
+      "You might have asked more politely.",
+      "Lead on, then.",
+      "I suppose you require my company."
+    ],
+    "high": [
+      "Coming. Do not make a fuss.",
+      "You need only ask once.",
+      "I shall join you. Naturally.",
+      "Make room for me."
+    ],
+    "max": [
+      "Always. I shall come when you call.",
+      "I am already on my way.",
+      "I would not keep you waiting.",
+      "Where you go, I shall follow."
+    ]
+  },
+  "chain": [
+    "I am already here.",
+    "You need not summon me again.",
+    "I heard you. Quite clearly.",
+    "One more call and I shall sit down out of spite.",
+    "Your persistence is almost impressive."
+  ],
+  "chain_high_bond": [
+    "You know I would come for you without being asked."
+  ]
+}

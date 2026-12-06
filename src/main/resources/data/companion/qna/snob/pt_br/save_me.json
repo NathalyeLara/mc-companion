@@ -1,0 +1,36 @@
+{
+  "comment": "Save me - o Jester se irritando com o comando usado como botao de panico infinito.",
+  "tiers": {
+    "low": [
+      "Não me deixe aqui.",
+      "Sua ajuda seria apreciada.",
+      "Necessito de ajuda. Agora.",
+      "Volte e venha me buscar."
+    ],
+    "mid": [
+      "Um pouco de ajuda, por gentileza.",
+      "Preferiria sua companhia agora.",
+      "Não me faça pedir duas vezes.",
+      "Eu ficaria grato se você viesse."
+    ],
+    "high": [
+      "Confio em você. Venha me buscar.",
+      "Sua ajuda me seria útil, companheiro.",
+      "Sei que você não vai me deixar.",
+      "Por favor. Prefiro estar com você."
+    ],
+    "max": [
+      "Preciso de você. Volte por mim.",
+      "Sei que você virá. Você sempre vem.",
+      "Sinto-me mais seguro ao seu lado.",
+      "Por favor, leve-me de volta para perto de você."
+    ]
+  },
+  "chain": [
+    "Continuo esperando.",
+    "Um lembrete: necessito de assistência.",
+    "Não se esqueça de mim aqui.",
+    "Eu apreciaria uma resposta, prontamente.",
+    "Ficarei bastante zangado se você me abandonar."
+  ]
+}

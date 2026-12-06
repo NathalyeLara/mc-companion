@@ -1,0 +1,15 @@
+{
+  "comment": "Voltando a um bioma sobre o qual ele já falou, com a IA desligada. {name} é o nome legível do bioma.",
+  "lines": [
+    "De volta a {name}. Que familiar.",
+    "{name} continua como estava.",
+    "Vejo que retornamos a {name}.",
+    "{name}, conhecido. Aceitável.",
+    "{name} não melhorou, pelo que vejo.",
+    "Bem, {name} continua aqui.",
+    "Reconheço {name}. Prossiga.",
+    "{name} servirá aos nossos propósitos.",
+    "De volta outra vez. Que previsível.",
+    "Suponho que {name} seja adequado."
+  ]
+}

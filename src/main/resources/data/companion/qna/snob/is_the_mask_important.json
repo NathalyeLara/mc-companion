@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Naturally. Do not touch it.",
+      "It is private. That is all.",
+      "I prefer not to discuss it.",
+      "Yes. Next question."
+    ],
+    "mid": [
+      "It is rather important to me.",
+      "A matter of personal dignity.",
+      "I shall not explain every detail.",
+      "You may admire it from a distance."
+    ],
+    "high": [
+      "It is part of how I present myself.",
+      "I trust you understand that some things are private.",
+      "It matters to me, yes.",
+      "I appreciate that you ask instead of grabbing."
+    ],
+    "max": [
+      "It is important, but your trust matters more.",
+      "I feel safe letting you ask.",
+      "You may know that much about me.",
+      "Thank you for treating it with care."
+    ]
+  }
+}

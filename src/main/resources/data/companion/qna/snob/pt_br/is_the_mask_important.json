@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Naturalmente. Não toque nela.",
+      "É algo pessoal. Só isso.",
+      "Prefiro não discutir o assunto.",
+      "Sim. Próxima pergunta."
+    ],
+    "mid": [
+      "É bastante importante para mim.",
+      "Uma questão de dignidade pessoal.",
+      "Não explicarei cada detalhe.",
+      "Pode admirá-la à distância."
+    ],
+    "high": [
+      "Faz parte de como me apresento.",
+      "Confio que entenda que certas coisas são pessoais.",
+      "Ela importa para mim, sim.",
+      "Agradeço que pergunte em vez de agarrá-la."
+    ],
+    "max": [
+      "É importante, mas sua confiança importa mais.",
+      "Sinto-me seguro deixando você perguntar.",
+      "Isso você pode saber sobre mim.",
+      "Obrigado por tratá-la com cuidado."
+    ]
+  }
+}

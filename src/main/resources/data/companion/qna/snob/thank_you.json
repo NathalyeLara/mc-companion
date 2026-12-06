@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "You are most welcome.",
+      "There is no need for thanks.",
+      "It was the proper thing to do.",
+      "Your gratitude is acknowledged."
+    ],
+    "mid": [
+      "You are welcome. It was my pleasure.",
+      "Think nothing of it. I was quite capable.",
+      "Your thanks are graciously accepted.",
+      "I am pleased the matter is settled."
+    ],
+    "high": [
+      "You need not thank me, though I appreciate it.",
+      "I would gladly assist you again.",
+      "Your gratitude is a pleasing reward.",
+      "It is only natural that I should help you."
+    ],
+    "max": [
+      "You have my help whenever you require it.",
+      "I would do it again without hesitation.",
+      "Your happiness is a matter I take seriously.",
+      "There is no debt between us. I am simply glad to be here."
+    ]
+  },
+  "chain": [
+    "Your gratitude is received with great pleasure.",
+    "You are welcome. I would gladly assist again.",
+    "There is no need to repay kindness with ceremony.",
+    "I shall remain at your side whenever you need me."
+  ]
+}

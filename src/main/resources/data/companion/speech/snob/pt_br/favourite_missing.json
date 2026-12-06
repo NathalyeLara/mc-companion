@@ -1,0 +1,15 @@
+{
+  "comment": "Com fome, e faz um tempo desde o item preferido dele. Ocupa a vaga da linha de fome. {item} chega no singular e não há pluralização automática, então toda linha é construída em cima do singular. Em português o item pode ser feminino (\"Maçã\"), então nenhuma linha põe \"o\" ou \"meu\" na frente dele.",
+  "lines": [
+    "Onde está meu {item}?",
+    "Eu esperava {item}. Não me decepcione.",
+    "Uma escassez de {item} é inaceitável.",
+    "Eu apreciaria um pouco de {item}.",
+    "Você extraviou o {item}?",
+    "Encontro-me necessitado de {item}.",
+    "Providencie {item}, por gentileza.",
+    "Aguardarei meu {item}.",
+    "Isto melhoraria com {item}.",
+    "Confio que não tenha esquecido o {item}."
+  ]
+}

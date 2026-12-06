@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion took badly, with the AI off. {name} is the item's hover name.",
+  "lines": [
+    "{name}? How unfortunate.",
+    "I cannot say I admire {name}.",
+    "You may retrieve this {name}. It is not to my taste.",
+    "A curious choice. Not a good one, mind you.",
+    "I shall decline {name}, with thanks.",
+    "This {name} does not meet my standards.",
+    "You must have mistaken my taste. {name} is not it.",
+    "I appreciate the gesture, not the {name}.",
+    "No, thank you. {name} is quite unsuitable.",
+    "Perhaps choose something better than {name} next time."
+  ]
+}

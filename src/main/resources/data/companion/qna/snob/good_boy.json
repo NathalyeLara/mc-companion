@@ -1,0 +1,35 @@
+{
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
+  "tiers": {
+    "low": [
+      "I beg your pardon?",
+      "I am not a pet.",
+      "Choose your words carefully.",
+      "I shall overlook that."
+    ],
+    "mid": [
+      "A rather familiar way to address me.",
+      "Well, I suppose I did well.",
+      "You may say it once more. Perhaps.",
+      "I shall accept the compliment."
+    ],
+    "high": [
+      "Your approval is... pleasing.",
+      "I did rather well, did I not?",
+      "I appreciate the praise.",
+      "You are generous with your compliments."
+    ],
+    "max": [
+      "From you, that means a great deal.",
+      "I am glad I pleased you.",
+      "You make me feel rather valued.",
+      "I shall always try to make you proud."
+    ]
+  },
+  "chain": [
+    "I beg your pardon? I am no household pet.",
+    "Still, I shall accept that as praise.",
+    "You are fortunate I find your approval agreeable.",
+    "Very well. You may say it again, with proper respect."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a biome for the first time, with the AI off. {name} is the readable biome name the prompt would have received (\"Plains\", \"Snowy Taiga\"), so the lines carry it as a proper noun.",
+  "lines": [
+    "A new {name}. How... rustic.",
+    "The {name} is not without interest.",
+    "I suppose the {name} will do.",
+    "A {name}. I expected something grander.",
+    "Observe the {name}. Try not to ruin the view.",
+    "The {name} has a certain charm.",
+    "I shall inspect this {name} carefully.",
+    "A curious {name}. Quite serviceable.",
+    "The {name} is acceptable, from a distance.",
+    "I have not yet decided whether I approve of this {name}.",
+    "A new {name}. Lead on.",
+    "Do take care in this {name}."
+  ]
+}

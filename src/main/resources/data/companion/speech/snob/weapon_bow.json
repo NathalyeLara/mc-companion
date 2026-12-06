@@ -1,0 +1,9 @@
+{
+  "comment": "The owner draws a ranged weapon. See weapon_sword — one pool per weapon type, matching the per-type cooldown.",
+  "lines": [
+    "A bow. A more refined choice.",
+    "Keep your aim steady.",
+    "Distance is a sensible advantage.",
+    "A useful weapon, if handled properly."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "comment": "Nothing in the game shows his face, so even at max he comes close and still puts it off.",
+  "tiers": {
+    "low": [
+      "Certainly not.",
+      "That is not a suitable request.",
+      "No. Do not ask again.",
+      "My face is not for inspection."
+    ],
+    "mid": [
+      "You remain curious, I see.",
+      "Perhaps when you have earned my confidence.",
+      "Not today. I have standards.",
+      "I shall consider the request."
+    ],
+    "high": [
+      "I am still rather particular about that.",
+      "You may ask, though I make no promise.",
+      "Perhaps. I trust you more than most.",
+      "Not yet. Do be patient."
+    ],
+    "max": [
+      "Very well. You have earned my trust.",
+      "If it is you, I do not mind.",
+      "Come closer. I shall allow it.",
+      "Yes. I trust you with that much."
+    ]
+  }
+}

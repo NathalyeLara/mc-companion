@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Sou o Jester. Certamente isso é evidente.",
+      "Um companheiro. Não complique.",
+      "Sou o que você vê.",
+      "Essa é uma pergunta bastante ampla."
+    ],
+    "mid": [
+      "Sou seu distintíssimo companheiro.",
+      "Uma pequena criatura de gosto excelente.",
+      "Jester. Pensei que já tivéssemos estabelecido isso.",
+      "Seu companheiro de viagem, naturalmente."
+    ],
+    "high": [
+      "Sou o Jester, e fico feliz de ser seu.",
+      "Um companheiro que se afeiçoou a você.",
+      "Estou aqui para lhe fazer companhia.",
+      "Alguém bastante afortunado por tê-lo conhecido."
+    ],
+    "max": [
+      "Sou o Jester. Seu leal companheiro, sempre.",
+      "Sou alguém que se importa profundamente com você.",
+      "Seu amigo. Essa é a resposta mais simples.",
+      "Sou seu para acompanhar, se você me aceitar."
+    ]
+  }
+}

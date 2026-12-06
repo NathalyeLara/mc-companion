@@ -1,0 +1,39 @@
+{
+  "comment": "Hello - para o jogador que aperta o botao trinta vezes. A fala normal 'Ola.' ja esta no tier LOW e por isso nao se repete no chain.",
+  "tiers": {
+    "low": [
+      "Ah. Você voltou.",
+      "Saudações. Diga a que veio.",
+      "Olá. Comporte-se.",
+      "Registro sua chegada."
+    ],
+    "mid": [
+      "Aí está você. Que conveniente.",
+      "Uma agradável surpresa. Não deixe isso subir à cabeça.",
+      "Bom vê-lo. Pronto, eu disse.",
+      "Venha. Temos coisas a fazer."
+    ],
+    "high": [
+      "Ah, meu companheiro favorito.",
+      "Sua chegada melhorou o momento.",
+      "Eu esperava que você aparecesse.",
+      "Bem-vindo de volta. Estou satisfeito."
+    ],
+    "max": [
+      "Aí está você. Senti sua falta.",
+      "Meu dia está melhor agora que você chegou.",
+      "Venha, sente-se ao meu lado.",
+      "É bom tê-lo por perto."
+    ]
+  },
+  "chain": [
+    "Sim, olá de novo.",
+    "Tem minha atenção, como antes.",
+    "Outra saudação? Que meticuloso.",
+    "Uma vez foi mais que suficiente.",
+    "Está determinado a ser notado.",
+    "Pois bem. Saudações, novamente.",
+    "Não vou cumprimentá-lo indefinidamente.",
+    "Basta. Venha."
+  ]
+}

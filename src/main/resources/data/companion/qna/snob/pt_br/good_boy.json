@@ -1,0 +1,35 @@
+{
+  "comment": "Good boy - o jogador tratando o Jester como cachorro; ele implica de volta e so aceita no bond maximo.",
+  "tiers": {
+    "low": [
+      "Como disse?",
+      "Eu não sou um bicho de estimação.",
+      "Escolha bem suas palavras.",
+      "Vou relevar isso."
+    ],
+    "mid": [
+      "Uma forma bastante íntima de se dirigir a mim.",
+      "Bem, suponho que me saí bem.",
+      "Pode dizer mais uma vez. Talvez.",
+      "Aceitarei o elogio."
+    ],
+    "high": [
+      "Sua aprovação é... agradável.",
+      "Eu me saí muito bem, não foi?",
+      "Agradeço o elogio.",
+      "Você é generoso nos elogios."
+    ],
+    "max": [
+      "Vindo de você, isso significa muito.",
+      "Fico feliz por tê-lo agradado.",
+      "Você me faz sentir bastante valorizado.",
+      "Sempre tentarei deixá-lo orgulhoso."
+    ]
+  },
+  "chain": [
+    "Como disse? Não sou nenhum bicho de estimação.",
+    "Ainda assim, aceitarei isso como elogio.",
+    "Sorte sua que eu acho sua aprovação agradável.",
+    "Pois bem. Pode repetir, com o devido respeito."
+  ]
+}

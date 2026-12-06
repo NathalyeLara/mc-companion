@@ -1,0 +1,15 @@
+{
+  "comment": "Walking back into a biome already spoken about, with the AI off. {name} is the readable biome name.",
+  "lines": [
+    "Back to the {name}. How familiar.",
+    "The {name} remains as it was.",
+    "I see we have returned to the {name}.",
+    "A familiar {name}. Acceptable.",
+    "The {name} has not improved, I see.",
+    "Well, the {name} is still here.",
+    "I recognise this {name}. Proceed.",
+    "The {name} will serve our purpose.",
+    "Back again. How predictable.",
+    "I suppose the {name} is adequate."
+  ]
+}

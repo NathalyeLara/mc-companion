@@ -1,0 +1,29 @@
+{
+  "comment": "Only spoken while he is full: hungry or starving, the answer comes out of speech/hungry or speech/starving instead, so it never contradicts the hunger bar. The bond decides how he says no.",
+  "tiers": {
+    "low": [
+      "That is a rather personal question.",
+      "I could eat, if the offering is suitable.",
+      "Perhaps. Why do you ask?",
+      "Do you have anything respectable?"
+    ],
+    "mid": [
+      "A little. I trust you have something decent.",
+      "I would not refuse a proper meal.",
+      "You are learning to ask the right questions.",
+      "Perhaps a small offering would be appropriate."
+    ],
+    "high": [
+      "I am, actually. You may attend to that.",
+      "A little. Something I like, if you please.",
+      "You remembered. How considerate.",
+      "I could always make room for your company."
+    ],
+    "max": [
+      "I am well, but I enjoy when you ask.",
+      "A little. Sit with me while I eat.",
+      "You take such good care of me. I approve.",
+      "I would share my meal with you, naturally."
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "comment": "Comendo o item que ele passou a preferir. O tom é reconhecimento, não surpresa — ele já sabe que gosta, e a graça é ele dizer isso. {item} chega no singular, então as linhas ou se apoiam na dêixis ou citam o nome puro.",
+  "lines": [
+    "Ah, {item}. Até que enfim, uma escolha adequada.",
+    "Você tem um gosto excelente para {item}.",
+    "Mais {item}, por gentileza.",
+    "{item} é sempre uma visão bem-vinda.",
+    "Uma bela porção de {item}. Aprovo.",
+    "Lembrou-se da minha preferência por {item}.",
+    "Eu poderia me acostumar com {item}.",
+    "Esplêndido. {item} me cai perfeitamente.",
+    "Um pouco mais de {item} seria o ideal.",
+    "Pode trazer {item} de novo."
+  ]
+}

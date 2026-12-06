@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "Jester. Lembre-se disso.",
+      "Seu companheiro. Por ora.",
+      "Uma pergunta de resposta óbvia.",
+      "Sou aquele que está ao seu lado."
+    ],
+    "mid": [
+      "Jester, ao seu dispor.",
+      "Seu refinado companheiro de viagem.",
+      "Espero que já saiba a esta altura.",
+      "A presença mais distinta por aqui."
+    ],
+    "high": [
+      "Jester. Fico feliz que se lembre de perguntar.",
+      "Seu companheiro, e um leal.",
+      "Alguém que aprecia sua companhia.",
+      "Um amigo, se me permite a palavra."
+    ],
+    "max": [
+      "Sou o Jester. Seu amigo, acima de tudo.",
+      "Alguém que ficará ao seu lado.",
+      "Seu companheiro. Com muito gosto.",
+      "Aquele que escolhe permanecer com você."
+    ]
+  }
+}

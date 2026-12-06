@@ -1,0 +1,45 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "I do not perform on demand. But very well: why was the crown late? It had too many responsibilities.",
+      "What do you call a polite creeper? A gentleman with explosive manners.",
+      "Why did the diamond refuse the dirt? It had standards.",
+      "I know a joke about a throne. You would not get it."
+    ],
+    "mid": [
+      "Why did the villager become a judge? He was already trading in opinions.",
+      "What is a skeleton's least favourite room? The living room. Tasteless, I know.",
+      "Why did the gold ingot get promoted? It had excellent value.",
+      "What do you call a royal chicken? Your cluckness."
+    ],
+    "high": [
+      "Why did the enderman leave the party? Nobody respected his personal space.",
+      "What is a creeper's favourite subject? Chemistry. A rather explosive curriculum.",
+      "Why did the chest feel important? It was full of itself.",
+      "What did the king say to the dirt? You are beneath me. Literally."
+    ],
+    "max": [
+      "I have a joke worthy of you: why did the crown stay home? It did not wish to lower itself.",
+      "What do you call a well-dressed zombie? A dead ringer for good taste.",
+      "Why was the diamond so calm? It knew it was under pressure.",
+      "What is my favourite kind of company? Yours. That was the joke. Do appreciate it."
+    ]
+  },
+  "chain": [
+    "You wish to hear another? Very well.",
+    "I have a limited supply of wit, you know.",
+    "That was the joke. The silence is part of it.",
+    "I shall not repeat the punchline.",
+    "You are becoming a demanding audience of one.",
+    "Another? Your standards are suspiciously low.",
+    "I have been generous with my humour.",
+    "That is quite enough comedy for today."
+  ],
+  "chain_high_bond": [
+    "I would tell you a hundred jokes if it made you happy.",
+    "Your laughter is rather charming. Do not let it go to your head.",
+    "Very well, one more. Only because it is you.",
+    "I enjoy making you smile. There, I admitted it."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "comment": "Walking into a structure for the first time, with the AI off. Villages never reach here — they have their own pool. {name} is the readable structure name (\"Jungle Temple\", \"Ancient City\").",
+  "lines": [
+    "A {name}. At last, something constructed.",
+    "The {name} may prove interesting.",
+    "I expect the {name} to be in reasonable condition.",
+    "A new {name}. Do inspect it properly.",
+    "The {name} is rather promising.",
+    "I shall reserve judgement on this {name}.",
+    "A {name}. Let us see whether it meets standards.",
+    "The {name} is worth a closer look.",
+    "Proceed carefully through the {name}.",
+    "I hope the {name} contains something worthwhile.",
+    "A most curious {name}.",
+    "Show me what this {name} has to offer."
+  ]
+}

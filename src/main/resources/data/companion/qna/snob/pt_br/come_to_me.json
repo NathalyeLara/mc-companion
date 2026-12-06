@@ -1,0 +1,39 @@
+{
+  "comment": "Come to me - ele ja esta ali; no bond alto a reclamacao vira promessa.",
+  "tiers": {
+    "low": [
+      "Com que propósito?",
+      "Pode vir até mim, em vez disso.",
+      "Não sou convocado como um criado.",
+      "Dê-me um motivo apropriado."
+    ],
+    "mid": [
+      "Pois bem. Estou indo.",
+      "Poderia ter pedido com mais educação.",
+      "Vá na frente, então.",
+      "Suponho que precise da minha companhia."
+    ],
+    "high": [
+      "Estou indo. Não faça alarde.",
+      "Basta pedir uma vez.",
+      "Irei até você. Naturalmente.",
+      "Abra espaço para mim."
+    ],
+    "max": [
+      "Sempre. Virei quando você chamar.",
+      "Já estou a caminho.",
+      "Eu não o faria esperar.",
+      "Aonde você for, eu o seguirei."
+    ]
+  },
+  "chain": [
+    "Já estou aqui.",
+    "Não precisa me convocar de novo.",
+    "Eu ouvi. Com bastante clareza.",
+    "Mais um chamado e me sento só por despeito.",
+    "Sua persistência é quase impressionante."
+  ],
+  "chain_high_bond": [
+    "Você sabe que eu viria por você sem que precisasse pedir."
+  ]
+}

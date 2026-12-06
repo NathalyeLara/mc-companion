@@ -1,0 +1,20 @@
+{
+  "comment": "The Jester hands the owner a replacement Small Bell after the old one is lost or thrown away. Rare and only fires when a bound owner has none, so it can afford to be a little pointed about it.",
+  "lines": [
+    "I have secured a replacement bell. Take it, and keep it somewhere appropriate.",
+    "Your bell is missing. Accept this replacement.",
+    "Here is another bell. I trust you shall take better care of it.",
+    "A fresh bell, as requested by circumstance. Do not lose this one.",
+    "I have brought you a replacement. Consider the matter settled.",
+    "Take this bell. I expect it to remain in your possession.",
+    "Your means of summoning me has been restored.",
+    "I shall provide another. Please try to be more responsible.",
+    "Here. A new bell. Let us not make this a recurring ceremony.",
+    "This should replace the one you misplaced. Handle it with care.",
+    "I noticed you were without your bell. I have remedied that.",
+    "Accept this spare. I would rather not be difficult to reach.",
+    "A replacement bell. You may thank me by keeping it safe.",
+    "Here you are. Your bell has been replaced.",
+    "Take it. I trust you understand its importance."
+  ]
+}

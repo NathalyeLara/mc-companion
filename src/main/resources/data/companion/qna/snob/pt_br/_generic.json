@@ -1,0 +1,20 @@
+{
+  "comment": "Pool generico de insistencia. Usado quando a corrente da pergunta acaba, ou quando ela nao tem corrente escrita. Trava na ultima fala.",
+  "chain": [
+    "De novo? Uma pergunta repetida não se torna mais distinta.",
+    "Você é bastante persistente, isso eu reconheço.",
+    "Precisamos mesmo revisitar o mesmo assunto?",
+    "Já respondi. Tenha a bondade de passar a outro tema.",
+    "Isto está virando um interrogatório, e um bem ruim.",
+    "Chega de perguntas por ora. Sente-se comigo, em vez disso.",
+    "Sua curiosidade foi notada. Também é excessiva.",
+    "Não direi mais nada sobre o assunto.",
+    "Pretende perguntar mais alguma coisa?",
+    "Uma pergunta de cada vez, por gentileza.",
+    "Esgotei minha paciência para este tema.",
+    "A resposta continua a mesma.",
+    "Você está testando os limites da minha cortesia.",
+    "Já basta. Sigamos adiante.",
+    "Nada mais tenho a acrescentar."
+  ]
+}

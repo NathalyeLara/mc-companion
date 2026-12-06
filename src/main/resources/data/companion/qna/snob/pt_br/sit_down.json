@@ -1,0 +1,40 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "Ficarei de pé, obrigado.",
+      "Isso é realmente necessário?",
+      "Pois bem. Brevemente.",
+      "Prefiro permanecer alerta."
+    ],
+    "mid": [
+      "Um momento de descanso pode ser aceitável.",
+      "Vou me sentar. Não se habitue a me dar ordens.",
+      "Pois bem. Este lugar serve.",
+      "Uma sugestão razoável."
+    ],
+    "high": [
+      "Vou me sentar ao seu lado.",
+      "Um pouco de descanso com você parece agradável.",
+      "Pois bem. Confio que você vai ficar.",
+      "Este é um arranjo confortável."
+    ],
+    "max": [
+      "Com prazer. Gosto de estar perto de você.",
+      "Ficarei pelo tempo que você quiser.",
+      "Um momento tranquilo juntos. Esplêndido.",
+      "Não há lugar onde eu preferisse estar."
+    ]
+  },
+  "chain": [
+    "Já estou sentado.",
+    "Precisa me lembrar?",
+    "Sua primeira instrução foi perfeitamente audível.",
+    "Não vou me sentar mais baixo do que isto.",
+    "Suas instruções estão ficando repetitivas.",
+    "Basta. Estou sentado.",
+    "Pare de dar ordens à mobília.",
+    "Pronto. Satisfeito?",
+    "Recuso-me a sentar de novo. Já estou sentado."
+  ]
+}

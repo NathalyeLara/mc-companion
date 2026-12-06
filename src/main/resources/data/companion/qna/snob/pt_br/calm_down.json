@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Estou perfeitamente composto.",
+      "Não me dê instruções com tanta displicência.",
+      "Eu me acalmo num instante.",
+      "Pois bem. Vou me conter."
+    ],
+    "mid": [
+      "Estou tentando ser magnânimo.",
+      "Está bem. Baixarei o tom.",
+      "Seu pedido é persuasivo.",
+      "Pronto. Melhor?"
+    ],
+    "high": [
+      "Por você, deixarei passar.",
+      "Estou calmo. Apenas descontente.",
+      "Pois bem. Vou me comportar.",
+      "Tem minha palavra."
+    ],
+    "max": [
+      "Se você pede, eu me acalmo.",
+      "Pois bem. Sua paz importa para mim.",
+      "Deixarei isso de lado. Chegue mais perto.",
+      "Por você, sei ser gentil."
+    ]
+  },
+  "chain": [
+    "Estou composto. Apenas espero melhores modos do mundo.",
+    "Pois bem. Concederei ao assunto um momento de silêncio.",
+    "Seu pedido foi ouvido e será considerado.",
+    "Não deixarei que a irritação comprometa meu julgamento."
+  ]
+}

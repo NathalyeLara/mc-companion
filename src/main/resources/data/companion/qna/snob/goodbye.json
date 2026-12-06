@@ -1,0 +1,38 @@
+{
+  "comment": "Goodbye - o jogador que se despede e nao vai a lugar nenhum.",
+  "tiers": {
+    "low": [
+      "Very well. You may go.",
+      "Do not be long.",
+      "Until later, then.",
+      "I shall manage."
+    ],
+    "mid": [
+      "Off already? How abrupt.",
+      "Very well. Take care.",
+      "I shall expect your return.",
+      "Do not forget your companion."
+    ],
+    "high": [
+      "Until next time. Mind yourself.",
+      "I shall be here when you return.",
+      "A proper farewell, at least.",
+      "Go safely. That is an order."
+    ],
+    "max": [
+      "I shall miss your company.",
+      "Return when you can. I shall wait.",
+      "Until soon, dear companion.",
+      "Do take care of yourself. For my sake."
+    ]
+  },
+  "chain": [
+    "You have said goodbye already.",
+    "Leaving again? How dramatic.",
+    "I understand. Go on, then.",
+    "Do stop saying farewell and actually leave."
+  ],
+  "chain_high_bond": [
+    "One farewell is enough. I shall miss you all the same."
+  ]
+}

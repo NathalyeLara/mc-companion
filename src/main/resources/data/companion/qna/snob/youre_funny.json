@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "I was not attempting to amuse you.",
+      "A curious assessment.",
+      "I shall accept that, I suppose.",
+      "Do not expect an encore."
+    ],
+    "mid": [
+      "I do have my moments.",
+      "At last, someone recognises my wit.",
+      "You are easily entertained.",
+      "I shall take the compliment."
+    ],
+    "high": [
+      "I am pleased you find me amusing.",
+      "Your laughter is a pleasant reward.",
+      "I may have been trying to make you smile.",
+      "You bring out my better humour."
+    ],
+    "max": [
+      "I love hearing you laugh.",
+      "Making you smile is one of my favourite things.",
+      "Then I shall keep being funny for you.",
+      "Your happiness is quite precious to me."
+    ]
+  },
+  "chain": [
+    "A compliment on my wit? At last, proper recognition.",
+    "I am pleased my remarks have entertained you.",
+    "Do not be too surprised. Refinement includes humour.",
+    "Your laughter is a rather satisfying response."
+  ]
+}

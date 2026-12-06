@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "I am perfectly composed.",
+      "Do not instruct me so casually.",
+      "I shall settle in a moment.",
+      "Very well. I shall refrain."
+    ],
+    "mid": [
+      "I am attempting to be gracious.",
+      "Fine. I shall lower my voice.",
+      "You make a persuasive request.",
+      "There. Better?"
+    ],
+    "high": [
+      "For your sake, I shall let it pass.",
+      "I am calm. Merely displeased.",
+      "Very well. I shall behave.",
+      "You have my word."
+    ],
+    "max": [
+      "If you ask, I shall calm myself.",
+      "Very well. Your peace matters to me.",
+      "I shall put it aside. Come closer.",
+      "For you, I can be gentle."
+    ]
+  },
+  "chain": [
+    "I am composed. I merely expect better manners from the world.",
+    "Very well. I shall grant the matter a moment of silence.",
+    "Your request has been heard and shall be considered.",
+    "I will not let irritation compromise my judgement."
+  ]
+}

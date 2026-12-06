@@ -1,0 +1,47 @@
+{
+  "comment": "A corrente mais longa: o Jester ficando sem graca ate entregar o jogo. As oito primeiras falas tocam em qualquer bond; a confissao (chain_max_bond) so no MAX, o unico tier em que romance e permitido.",
+  "tiers": {
+    "low": [
+      "Essa é uma declaração inesperadamente ousada.",
+      "Eu... aprecio seu afeto.",
+      "Você é bastante atrevido.",
+      "Tomarei isso como um elogio."
+    ],
+    "mid": [
+      "Você gosta de mim, pelo que vejo.",
+      "É gentil de sua parte dizer isso.",
+      "Talvez eu esteja começando a sentir o mesmo.",
+      "Você é um companheiro bastante querido."
+    ],
+    "high": [
+      "Tenho grande apreço por você.",
+      "Você se tornou importante para mim.",
+      "Fico muito feliz por viajarmos juntos.",
+      "Você tem meu afeto, certamente."
+    ],
+    "max": [
+      "Também tenho carinho por você, à minha maneira.",
+      "Você é precioso para mim. De verdade.",
+      "Eu escolheria sua companhia todas as vezes.",
+      "Você tem minha lealdade e meu afeto."
+    ]
+  },
+  "chain": [
+    "Você já disse isso.",
+    "Quanto afeto. Estou bastante desconcertado.",
+    "Eu ouvi, e estou considerando minha resposta.",
+    "Está determinado a me fazer corar.",
+    "Aceitarei o sentimento.",
+    "De novo? Você é dos mais persistentes.",
+    "Eu aprecio, sabia?",
+    "Seu afeto foi devidamente registrado.",
+    "Não sei bem o que mais espera que eu diga.",
+    "Pois bem. Também tenho carinho por você.",
+    "Você já deixou claro.",
+    "Guardarei essas palavras com estima.",
+    "Basta, sua criatura sentimental.",
+    "Venha cá. Já falamos o bastante.",
+    "Gosto de você. Pronto.",
+    "Agora falemos de outra coisa."
+  ]
+}

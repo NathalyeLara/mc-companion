@@ -1,0 +1,40 @@
+{
+  "comment": "Sit down - o Jester reclamando de ser mandado sentar e conferido a toda hora.",
+  "tiers": {
+    "low": [
+      "I shall stand, thank you.",
+      "Is this truly necessary?",
+      "Very well. Briefly.",
+      "I prefer to remain alert."
+    ],
+    "mid": [
+      "A moment of rest may be acceptable.",
+      "I shall sit. Do not make a habit of ordering me.",
+      "Very well. This spot will do.",
+      "You make a reasonable suggestion."
+    ],
+    "high": [
+      "I shall sit beside you.",
+      "A little rest with you sounds pleasant.",
+      "Very well. I trust you will stay.",
+      "This is a comfortable arrangement."
+    ],
+    "max": [
+      "Gladly. I enjoy being near you.",
+      "I shall stay as long as you wish.",
+      "A quiet moment together. Splendid.",
+      "There is nowhere I would rather be."
+    ]
+  },
+  "chain": [
+    "I am already seated.",
+    "Must you remind me?",
+    "Your first instruction was perfectly audible.",
+    "I shall not sit any lower.",
+    "Your instructions are becoming repetitive.",
+    "Enough. I am sitting.",
+    "Do stop ordering the furniture.",
+    "There. Satisfied?",
+    "I refuse to sit again. I am already sitting."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "tiers": {
+    "low": [
+      "I am Jester. Surely that is evident.",
+      "A companion. Do not overcomplicate it.",
+      "I am what you see.",
+      "That is a rather broad question."
+    ],
+    "mid": [
+      "I am your rather distinguished companion.",
+      "A small creature of excellent taste.",
+      "Jester. I thought we had established this.",
+      "Your travelling companion, naturally."
+    ],
+    "high": [
+      "I am Jester, and I am glad to be yours.",
+      "A companion who has grown fond of you.",
+      "I am here to keep you company.",
+      "Something rather fortunate to have met you."
+    ],
+    "max": [
+      "I am Jester. Your loyal companion, always.",
+      "I am someone who cares for you deeply.",
+      "Your friend. That is the simplest answer.",
+      "I am yours to accompany, if you will have me."
+    ]
+  }
+}

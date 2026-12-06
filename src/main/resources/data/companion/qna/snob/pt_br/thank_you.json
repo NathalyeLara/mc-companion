@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Não há de quê.",
+      "Não há necessidade de agradecer.",
+      "Era o correto a se fazer.",
+      "Sua gratidão foi registrada."
+    ],
+    "mid": [
+      "Não há de quê. Foi um prazer.",
+      "Não foi nada. Eu era bastante capaz.",
+      "Seus agradecimentos foram graciosamente aceitos.",
+      "Fico satisfeito que o assunto esteja resolvido."
+    ],
+    "high": [
+      "Não precisa me agradecer, embora eu aprecie.",
+      "Eu o ajudaria de novo com prazer.",
+      "Sua gratidão é uma recompensa agradável.",
+      "É natural que eu o ajude."
+    ],
+    "max": [
+      "Tem minha ajuda sempre que precisar.",
+      "Eu faria de novo sem hesitar.",
+      "Sua felicidade é um assunto que levo a sério.",
+      "Não há dívida entre nós. Simplesmente fico feliz de estar aqui."
+    ]
+  },
+  "chain": [
+    "Sua gratidão é recebida com grande prazer.",
+    "Não há de quê. Eu ajudaria de novo com prazer.",
+    "Não é preciso retribuir gentileza com cerimônia.",
+    "Permanecerei ao seu lado sempre que precisar de mim."
+  ]
+}

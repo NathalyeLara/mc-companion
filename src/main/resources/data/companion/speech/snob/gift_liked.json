@@ -1,0 +1,15 @@
+{
+  "comment": "An inedible present the companion enjoyed, with the AI off. {name} is the item's hover name, singular.",
+  "lines": [
+    "A fine {name}. You have some taste after all.",
+    "This is worthy of being presented to me.",
+    "Excellent. I accept it with approval.",
+    "A thoughtful choice. I am impressed.",
+    "You have selected well. Keep that skill.",
+    "Ah, {name}. A most respectable offering.",
+    "{name}? Yes. That is quite suitable.",
+    "I approve of {name}. You may be learning.",
+    "A fine {name}. I shall treasure it appropriately.",
+    "{name} is an excellent choice. Well done."
+  ]
+}

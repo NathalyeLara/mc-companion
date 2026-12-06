@@ -1,0 +1,20 @@
+{
+  "comment": "Pool generico de insistencia. Usado quando a corrente da pergunta acaba, ou quando ela nao tem corrente escrita. Trava na ultima fala.",
+  "chain": [
+    "Again? A question repeated does not become more distinguished.",
+    "You are quite persistent, I grant you that.",
+    "Must we revisit the same matter?",
+    "I have answered. Kindly proceed to a new subject.",
+    "This is becoming an interrogation, and a rather poor one.",
+    "Enough questions for now. Sit with me instead.",
+    "Your curiosity is noted. It is also excessive.",
+    "I shall say no more on the matter.",
+    "Do you intend to ask anything else?",
+    "One question at a time, if you please.",
+    "I have exhausted my patience for this topic.",
+    "The answer remains unchanged.",
+    "You are testing the limits of my courtesy.",
+    "That is quite enough. Let us move on.",
+    "I have nothing further to add."
+  ]
+}

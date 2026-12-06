@@ -1,0 +1,17 @@
+{
+  "comment": "Entrando numa estrutura pela primeira vez, com a IA desligada. Vilas nunca chegam aqui — elas têm o pool delas. {name} é o nome da estrutura já em português (\"Templo da Selva\", \"Cidade Antiga\"). O nome pode ser feminino ou plural (\"Cidade Antiga\", \"Ruínas Oceânicas\"), então nenhuma linha põe artigo, \"um\" ou \"num\" na frente dele.",
+  "lines": [
+    "{name}. Até que enfim, algo construído.",
+    "{name} pode se revelar interessante.",
+    "Espero que {name} esteja em condições razoáveis.",
+    "{name}, novidade. Inspecione direito.",
+    "{name} é bastante promissor.",
+    "Reservarei meu julgamento sobre {name}.",
+    "{name}. Vejamos se atende aos padrões.",
+    "{name} merece um olhar mais atento.",
+    "Avance com cuidado por {name}.",
+    "Espero que {name} contenha algo que valha a pena.",
+    "{name}. Dos mais curiosos.",
+    "Mostre-me o que {name} tem a oferecer."
+  ]
+}

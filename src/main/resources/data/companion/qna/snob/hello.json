@@ -1,0 +1,39 @@
+{
+  "comment": "Hello - para o jogador que aperta o botao trinta vezes. A fala normal 'Hello.' que abre o bloco no tooMuchQuestions.md ja esta no tier LOW e por isso nao se repete aqui.",
+  "tiers": {
+    "low": [
+      "Ah. You have returned.",
+      "Greetings. State your business.",
+      "Hello. Do behave.",
+      "I acknowledge your arrival."
+    ],
+    "mid": [
+      "There you are. How convenient.",
+      "A pleasant surprise. Do not let it go to your head.",
+      "Good to see you. There, I said it.",
+      "Come along. We have things to do."
+    ],
+    "high": [
+      "Ah, my favourite companion.",
+      "You have improved the moment by arriving.",
+      "I was hoping you would appear.",
+      "Welcome back. I am pleased."
+    ],
+    "max": [
+      "There you are. I have missed you.",
+      "My day is better now that you are here.",
+      "Come, sit beside me.",
+      "It is good to have you near."
+    ]
+  },
+  "chain": [
+    "Yes, hello again.",
+    "You have my attention, as before.",
+    "Another greeting? How thorough.",
+    "Once was quite sufficient.",
+    "You are determined to be acknowledged.",
+    "Very well. Greetings, again.",
+    "I shall not greet you endlessly.",
+    "Enough. Come along."
+  ]
+}

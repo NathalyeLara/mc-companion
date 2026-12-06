@@ -1,0 +1,29 @@
+{
+  "comment": "Nada no jogo mostra o rosto dele, entao ate no max ele chega perto e ainda adia.",
+  "tiers": {
+    "low": [
+      "Certamente não.",
+      "Esse não é um pedido apropriado.",
+      "Não. Não pergunte de novo.",
+      "Meu rosto não está disponível para inspeção."
+    ],
+    "mid": [
+      "Continua curioso, pelo que vejo.",
+      "Talvez quando tiver conquistado minha confiança.",
+      "Hoje não. Eu tenho padrões.",
+      "Considerarei o pedido."
+    ],
+    "high": [
+      "Ainda sou bastante exigente quanto a isso.",
+      "Pode perguntar, embora eu não prometa nada.",
+      "Talvez. Confio em você mais do que na maioria.",
+      "Ainda não. Tenha paciência."
+    ],
+    "max": [
+      "Pois bem. Você conquistou minha confiança.",
+      "Se for você, não me importo.",
+      "Chegue mais perto. Permitirei.",
+      "Sim. Confio em você a esse ponto."
+    ]
+  }
+}

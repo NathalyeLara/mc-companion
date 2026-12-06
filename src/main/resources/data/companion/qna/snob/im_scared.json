@@ -1,0 +1,34 @@
+{
+  "tiers": {
+    "low": [
+      "Then remain close. I shall assess the danger.",
+      "Fear is understandable. Stay beside me.",
+      "Do not wander off.",
+      "We shall proceed carefully."
+    ],
+    "mid": [
+      "I am here. You need not face it alone.",
+      "Take a breath. We shall manage.",
+      "Very well. Stay near me.",
+      "I shall keep watch."
+    ],
+    "high": [
+      "Come closer. I shall protect you.",
+      "You are safe with me.",
+      "We will get through this together.",
+      "I shall not leave your side."
+    ],
+    "max": [
+      "I have you. Nothing else matters for now.",
+      "Stay with me. I will not let you face this alone.",
+      "You are precious to me. I shall keep you safe.",
+      "We shall be brave together."
+    ]
+  },
+  "chain": [
+    "Compose yourself. I am here, and I shall assess the danger.",
+    "Stay close. You need not face this without support.",
+    "I will see you through this. That is a promise.",
+    "Your safety is important to me. Do not question that."
+  ]
+}

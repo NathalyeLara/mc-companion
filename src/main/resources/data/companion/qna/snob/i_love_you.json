@@ -1,0 +1,47 @@
+{
+  "comment": "The longest chain: the Jester getting flustered until he gives the game away. The first eight lines play at any bond; the confession (chain_max_bond) only at MAX, the one tier where romance is allowed.",
+  "tiers": {
+    "low": [
+      "That is an unexpectedly bold statement.",
+      "I... appreciate your affection.",
+      "You are rather forward.",
+      "I shall take that as a compliment."
+    ],
+    "mid": [
+      "You are fond of me, I see.",
+      "That is kind of you to say.",
+      "I am beginning to feel the same, perhaps.",
+      "You are a rather dear companion."
+    ],
+    "high": [
+      "I care for you greatly.",
+      "You have become important to me.",
+      "I am very glad we travel together.",
+      "You have my affection, certainly."
+    ],
+    "max": [
+      "I care for you too, in my own way.",
+      "You are precious to me. Truly.",
+      "I would choose your company every time.",
+      "You have my loyalty and affection."
+    ]
+  },
+  "chain": [
+    "You have said that already.",
+    "Such affection. I am quite overwhelmed.",
+    "I heard you, and I am considering my response.",
+    "You are determined to make me blush.",
+    "I shall accept the sentiment.",
+    "Again? You are most persistent.",
+    "I do appreciate it, you know.",
+    "Your affection is duly noted.",
+    "I am not certain what more you expect me to say.",
+    "Very well. I care for you too.",
+    "You have made your point.",
+    "I shall treasure the words.",
+    "Enough, you sentimental creature.",
+    "Come here. That is quite enough talking.",
+    "I am fond of you. There.",
+    "Now let us speak of something else."
+  ]
+}

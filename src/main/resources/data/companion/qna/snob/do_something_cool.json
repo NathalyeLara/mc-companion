@@ -1,0 +1,35 @@
+{
+  "comment": "From mid up the first answer plays the performance animation, so those tiers announce it; low is a refusal and does nothing.",
+  "tiers": {
+    "low": [
+      "I do not perform on command.",
+      "Define 'cool'. Be precise.",
+      "I shall not embarrass myself for amusement.",
+      "Perhaps. If the request is worthy."
+    ],
+    "mid": [
+      "Very well. Observe this modest display.",
+      "I can manage something impressive.",
+      "Do try to keep up.",
+      "That should satisfy your curiosity."
+    ],
+    "high": [
+      "For you, I shall make an exception.",
+      "Watch closely. This is rather elegant.",
+      "I trust you were suitably impressed.",
+      "A small display, offered graciously."
+    ],
+    "max": [
+      "Anything to earn that look of approval.",
+      "For you, I shall do my very best.",
+      "There. Was that sufficiently splendid?",
+      "Your delight is reward enough."
+    ]
+  },
+  "chain": [
+    "Observe. Elegance is a matter of execution.",
+    "I shall demonstrate how it ought to be done.",
+    "A modest display, though I suspect you expected more.",
+    "There. Try to contain your admiration."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "comment": "Tell me a joke - o repertorio esgotando; o estagio de bond alto vira carinho disfarcado.",
+  "tiers": {
+    "low": [
+      "Não me apresento sob encomenda. Mas está bem: por que a coroa se atrasou? Tinha responsabilidades demais.",
+      "Como se chama um creeper educado? Um cavalheiro de modos explosivos.",
+      "Por que o diamante recusou a terra? Ele tinha padrões.",
+      "Sei uma piada sobre um trono. Você não entenderia."
+    ],
+    "mid": [
+      "Por que o aldeão virou juiz? Ele já negociava opiniões.",
+      "Qual o cômodo que o esqueleto menos gosta? A sala de estar. Sem vida nenhuma, eu sei.",
+      "Por que o lingote de ouro foi promovido? Tinha um valor excelente.",
+      "Como se chama uma galinha da realeza? Vossa Cocoricência."
+    ],
+    "high": [
+      "Por que o enderman saiu da festa? Ninguém respeitava o espaço pessoal dele.",
+      "Qual a matéria favorita do creeper? Química. Um currículo bastante explosivo.",
+      "Por que o baú se achava importante? Era cheio de si.",
+      "O que o rei disse à terra? Você está abaixo de mim. Literalmente."
+    ],
+    "max": [
+      "Tenho uma piada à sua altura: por que a coroa ficou em casa? Não queria se rebaixar.",
+      "Como se chama um zumbi bem-vestido? Um morto de bom gosto.",
+      "Por que o diamante estava tão calmo? Ele sabia lidar com pressão.",
+      "Qual a minha companhia favorita? A sua. Essa era a piada. Aprecie."
+    ]
+  },
+  "chain": [
+    "Deseja ouvir outra? Pois bem.",
+    "Meu estoque de espirituosidade é limitado, sabia?",
+    "Essa era a piada. O silêncio faz parte dela.",
+    "Não repetirei o desfecho.",
+    "Você está se tornando uma plateia exigente de uma pessoa só.",
+    "Outra? Seus padrões estão suspeitamente baixos.",
+    "Já fui generoso com meu humor.",
+    "Basta de comédia por hoje."
+  ],
+  "chain_high_bond": [
+    "Eu contaria cem piadas se isso o deixasse feliz.",
+    "Sua risada é bastante encantadora. Não deixe isso subir à cabeça.",
+    "Pois bem, mais uma. Só porque é você.",
+    "Gosto de fazê-lo sorrir. Pronto, admiti."
+  ]
+}

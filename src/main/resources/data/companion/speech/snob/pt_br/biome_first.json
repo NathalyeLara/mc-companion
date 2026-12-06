@@ -1,0 +1,17 @@
+{
+  "comment": "Entrando num bioma pela primeira vez, com a IA desligada. {name} é o nome do bioma já no idioma do jogador (\"Planície\", \"Taiga Nevada\"), vindo de data/companion/names/pt_br.json; as linhas o tratam como nome próprio.",
+  "lines": [
+    "{name}, novidade. Que... rústico.",
+    "{name} não é desprovido de interesse.",
+    "Suponho que {name} sirva.",
+    "{name}. Esperava algo mais grandioso.",
+    "Observe: {name}. Tente não estragar a vista.",
+    "{name} tem certo encanto.",
+    "Inspecionarei {name} com cuidado.",
+    "{name}, que curioso. Bastante útil.",
+    "{name} é aceitável, de longe.",
+    "Ainda não decidi se aprovo {name}.",
+    "{name}, novidade. Vá na frente.",
+    "Tenha cuidado em {name}."
+  ]
+}

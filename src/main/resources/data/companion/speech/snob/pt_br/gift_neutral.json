@@ -1,0 +1,13 @@
+{
+  "comment": "Um presente inedível que não mexeu com nada (peso 0), com a IA desligada. {name} é o nome do item.",
+  "lines": [
+    "{name}. Aceitável, suponho.",
+    "Não tenho opinião forte sobre {name}.",
+    "Presente é presente. Aceitarei {name}.",
+    "Nada notável, mas tampouco terrível.",
+    "{name} serve. Por ora.",
+    "Uma oferenda modesta. Registro o gesto.",
+    "Não elogio nem condeno {name}.",
+    "Pois bem. {name} é aceitável."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "comment": "Goodbye - o jogador que se despede e nao vai a lugar nenhum.",
+  "tiers": {
+    "low": [
+      "Pois bem. Pode ir.",
+      "Não demore.",
+      "Até mais, então.",
+      "Eu me viro."
+    ],
+    "mid": [
+      "Já de saída? Que abrupto.",
+      "Pois bem. Cuide-se.",
+      "Aguardarei seu retorno.",
+      "Não se esqueça do seu companheiro."
+    ],
+    "high": [
+      "Até a próxima. Tome cuidado.",
+      "Estarei aqui quando você voltar.",
+      "Uma despedida apropriada, ao menos.",
+      "Vá em segurança. É uma ordem."
+    ],
+    "max": [
+      "Sentirei falta da sua companhia.",
+      "Volte quando puder. Eu esperarei.",
+      "Até breve, caro companheiro.",
+      "Cuide bem de si. Pelo meu bem."
+    ]
+  },
+  "chain": [
+    "Você já se despediu.",
+    "Partindo de novo? Que dramático.",
+    "Entendo. Vá, então.",
+    "Pare de se despedir e vá de uma vez."
+  ],
+  "chain_high_bond": [
+    "Uma despedida basta. Sentirei sua falta mesmo assim."
+  ]
+}

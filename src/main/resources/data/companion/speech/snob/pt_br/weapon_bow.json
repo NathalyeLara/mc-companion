@@ -1,0 +1,9 @@
+{
+  "comment": "O dono saca uma arma de longo alcance. Ver weapon_sword — um pool por tipo de arma, casando com o cooldown por tipo.",
+  "lines": [
+    "Um arco. Uma escolha mais refinada.",
+    "Mantenha a mira firme.",
+    "A distância é uma vantagem sensata.",
+    "Uma arma útil, se bem manejada."
+  ]
+}

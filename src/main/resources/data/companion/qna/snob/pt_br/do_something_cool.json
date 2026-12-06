@@ -1,0 +1,35 @@
+{
+  "comment": "Do mid para cima a primeira resposta toca a animacao de performance, entao esses tiers a anunciam; o low e recusa e nao faz nada.",
+  "tiers": {
+    "low": [
+      "Não me apresento sob comando.",
+      "Defina \"legal\". Seja preciso.",
+      "Não vou me constranger para diverti-lo.",
+      "Talvez. Se o pedido for digno."
+    ],
+    "mid": [
+      "Pois bem. Observe esta modesta demonstração.",
+      "Consigo fazer algo impressionante.",
+      "Tente acompanhar.",
+      "Isso deve satisfazer sua curiosidade."
+    ],
+    "high": [
+      "Por você, abrirei uma exceção.",
+      "Observe com atenção. Isto é bastante elegante.",
+      "Confio que tenha ficado devidamente impressionado.",
+      "Uma pequena demonstração, oferecida com graça."
+    ],
+    "max": [
+      "Qualquer coisa para merecer esse olhar de aprovação.",
+      "Por você, darei o meu melhor.",
+      "Pronto. Foi suficientemente esplêndido?",
+      "Seu encanto já é recompensa suficiente."
+    ]
+  },
+  "chain": [
+    "Observe. A elegância está na execução.",
+    "Demonstrarei como deve ser feito.",
+    "Uma demonstração modesta, embora eu suspeite que você esperava mais.",
+    "Pronto. Tente conter sua admiração."
+  ]
+}
